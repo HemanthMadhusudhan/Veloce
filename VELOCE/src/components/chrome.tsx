@@ -990,38 +990,8 @@ export function SiteChrome({ children }: { children: ReactNode }) {
       {/* <CartDrawer /> */}
       <SearchDialog />
       <PopupModals />
-      <SignupBonusPopup />
       <FortuneSpin open={spinOpen} onClose={() => setSpinOpen(false)} />
     </>
-  );
-}
-
-export function SignupBonusPopup() {
-  const { signupBonusPopupOpen, setSignupBonusPopupOpen } = useShop();
-  const nav = useNavigate();
-
-  if (!signupBonusPopupOpen) return null;
-
-  return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/80 backdrop-blur-sm animate-in fade-in" onClick={() => setSignupBonusPopupOpen(false)} />
-      <div className="relative w-full max-w-md bg-[#111] border border-[#f65c29]/30 shadow-[0_0_40px_-10px_rgba(246,92,41,0.3)] animate-in zoom-in-95 fade-in overflow-hidden flex flex-col text-white">
-        <button onClick={() => setSignupBonusPopupOpen(false)} className="absolute top-4 right-4 text-white/50 hover:text-white z-10"><X className="h-5 w-5" /></button>
-        <div className="p-8 text-center flex flex-col items-center">
-           <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-6 shadow-[0_0_15px_-3px_rgba(255,255,255,0.4)] overflow-hidden p-2">
-              <img src="/mobile_logo.png" alt="Logo" className="w-full h-full object-contain filter drop-shadow-sm invert" />
-           </div>
-           <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#f65c29] mb-2">Welcome to Veloce</div>
-           <h2 className="font-display text-4xl font-black uppercase italic tracking-tighter mb-4">₹500 <span className="text-white/80">Bonus</span></h2>
-           <p className="text-sm text-gray-400 mb-8 leading-relaxed max-w-xs">
-             Your wallet has been credited with ₹500 as a welcome gift. Use it towards your first purchase!
-           </p>
-           <button onClick={() => { setSignupBonusPopupOpen(false); nav({to: "/shop"}); }} className="w-full bg-white text-black font-bold uppercase tracking-widest text-[13px] py-4 hover:bg-gray-200 transition">
-             Shop Now
-           </button>
-        </div>
-      </div>
-    </div>
   );
 }
 

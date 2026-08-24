@@ -1316,11 +1316,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://velocewear.shop/football/real-madrid-mens-home-authentic-jersey-2627-white</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://velocewear.shop/football/real-madrid-mens-home-authentic-long-sleeve-jersey-2627-white</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -1387,11 +1382,6 @@
   </url>
   <url>
     <loc>https://velocewear.shop/football/psg-nike-away-stadium-shirt-2026-27</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/manchester-city-home-jersey-2627</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1581,11 +1571,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://velocewear.shop/f1/charles-leclerc-ferrari-f1-oversized-t-shirt</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://velocewear.shop/f1/lewis-hamilton-ferrari-f1-oversized-t-shirt</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -1667,6 +1652,21 @@
   </url>
   <url>
     <loc>https://velocewear.shop/football/real-madrid-mens-third-authentic-jersey-pink-2627</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/real-madrid-mens-home-authentic-jersey-2627-white</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/f1/charles-leclerc-ferrari-f1-oversized-t-shirt</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/manchester-city-home-jersey-2627</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>

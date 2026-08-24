@@ -147,6 +147,7 @@ interface BannerItem {
   id: string;
   url: string;
   link: string;
+  search?: Record<string, string>;
   title: string;
   isVideo: boolean;
   hasBuiltInTypography?: boolean;
@@ -182,8 +183,9 @@ function MobileHeroCarousel({
         item: {
           id: "banner-1",
           url: raw1 || fallback1,
-          link: "/shop",
-          title: "Veloce Shop All",
+          link: "/search",
+          search: { q: "ronaldo" },
+          title: "All Cristiano Ronaldo Kits",
           isVideo: isVideoUrl(raw1 || fallback1),
           hasBuiltInTypography: false,
         },
@@ -193,8 +195,9 @@ function MobileHeroCarousel({
         item: {
           id: "banner-2",
           url: raw2,
-          link: "/shop",
-          title: "Veloce Shop All",
+          link: "/search",
+          search: { q: "messi" },
+          title: "All Lionel Messi Kits",
           isVideo: isVideoUrl(raw2),
           hasBuiltInTypography: false,
         },
@@ -204,8 +207,9 @@ function MobileHeroCarousel({
         item: {
           id: "banner-3",
           url: raw3,
-          link: "/shop",
-          title: "Veloce Shop All",
+          link: "/search",
+          search: { q: "hamilton" },
+          title: "All Lewis Hamilton Kits",
           isVideo: isVideoUrl(raw3),
           hasBuiltInTypography: false,
         },
@@ -215,10 +219,11 @@ function MobileHeroCarousel({
         item: {
           id: "banner-4",
           url: raw4,
-          link: "/shop",
-          title: "Veloce Shop All",
+          link: "/search",
+          search: { q: "rcb" },
+          title: "All RCB & Virat Kits",
           isVideo: isVideoUrl(raw4),
-          hasBuiltInTypography: true,
+          hasBuiltInTypography: false,
         },
       },
       {
@@ -226,10 +231,11 @@ function MobileHeroCarousel({
         item: {
           id: "banner-5",
           url: raw5,
-          link: "/shop",
-          title: "Veloce Shop All",
+          link: "/search",
+          search: { q: "verstappen" },
+          title: "All Max Verstappen Kits",
           isVideo: isVideoUrl(raw5),
-          hasBuiltInTypography: true,
+          hasBuiltInTypography: false,
         },
       },
     ];
@@ -353,7 +359,11 @@ function MobileHeroCarousel({
                 isActive ? "opacity-100 z-10 pointer-events-auto" : "opacity-0 z-0 pointer-events-none"
               }`}
             >
-              <Link to={b.link} className="block w-full h-full relative cursor-pointer group">
+              <Link
+                to={b.link as any}
+                search={b.search as any}
+                className="block w-full h-full relative cursor-pointer group"
+              >
                 {b.isVideo ? (
                   <video
                     ref={(el) => {

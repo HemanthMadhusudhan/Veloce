@@ -115,13 +115,9 @@ type ShopCtx = {
   toggleWishlist: (id: string) => void;
   pushRecent: (q: string) => void;
   addWalletBalance: (amount: number, description: string) => Promise<void>;
-  signupBonusPopupOpen: boolean;
-  setSignupBonusPopupOpen: (open: boolean) => void;
 };
 
 const Ctx = createContext<ShopCtx | null>(null);
-
-let globalSignupPopup = false;
 
 export function ShopProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = usePersistedState<CartItem[]>("veloce wear.cart", []);
@@ -138,12 +134,6 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const [isOwner, setIsOwner] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
   const [profile, setProfile] = useState<AppUser | null>(null);
-  const [signupBonusPopupOpen, _setSignupBonusPopupOpen] = useState(globalSignupPopup);
-  
-  const setSignupBonusPopupOpen = useCallback((open: boolean) => {
-    globalSignupPopup = open;
-    _setSignupBonusPopupOpen(open);
-  }, []);
 
   const updateProfile = useCallback(
     async (p: Partial<AppUser>) => {
@@ -269,7 +259,6 @@ export function ShopProvider({ children }: { children: ReactNode }) {
                    toast.success("₹200 Welcome Bonus added to your Veloce Wallet!");
                  });
                }
-               setSignupBonusPopupOpen(true);
             }
           }
         } catch (err) {
@@ -710,8 +699,6 @@ export function ShopProvider({ children }: { children: ReactNode }) {
         toggleWishlist,
         pushRecent,
         addWalletBalance,
-        signupBonusPopupOpen,
-        setSignupBonusPopupOpen,
       }}
     >
       {children}

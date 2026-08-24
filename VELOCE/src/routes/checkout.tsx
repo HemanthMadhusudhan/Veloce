@@ -12,7 +12,7 @@ import { useCatalog } from "@/lib/catalog-store";
 import { computeCart } from "@/lib/pricing";
 import { ProductCard } from "@/components/ProductCard";
 import { OrderReceiptPrinter } from "@/components/ReceiptPrinter";
-import { createRazorpayOrder } from "@/lib/razorpay";
+import { createRazorpayOrder, verifyRazorpayPayment } from "@/lib/razorpay";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { SiteChrome } from "@/components/chrome";
@@ -418,7 +418,12 @@ function CheckoutPage() {
           console.log("Server order init notice:", e);
         }
 
-        const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID || "rzp_live_THlVoC2RWMM1V0";
+        const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID;
+        if (!razorpayKey) {
+          toast.error("Payment configuration missing. Please contact support.");
+          setIsProcessing(false);
+          return;
+        }
 
         const options = {
           key: razorpayKey,
@@ -429,7 +434,22 @@ function CheckoutPage() {
           image: "/logo.png",
           order_id: razorpayOrderId,
           handler: async function (response: any) {
-            await finishOrder(response.razorpay_payment_id || `PAY_${Date.now()}`);
+            try {
+              if (response.razorpay_signature && razorpayOrderId) {
+                await verifyRazorpayPayment({
+                  data: {
+                    razorpay_order_id: response.razorpay_order_id || razorpayOrderId,
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_signature: response.razorpay_signature,
+                  },
+                });
+              }
+              await finishOrder(response.razorpay_payment_id || `PAY_${Date.now()}`);
+            } catch (verifyErr) {
+              console.error("Payment verification failed:", verifyErr);
+              setIsProcessing(false);
+              toast.error("Payment verification failed. If your money was deducted, please contact support.");
+            }
           },
           prefill: {
             name: contactName,
@@ -456,7 +476,8 @@ function CheckoutPage() {
         try {
           razorpayInstance.open();
         } catch (err) {
-          await finishOrder(`SIM_PAY_${Date.now()}`);
+          setIsProcessing(false);
+          toast.error("Failed to open Razorpay payment window. Please try again.");
         }
       } else {
         // Wallet payment

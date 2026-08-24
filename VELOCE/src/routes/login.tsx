@@ -41,8 +41,9 @@ function LoginPage() {
         return;
       }
       const redirectUrl = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("redirect") : null;
-      if (redirectUrl) {
-        window.location.href = redirectUrl;
+      // Security: Only allow same-origin relative path redirects (must start with / and not //)
+      if (redirectUrl && redirectUrl.startsWith("/") && !redirectUrl.startsWith("//")) {
+        nav({ to: redirectUrl as any, replace: true });
       } else {
         nav({ to: "/", replace: true });
       }

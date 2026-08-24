@@ -21,11 +21,15 @@ export type AppUser = {
 const supabaseUrl =
   import.meta.env.VITE_SUPABASE_URL ||
   (typeof process !== "undefined" ? process.env?.VITE_SUPABASE_URL : undefined) ||
-  "https://gyxjytykxzivbtmymtek.supabase.co";
+  "";
 
 const supabaseAnonKey =
   import.meta.env.VITE_SUPABASE_ANON_KEY ||
   (typeof process !== "undefined" ? process.env?.VITE_SUPABASE_ANON_KEY : undefined) ||
-  "sb_publishable_NQhEUCQp7vP04rcMcO9jTA_Zd0wtfJi";
+  "";
+
+if (!supabaseUrl || !supabaseAnonKey) {
+  console.warn("Supabase credentials missing. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your .env file.");
+}
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
