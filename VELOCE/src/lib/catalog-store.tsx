@@ -51,9 +51,11 @@ import { generateProductSlug, slugify } from "./slugify";
 // Helper to map DB row to Product object
 function mapDbRowToProduct(r: any): Product {
   const localImgs = NATURAL_IMG_MAP[r.id];
-  const images = (localImgs && localImgs.length > 0 && localImgs[0].startsWith("/products/natural"))
-    ? localImgs
-    : (r.images || []);
+  const images = (Array.isArray(r.images) && r.images.length > 0)
+    ? r.images
+    : (localImgs && localImgs.length > 0 && localImgs[0].startsWith("/products/natural"))
+      ? localImgs
+      : (r.images || []);
 
   const name = r.name || "Jersey";
   const slug = r.slug || generateProductSlug(name) || r.id;
@@ -83,6 +85,7 @@ function mapDbRowToProduct(r: any): Product {
     zone: r.zone || undefined,
     team: r.team,
     driver: r.driver || undefined,
+    player: r.player || undefined,
     tag: r.tag,
     price: Number(r.price),
     compareAt: r.compare_at ? Number(r.compare_at) : undefined,
@@ -147,6 +150,7 @@ function mapProductToDbRow(p: Product): any {
     zone: p.zone || null,
     team: p.team,
     driver: p.driver || null,
+    player: p.player || null,
     tag: p.tag,
     price: p.price,
     compare_at: p.compareAt || null,
@@ -218,13 +222,26 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 
   const updateProduct = useCallback(
     async (id: string, patch: Override) => {
+      const current = LIVE.find((p) => p.id === id);
+      const updatedProduct: Product = {
+        ...(current || ({} as Product)),
+        ...patch,
+        id,
+      } as Product;
+
       // Optimistic update
       setProducts((prev) =>
-        prev.map((p) => (p.id === id ? ({ ...p, ...patch } as Product) : p))
+        prev.map((p) => (p.id === id ? updatedProduct : p))
       );
       LIVE = LIVE.map((p) =>
-        p.id === id ? ({ ...p, ...patch } as Product) : p
+        p.id === id ? updatedProduct : p
       );
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem("veloce_products_cache_v10", JSON.stringify(LIVE));
+        } catch (e) {}
+      }
+      listeners.forEach((l) => l());
 
       try {
         const dbPatch: any = {};
@@ -258,13 +275,31 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         if (patch.reviews !== undefined) dbPatch.reviews = patch.reviews;
         if (patch.category !== undefined) dbPatch.category = patch.category;
         if (patch.driver !== undefined) dbPatch.driver = patch.driver;
+        if (patch.player !== undefined) dbPatch.player = patch.player;
 
-        let { error } = await supabase.from("products").update(dbPatch).eq("id", id);
-        if (error && (error.message?.includes("slug") || error.code === "PGRST204" || error.message?.includes("schema cache"))) {
-          const { slug, has_video, has_360, ...fallbackPatch } = dbPatch;
-          const retry = await supabase.from("products").update(fallbackPatch).eq("id", id);
+        let { data, error } = await supabase.from("products").update(dbPatch).eq("id", id).select();
+        if (error && (error.message?.includes("slug") || error.code === "PGRST204" || error.message?.includes("schema cache") || error.message?.includes("column"))) {
+          const { slug, has_video, has_360, player, series, zone, ...fallbackPatch } = dbPatch;
+          const retry = await supabase.from("products").update(fallbackPatch).eq("id", id).select();
           error = retry.error;
+          data = retry.data;
         }
+
+        // If product doesn't exist in DB yet (e.g. default catalog item), upsert the complete row
+        if (!error && (!data || data.length === 0)) {
+          const fullRow = mapProductToDbRow(updatedProduct);
+          const upsertRes = await supabase.from("products").upsert(fullRow, { onConflict: "id" }).select();
+          if (upsertRes.error) {
+            const { slug, has_video, has_360, player, series, zone, ...fallbackRow } = fullRow;
+            const retryUpsert = await supabase.from("products").upsert(fallbackRow, { onConflict: "id" }).select();
+            if (retryUpsert.error) {
+              error = retryUpsert.error;
+            } else {
+              error = null;
+            }
+          }
+        }
+
         if (error) throw new Error(error.message || "Failed to update product");
         refresh(); // Refresh asynchronously to keep UI fast
       } catch (e: any) {
@@ -278,9 +313,28 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 
   const addProduct = useCallback(
     async (p: Product) => {
+      // Ensure unique ID
+      let candidateId = p.id || generateProductSlug(p.name);
+      if (LIVE.some((item) => item.id === candidateId)) {
+        let counter = 1;
+        candidateId = `${p.id || generateProductSlug(p.name)}-${counter}`;
+        while (LIVE.some((item) => item.id === candidateId)) {
+          counter++;
+          candidateId = `${p.id || generateProductSlug(p.name)}-${counter}`;
+        }
+      }
+      p.id = candidateId;
+      p.slug = candidateId;
+
       // Optimistic update
       setProducts((prev) => [p, ...prev]);
       LIVE = [p, ...LIVE];
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem("veloce_products_cache_v10", JSON.stringify(LIVE));
+        } catch (e) {}
+      }
+      listeners.forEach((l) => l());
 
       try {
         if (p.stock > 0 && (!p.stockBySize || Object.keys(p.stockBySize).length === 0) && p.sizes && p.sizes.length > 0) {
@@ -291,12 +345,26 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
           }
           p.stockBySize = res;
         }
-        const dbRow = mapProductToDbRow(p);
-        let { error } = await supabase.from("products").insert(dbRow);
+
+        let dbRow = mapProductToDbRow(p);
+        let insertRes = await supabase.from("products").insert(dbRow);
         
+        // If unique constraint violation (duplicate key on products_pkey), append unique suffix and retry
+        let attempts = 0;
+        while (insertRes.error && (insertRes.error.code === "23505" || insertRes.error.message?.includes("products_pkey") || insertRes.error.message?.includes("duplicate key")) && attempts < 4) {
+          attempts++;
+          const newUniqueId = `${candidateId}-${Date.now().toString(36).slice(-4)}${Math.random().toString(36).slice(2, 4)}`;
+          p.id = newUniqueId;
+          p.slug = newUniqueId;
+          dbRow = mapProductToDbRow(p);
+          insertRes = await supabase.from("products").insert(dbRow);
+        }
+
+        let error = insertRes.error;
+
         // Resilient fallback if Supabase table lacks optional columns (like slug, has_video, has_360)
-        if (error && (error.message?.includes("slug") || error.code === "PGRST204" || error.message?.includes("schema cache"))) {
-          const { slug, has_video, has_360, ...fallbackRow } = dbRow;
+        if (error && (error.message?.includes("slug") || error.code === "PGRST204" || error.message?.includes("schema cache") || error.message?.includes("column"))) {
+          const { slug, has_video, has_360, player, series, zone, ...fallbackRow } = dbRow;
           const retry = await supabase.from("products").insert(fallbackRow);
           error = retry.error;
         }

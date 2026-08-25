@@ -176,6 +176,42 @@ export async function uploadSiteImageFile(slot: SiteImageSlot, file: File): Prom
   return urlData.publicUrl;
 }
 
+/**
+ * Upload a product image (File or base64 data URL) to Supabase Storage `site-images` bucket under `products/`.
+ * Returns the public URL.
+ */
+export async function uploadProductImageFile(productId: string, dataUrlOrFile: string | File): Promise<string> {
+  let file: File;
+  if (typeof dataUrlOrFile === "string") {
+    if (!dataUrlOrFile.startsWith("data:")) {
+      return dataUrlOrFile; // Already a URL
+    }
+    const res = await fetch(dataUrlOrFile);
+    const blob = await res.blob();
+    file = new File([blob], `${productId || "prod"}-${Date.now()}.jpg`, { type: blob.type || "image/jpeg" });
+  } else {
+    file = dataUrlOrFile;
+  }
+
+  const ext = file.name.split(".").pop() || "jpg";
+  const cleanId = (productId || "general").replace(/[^a-zA-Z0-9_-]/g, "_");
+  const filePath = `products/${cleanId}/${Date.now()}-${Math.random().toString(36).slice(2, 6)}.${ext}`;
+
+  const { error } = await supabase.storage.from("site-images").upload(filePath, file, {
+    cacheControl: "31536000",
+    upsert: true,
+  });
+
+  if (error) {
+    console.error("Storage upload failed:", error);
+    if (typeof dataUrlOrFile === "string") return dataUrlOrFile;
+    return URL.createObjectURL(file);
+  }
+
+  const { data: urlData } = supabase.storage.from("site-images").getPublicUrl(filePath);
+  return urlData.publicUrl;
+}
+
 function buildInitialMap(): Partial<Record<SiteImageSlot, string>> {
   const map: Partial<Record<SiteImageSlot, string>> = {};
   if (Array.isArray(defaultSiteImagesRaw)) {

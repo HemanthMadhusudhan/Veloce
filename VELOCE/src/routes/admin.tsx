@@ -37,6 +37,7 @@ import { useHomepageFeatured, type HomepageFeaturedCategories } from "@/lib/home
 import {
   useSiteImages,
   uploadSiteImageFile,
+  uploadProductImageFile,
   SITE_IMAGE_META,
   type SiteImageSlot,
 } from "@/lib/site-images";
@@ -282,6 +283,7 @@ function ProductsTab() {
         <NewProductRow
           onSave={async (p) => {
             await addProduct(p);
+            toast.success("New product added successfully!");
             setAdding(false);
           }}
           onCancel={() => setAdding(false)}
@@ -430,30 +432,45 @@ function EditProductDrawer({
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [f, setF] = useState({
-    name: product.name,
-    team: product.team,
+    name: product.name || "",
+    team: product.team || "",
     driver: product.driver || "",
     player: product.player || "",
-    tag: product.tag,
+    tag: product.tag || "",
     price: product.price,
     compareAt: product.compareAt ?? 0,
-    stock: product.stock,
+    stock: product.stock ?? 0,
     badge: product.badge ?? "",
-    material: product.material,
-    description: product.description,
-    colors: product.colors.join(", "),
-    sizes: product.sizes.join(", "),
-    images: [...product.images],
+    material: product.material || "",
+    description: product.description || "",
+    colors: (product.colors || []).join(", "),
+    sizes: (product.sizes || []).join(", "),
+    images: [...(product.images || [])],
     rating: product.rating ?? 4.8,
     reviews: product.reviews ?? 0,
-    stockBySize: product.stockBySize || {},
+    stockBySize: product.stockBySize ? { ...product.stockBySize } : {},
     category: product.category,
+    series: product.series || "",
+    zone: product.zone || "",
   });
   const [cropImageUrl, setCropImageUrl] = useState<string | null>(null);
+  const [imageUploading, setImageUploading] = useState(false);
 
-  const handleCropComplete = (croppedImageUrl: string) => {
-    setF((s) => ({ ...s, images: [...s.images, croppedImageUrl] }));
+  const handleCropComplete = async (croppedImageUrl: string) => {
     setCropImageUrl(null);
+    setImageUploading(true);
+    toast.loading("Uploading cropped image...", { id: "prod-img-upload" });
+    try {
+      const publicUrl = await uploadProductImageFile(product.id || f.name, croppedImageUrl);
+      setF((s) => ({ ...s, images: [...s.images, publicUrl] }));
+      toast.success("Image uploaded successfully!", { id: "prod-img-upload" });
+    } catch (err: any) {
+      console.error("Image upload failed:", err);
+      setF((s) => ({ ...s, images: [...s.images, croppedImageUrl] }));
+      toast.error(err.message || "Upload failed, saved as local image", { id: "prod-img-upload" });
+    } finally {
+      setImageUploading(false);
+    }
   };
 
   return (
@@ -577,7 +594,7 @@ function EditProductDrawer({
             </Field>
           </div>
           
-          {f.sizes && (
+          {f.category !== "accessories" && f.sizes && (
             <div className="rounded-lg border border-border/50 p-4 bg-muted/20">
               <div className="mb-3 text-[10px] uppercase tracking-[0.2em] font-bold text-foreground">Stock by Size</div>
               <div className="grid grid-cols-2 gap-2">
@@ -587,13 +604,18 @@ function EditProductDrawer({
                     <input
                       type="number"
                       value={f.stockBySize[s] ?? 0}
-                      onChange={(e) => setF(prev => ({
-                        ...prev,
-                        stockBySize: {
-                          ...prev.stockBySize,
-                          [s]: Number(e.target.value)
-                        }
-                      }))}
+                      onChange={(e) => {
+                        const newStockBySize = {
+                          ...f.stockBySize,
+                          [s]: Math.max(0, Number(e.target.value))
+                        };
+                        const total = Object.values(newStockBySize).reduce((a, b) => a + b, 0);
+                        setF(prev => ({
+                          ...prev,
+                          stock: total,
+                          stockBySize: newStockBySize
+                        }));
+                      }}
                       className={inputCls}
                     />
                   </label>
@@ -725,14 +747,49 @@ function EditProductDrawer({
               setLoading(true);
               setErr(null);
               try {
+                const parsedSizes = f.category === "accessories"
+                  ? []
+                  : f.sizes
+                    .split(",")
+                    .map((s) => s.trim())
+                    .filter(Boolean);
+
+                // Build clean stockBySize object
+                const cleanStockBySize: Record<string, number> = {};
+                let computedTotal = 0;
+                if (parsedSizes.length > 0) {
+                  parsedSizes.forEach((s) => {
+                    const count = Number(f.stockBySize[s] ?? 0);
+                    cleanStockBySize[s] = Math.max(0, count);
+                    computedTotal += cleanStockBySize[s];
+                  });
+                }
+
+                let finalStock = Number(f.stock) || 0;
+                if (parsedSizes.length > 0) {
+                  if (computedTotal > 0) {
+                    finalStock = computedTotal;
+                  } else if (finalStock > 0) {
+                    const perSize = Math.floor(finalStock / parsedSizes.length);
+                    parsedSizes.forEach((s) => {
+                      cleanStockBySize[s] = perSize;
+                    });
+                    const remainder = finalStock - perSize * parsedSizes.length;
+                    if (remainder > 0 && parsedSizes[0]) {
+                      cleanStockBySize[parsedSizes[0]] += remainder;
+                    }
+                  }
+                }
+
                 await onSave({
                   name: f.name,
                   team: f.team,
                   tag: f.tag,
-                  player: f.player || undefined,
+                  player: f.category !== "f1" ? (f.player || undefined) : undefined,
+                  driver: f.category === "f1" ? (f.driver || undefined) : undefined,
                   price: Number(f.price) || 0,
                   compareAt: f.compareAt ? Number(f.compareAt) : undefined,
-                  stock: Number(f.stock) || 0,
+                  stock: finalStock,
                   badge: f.badge || undefined,
                   material: f.material,
                   description: f.description,
@@ -740,22 +797,23 @@ function EditProductDrawer({
                     .split(",")
                     .map((s) => s.trim())
                     .filter(Boolean),
-                  sizes: f.category === "accessories" ? ["One Size"] : f.sizes
-                    .split(",")
-                    .map((s) => s.trim())
-                    .filter(Boolean),
+                  sizes: parsedSizes.length > 0 ? parsedSizes : ["One Size"],
                   images: f.images
                     .map((s) => s.trim())
                     .filter(Boolean),
-                  rating: f.rating,
-                  reviews: f.reviews,
-                  stockBySize: f.stockBySize,
+                  rating: Number(f.rating) || 5,
+                  reviews: Number(f.reviews) || 0,
+                  stockBySize: Object.keys(cleanStockBySize).length > 0 ? cleanStockBySize : undefined,
                   category: f.category,
-                  driver: f.driver || undefined,
+                  series: (f.series as any) || undefined,
+                  zone: (f.zone as any) || undefined,
                 });
+                toast.success("Product updated successfully!");
                 onClose();
               } catch (e) {
-                setErr(e instanceof Error ? e.message : "Failed to save changes");
+                const msg = e instanceof Error ? e.message : "Failed to save changes";
+                setErr(msg);
+                toast.error(msg);
               } finally {
                 setLoading(false);
               }
@@ -1396,6 +1454,7 @@ function NewProductRow({
     reviews: Math.floor(Math.random() * 200) + 10,
   });
   const [cropImageUrl, setCropImageUrl] = useState<string | null>(null);
+  const [imageUploading, setImageUploading] = useState(false);
 
   const addFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -1403,9 +1462,21 @@ function NewProductRow({
     setCropImageUrl(url);
   };
 
-  const handleCropComplete = (croppedImageUrl: string) => {
-    setF((s) => ({ ...s, images: [...s.images, croppedImageUrl] }));
+  const handleCropComplete = async (croppedImageUrl: string) => {
     setCropImageUrl(null);
+    setImageUploading(true);
+    toast.loading("Uploading cropped image...", { id: "new-prod-img-upload" });
+    try {
+      const publicUrl = await uploadProductImageFile(f.name || "new-product", croppedImageUrl);
+      setF((s) => ({ ...s, images: [...s.images, publicUrl] }));
+      toast.success("Image uploaded successfully!", { id: "new-prod-img-upload" });
+    } catch (err: any) {
+      console.error("Image upload failed:", err);
+      setF((s) => ({ ...s, images: [...s.images, croppedImageUrl] }));
+      toast.error(err.message || "Upload failed, saved as local image", { id: "new-prod-img-upload" });
+    } finally {
+      setImageUploading(false);
+    }
   };
 
   const removeImg = (i: number) =>
@@ -1630,18 +1701,26 @@ function NewProductRow({
         <button
           disabled={loading}
           onClick={async () => {
-            const id = f.id || slug(f.name);
-            if (!id || !f.name || (f.category !== "accessories" && !f.team)) return alert(f.category === "accessories" ? "Name is required" : "Name and team are required");
-            if (f.images.length === 0) return alert("Add at least one image");
+            const baseId = f.id || slug(f.name);
+            if (!baseId || !f.name || (f.category !== "accessories" && !f.team)) {
+              alert(f.category === "accessories" ? "Name is required" : "Name and team are required");
+              return;
+            }
+            if (f.images.length === 0) {
+              alert("Add at least one image");
+              return;
+            }
             setLoading(true);
             setErr(null);
             try {
-              const generatedId = f.id || slug(f.name);
+              const parsedSizes = f.category === "accessories"
+                ? []
+                : f.sizes.split(",").map((s) => s.trim()).filter(Boolean);
+
               await onSave({
-                id: generatedId,
+                id: baseId,
                 name: f.name,
                 category: f.category,
-                
                 series: f.series || undefined,
                 team: f.team,
                 driver: f.category === "f1" ? f.driver || undefined : undefined,
@@ -1655,18 +1734,17 @@ function NewProductRow({
                   .split(",")
                   .map((s) => s.trim())
                   .filter(Boolean),
-                sizes: f.sizes
-                  .split(",")
-                  .map((s) => s.trim())
-                  .filter(Boolean),
+                sizes: parsedSizes.length > 0 ? parsedSizes : ["One Size"],
                 images: f.images,
                 description: f.description || "Custom piece added via Admin.",
                 material: f.material || "—",
-                rating: f.rating,
-                reviews: f.reviews,
+                rating: Number(f.rating) || 5,
+                reviews: Number(f.reviews) || 0,
               });
             } catch (e) {
-              setErr(e instanceof Error ? e.message : "Failed to save product");
+              const msg = e instanceof Error ? e.message : "Failed to save product";
+              setErr(msg);
+              toast.error(msg);
             } finally {
               setLoading(false);
             }
