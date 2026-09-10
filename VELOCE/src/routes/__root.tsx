@@ -116,34 +116,39 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1" },
-      { title: "Veloce Wear — Buy Authentic Football, F1 & Cricket Jerseys Online India" },
+      { title: "Buy Football Jerseys Online India | 1:1 Authentic Player & Fan Kits — Veloce Wear" },
       {
         name: "description",
         content:
-          "Shop 1:1 authentic football jerseys, official Formula 1 team t-shirts, cricket gear, and retro kits online in India. Real Madrid, Barcelona, Arsenal, Man City, player version kits. Free express shipping PAN India & COD available.",
+          "Buy 1:1 authentic football jerseys online in India at Veloce Wear. Official club kits (Real Madrid, Barcelona, Arsenal, Man Utd, Man City, Liverpool, Bayern), retro jerseys, F1 tees & cricket gear. Cash on Delivery & Free Express Shipping PAN India.",
       },
       {
         name: "keywords",
         content:
-          "football jerseys, buy football jersey india, real madrid jersey, barcelona jersey, arsenal jersey, new football kits, retro jerseys india, f1 t shirts india, cricket jerseys, player version jersey, fan version jersey, custom jersey printing india",
+          "football jerseys india, buy football jersey online india, authentic football jerseys india, cheap football jerseys india, real madrid jersey india, barcelona jersey india, arsenal jersey india, manchester united jersey, retro football jerseys india, world cup jerseys india, player version jerseys india, custom football jersey printing india, f1 t shirts india, cricket jerseys india",
       },
       { name: "author", content: "Veloce Wear" },
+      { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
       { name: "theme-color", content: "#ffffff" },
-      { property: "og:title", content: "Veloce Wear — Buy Authentic Football, F1 & Cricket Jerseys Online India" },
+      { property: "og:site_name", content: "Veloce Wear" },
+      { property: "og:locale", content: "en_IN" },
+      { property: "og:title", content: "Buy Football Jerseys Online India | 1:1 Authentic Player & Fan Kits — Veloce Wear" },
       {
         property: "og:description",
         content:
-          "Shop 1:1 authentic football jerseys, official Formula 1 team t-shirts, cricket gear, and retro kits online in India. Real Madrid, Barcelona, Arsenal, Man City, player version kits. Free express shipping PAN India & COD available.",
+          "India's #1 destination for 1:1 authentic football jerseys, vintage retro kits, Formula 1 merchandise, and cricket apparel. Free Express Shipping & COD available across India.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "/logo.png" },
+      { property: "og:image", content: "https://velocewear.shop/logo.png" },
+      { property: "og:url", content: "https://velocewear.shop" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "/logo.png" },
-      { name: "twitter:title", content: "Veloce Wear — Buy Authentic Football, F1 & Cricket Jerseys Online India" },
+      { name: "twitter:site", content: "@velocewear" },
+      { name: "twitter:image", content: "https://velocewear.shop/logo.png" },
+      { name: "twitter:title", content: "Buy Football Jerseys Online India | 1:1 Authentic Player & Fan Kits — Veloce Wear" },
       {
         name: "twitter:description",
         content:
-          "Shop 1:1 authentic football jerseys, official Formula 1 team t-shirts, cricket gear, and retro kits online in India. Free express shipping PAN India & COD available.",
+          "Shop 1:1 authentic football jerseys, retro kits, F1 tees, and cricket apparel online in India. Cash on Delivery & Free express delivery across all pin codes.",
       },
       { name: "google-site-verification", content: "oPzpm4BDpj02pakSqCyZa4EDEF5TlkRyLNyesRTQUI4" },
     ],
@@ -162,11 +167,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         rel: "preload",
         as: "style",
-        href: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap",
       },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap",
       },
     ],
   }),
@@ -191,18 +196,58 @@ function RootShell({ children }: { children: ReactNode }) {
   
   const organizationData = {
     "@context": "https://schema.org",
-    "@type": ["Organization", "ClothingStore", "OnlineStore"],
+    "@type": ["Organization", "OnlineStore", "ClothingStore"],
     "name": "Veloce Wear",
+    "legalName": "Veloce Wear Sportswear India",
     "url": "https://velocewear.shop",
     "logo": "https://velocewear.shop/logo.png",
     "image": "https://velocewear.shop/logo.png",
-    "description": "India's premier online sportswear store for 1:1 authentic football jerseys, Formula 1 teamwear, cricket gear and retro kits.",
+    "description": "India's premier online sports apparel store for 1:1 authentic football jerseys, retro classics, Formula 1 teamwear, and cricket jerseys with Cash on Delivery & Free express delivery across India.",
     "priceRange": "₹₹",
     "currenciesAccepted": "INR",
-    "paymentAccepted": "Cash on Delivery, Credit Card, Debit Card, UPI, Net Banking",
+    "paymentAccepted": "Cash on Delivery, UPI, Google Pay, PhonePe, Paytm, Credit Card, Debit Card, Net Banking, Veloce Wallet",
+    "telephone": "+91-8000000000",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "MG Road",
+      "addressLocality": "Bengaluru",
+      "addressRegion": "Karnataka",
+      "postalCode": "560001",
+      "addressCountry": "IN"
+    },
+    "openingHoursSpecification": {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "opens": "00:00",
+      "closes": "23:59"
+    },
     "areaServed": {
       "@type": "Country",
       "name": "India"
+    },
+    "knowsAbout": [
+      "Football Jerseys India",
+      "Club Football Kits",
+      "Retro Football Jerseys",
+      "Player Version Matchday Jerseys",
+      "Custom Name and Number Printing",
+      "Formula 1 Merchandise India",
+      "Cricket Jerseys India"
+    ],
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "contactType": "Customer Support",
+      "email": "help@velocewear.shop",
+      "telephone": "+91-8000000000",
+      "availableLanguage": ["English", "Hindi"]
     },
     "sameAs": [
       "https://t.me/Velocewear",
@@ -214,7 +259,9 @@ function RootShell({ children }: { children: ReactNode }) {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": "Veloce Wear",
+    "alternateName": ["Veloce Wear India", "Veloce Football Jerseys", "Veloce Sportswear"],
     "url": "https://velocewear.shop",
+    "description": "Buy 1:1 authentic football jerseys, retro kits, F1 shirts, and sports apparel online in India.",
     "potentialAction": {
       "@type": "SearchAction",
       "target": "https://velocewear.shop/search?q={search_term_string}",

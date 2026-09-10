@@ -636,7 +636,7 @@ export function OrderReceiptPrinter({
                         </p>
                       </div>
                       <span className="shrink-0 font-mono font-bold text-grayscale-12 dark:text-grayscale-1">
-                        ₹{((prod?.price || 699) * item.qty).toLocaleString("en-IN")}
+                        ₹{((prod?.price || 999) * item.qty).toLocaleString("en-IN")}
                       </span>
                     </div>
                   );

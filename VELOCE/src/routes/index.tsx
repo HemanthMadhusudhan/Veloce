@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import React, { useState, useMemo, useRef, useCallback, useEffect } from "react";
-import { Search, ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { Search, ArrowUpRight, ChevronLeft, ChevronRight, ChevronDown, Pause, Play, ShieldCheck, CheckCircle2 } from "lucide-react";
 import { motion } from "motion/react";
 import { SiteChrome } from "@/components/chrome";
 import { ProductCard } from "@/components/ProductCard";
@@ -22,27 +22,83 @@ import product4 from "@/assets/product-4.jpg";
 
 export const Route = createFileRoute("/")({
   component: Index,
-  head: () => ({
-    meta: [
-      { title: "Buy Football Jerseys Online India | 1:1 Authentic Player & Fan Kits — Veloce Wear" },
-      {
-        name: "description",
-        content:
-          "Shop 1:1 authentic football jerseys online in India. Real Madrid, Barcelona, Arsenal, Man United, Liverpool, retro kits, F1 shirts & cricket jerseys. Fast Pan-India shipping & COD available.",
-      },
-      {
-        name: "keywords",
-        content:
-          "football jerseys, buy football jersey india, real madrid jersey, barcelona jersey, arsenal jersey, new football kits 2026/27, retro jerseys india, f1 t shirts india, cheap football jerseys, player version jerseys, cricket jerseys india",
-      },
-      { property: "og:title", content: "Buy Football Jerseys Online India | 1:1 Authentic Player & Fan Kits — Veloce Wear" },
-      {
-        property: "og:description",
-        content: "Shop 1:1 authentic football jerseys, Formula 1 team tees, and cricket gear online in India with free express shipping & COD.",
-      },
-      { property: "og:image", content: "https://velocewear.shop/logo.png" },
-    ],
-  }),
+  head: () => {
+    const faqSchema = {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Where can I buy 1:1 authentic football jerseys online in India?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You can buy 1:1 authentic football jerseys online in India directly at Veloce Wear (velocewear.shop). We offer matchday player version and fan issue kits for Real Madrid, Barcelona, Arsenal, Manchester United, Manchester City, Liverpool, and international teams with Cash on Delivery (COD) and free express PAN-India shipping."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between Player Version and Fan Version football jerseys?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Player Version jerseys feature athletic slim-fit tailoring, breathable micro-mesh ventilation panels, and heat-pressed rubberized crests identical to what footballers wear on the pitch. Fan Version jerseys offer a comfortable regular fit with high-density embroidered badges, designed for casual wear and match screenings."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I get custom name and number printing on football jerseys in India?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, Veloce Wear offers official font name and number customization for club and international jerseys, including iconic names like Ronaldo 7, Messi 10, Bellingham 5, Yamal 19, Mbappe 9, or your custom personalized name & number."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How long does delivery take for football jerseys across India?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Orders are processed within 24 hours and delivered in 3 to 5 business days across all Indian pincodes via BlueDart, Delhivery, and DTDC express couriers."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Veloce Wear offer Cash on Delivery (COD) on football jerseys?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes! Cash on Delivery is available across all serviceable Indian pincodes with a nominal ₹80 advance reservation deposit to confirm your delivery address, with the remaining balance payable upon parcel delivery."
+          }
+        }
+      ]
+    };
+
+    return {
+      meta: [
+        { title: "Buy Football Jerseys Online India | 1:1 Authentic Player & Fan Kits — Veloce Wear" },
+        {
+          name: "description",
+          content:
+            "Buy 1:1 authentic football jerseys online in India at Veloce Wear. Real Madrid, Barcelona, Arsenal, Man United, Liverpool, retro kits, F1 shirts & cricket jerseys. Cash on Delivery & Free express PAN-India shipping.",
+        },
+        {
+          name: "keywords",
+          content:
+            "football jerseys india, buy football jersey india, buy football jerseys online india, authentic football jersey india, cheap football jerseys india, player version jerseys india, retro football jerseys india, real madrid jersey india, barcelona jersey india, arsenal jersey india, f1 t shirts india, cricket jerseys india",
+        },
+        { property: "og:title", content: "Buy Football Jerseys Online India | 1:1 Authentic Player & Fan Kits — Veloce Wear" },
+        {
+          property: "og:description",
+          content: "India's premier online store for 1:1 authentic football jerseys, vintage retro kits, Formula 1 team tees, and cricket apparel with COD & free shipping.",
+        },
+        { property: "og:image", content: "https://velocewear.shop/logo.png" },
+        { property: "og:url", content: "https://velocewear.shop" },
+      ],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify(faqSchema)
+        }
+      ]
+    };
+  },
 });
 
 const SPOTLIGHT_CATEGORIES = [
@@ -604,6 +660,122 @@ function CategoryCampaignBanner({
   );
 }
 
+const SIGNATURE_PHRASES = [
+  "#VeloceWear Shop the Game",
+  "Cash on delivery with min fee",
+  "Premium printed jerseys",
+];
+
+function MobileBrandSignature() {
+  const [index, setIndex] = useState(0);
+  const [isWriting, setIsWriting] = useState(false);
+  const [isFadingOut, setIsFadingOut] = useState(false);
+  const signatureRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = signatureRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const currentPhrase = SIGNATURE_PHRASES[index];
+  const words = useMemo(() => currentPhrase.split(" "), [currentPhrase]);
+
+  // Compute realistic handwriting timing per word (longer words take slightly more time, short words are brisk)
+  const wordTimings = useMemo(() => {
+    let currentDelay = 0;
+    return words.map((w) => {
+      const duration = Math.max(0.16, Math.min(0.44, w.length * 0.038));
+      const timing = { delay: currentDelay, duration };
+      currentDelay += duration + 0.04; // natural pen lift gap between words
+      return timing;
+    });
+  }, [words]);
+
+  const totalWriteTimeSeconds = useMemo(() => {
+    if (!wordTimings.length) return 1.1;
+    const last = wordTimings[wordTimings.length - 1];
+    return last.delay + last.duration;
+  }, [wordTimings]);
+
+  useEffect(() => {
+    if (!inView) return;
+
+    // Reset fade and trigger handwriting stroke unmasking
+    setIsFadingOut(false);
+    setIsWriting(true);
+
+    // Display for exact 3s AFTER writing completes, then transition to next phrase
+    const totalCycleTimeMs = Math.round((totalWriteTimeSeconds + 3.0) * 1000);
+
+    const fadeTimeout = setTimeout(() => {
+      setIsFadingOut(true);
+    }, totalCycleTimeMs - 220);
+
+    const nextTimeout = setTimeout(() => {
+      setIsWriting(false);
+      setIndex((prev) => (prev + 1) % SIGNATURE_PHRASES.length);
+    }, totalCycleTimeMs);
+
+    return () => {
+      clearTimeout(fadeTimeout);
+      clearTimeout(nextTimeout);
+    };
+  }, [inView, index, totalWriteTimeSeconds]);
+
+  return (
+    <div
+      ref={signatureRef}
+      className="block sm:hidden w-full bg-white py-2.5 px-3 select-none overflow-hidden"
+      aria-label={currentPhrase}
+    >
+      <div className="flex items-center justify-center w-full max-w-[393px] mx-auto text-center h-[28px]">
+        <div
+          className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap text-neutral-900 font-semibold tracking-wide text-center transition-opacity duration-200"
+          style={{
+            fontFamily: "'Caveat', cursive, sans-serif",
+            fontSize: "21px",
+            lineHeight: "1.2",
+            opacity: isFadingOut ? 0 : 1,
+          }}
+        >
+          {words.map((word, wIdx) => {
+            const timing = wordTimings[wIdx] || { delay: 0, duration: 0.3 };
+            return (
+              <span
+                key={`${index}-${wIdx}-${word}`}
+                className="inline-block"
+                style={{
+                  clipPath: isWriting ? "inset(0 0% 0 0)" : "inset(0 100% 0 0)",
+                  WebkitClipPath: isWriting ? "inset(0 0% 0 0)" : "inset(0 100% 0 0)",
+                  transition: isWriting
+                    ? `clip-path ${timing.duration}s cubic-bezier(0.35, 0, 0.25, 1) ${timing.delay}s, -webkit-clip-path ${timing.duration}s cubic-bezier(0.35, 0, 0.25, 1) ${timing.delay}s`
+                    : "none",
+                  willChange: "clip-path",
+                }}
+              >
+                {word}
+              </span>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Index() {
   return (
     <SiteChrome>
@@ -700,7 +872,7 @@ function Home() {
 
   return (
     <div className="min-h-screen bg-white text-black selection:bg-[#d32f2f] selection:text-white">
-      <h1 className="sr-only">Veloce Wear — Wear The Game | Premium Sports Jerseys</h1>
+      <h1 className="sr-only">Buy Football Jerseys Online India - 1:1 Authentic Club, National & Retro Kits | Veloce Wear</h1>
 
       {/* 
         ========================================================================
@@ -732,7 +904,7 @@ function Home() {
             ) : (
               <img
                 src={heroPcMediaUrl || dualFootball}
-                alt="Veloce Wear Campaign Hero Desktop"
+                alt="Veloce Wear Football Jerseys Campaign Hero Desktop"
                 className="w-full h-full object-cover object-center group-hover:scale-[1.01] transition-transform duration-700"
                 loading="eager"
                 decoding="async"
@@ -754,6 +926,22 @@ function Home() {
           </div>
         </div>
       </section>
+
+      {/* 
+        ========================================================================
+        SHOP BY TEAM (PC / Desktop Only — Hidden on Mobile)
+        ========================================================================
+      */}
+      <div className="hidden sm:block w-full bg-white py-6 border-b border-black/10">
+        <UnifiedShopByTeam />
+      </div>
+
+      {/* 
+        ========================================================================
+        BRAND SIGNATURE (Mobile Only — Single-Line Handwritten Animation)
+        ========================================================================
+      */}
+      <MobileBrandSignature />
 
       {/* 
         ========================================================================
@@ -1059,6 +1247,102 @@ function Home() {
           </div>
         </div>
       </section>
+
+      {/* 
+        ========================================================================
+        SEO BUYER'S GUIDE & FAQ SECTION (MAXIMIZES GOOGLE SEARCH RANKING IN INDIA)
+        ========================================================================
+      */}
+      <section className="max-w-4xl mx-auto my-12 sm:my-16 px-4 sm:px-6">
+        <div className="text-center mb-8 sm:mb-10">
+          <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] text-[#d32f2f] mb-1.5 block">
+            AUTHENTICITY & BUYING GUIDE
+          </span>
+          <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-black text-neutral-950 tracking-tight">
+            Frequently Asked Questions
+          </h2>
+          <p className="text-xs sm:text-sm text-neutral-600 mt-2 max-w-xl mx-auto font-normal">
+            Everything you need to know about purchasing 1:1 authentic football jerseys, sizing, player versions, and express delivery in India.
+          </p>
+        </div>
+
+        <HomepageFaqAccordion />
+
+        {/* SEO Contextual Guide Summary for Google Search Crawlers */}
+        <div className="mt-10 p-6 sm:p-8 bg-neutral-50 rounded-2xl border border-neutral-200/70 text-xs sm:text-sm text-neutral-700 space-y-3 leading-relaxed">
+          <h3 className="font-bold text-neutral-900 text-sm sm:text-base">
+            India's #1 Destination for Authentic Football Jerseys & Matchday Kits
+          </h3>
+          <p>
+            Veloce Wear is engineered specifically for football fans, athletes, and collectors across India seeking true 1:1 authentic matchday apparel. We curate original player issue and fan edition jerseys from top European leagues including the <strong>Spanish La Liga (Real Madrid, FC Barcelona, Atletico Madrid)</strong>, <strong>English Premier League (Arsenal, Manchester City, Manchester United, Liverpool, Chelsea)</strong>, <strong>German Bundesliga (Bayern Munich, Borussia Dortmund)</strong>, <strong>Italian Serie A (Juventus, AC Milan, Inter)</strong>, and <strong>French Ligue 1 (PSG)</strong>.
+          </p>
+          <p>
+            Every kit features official moisture-wicking micro-mesh polyester, authentic sponsor graphics, breathable ventilation weaves, and laser-precise badges. With <strong>Cash on Delivery (COD)</strong>, <strong>4-Day Returns & Exchanges</strong>, and <strong>Fast PAN-India Express Shipping</strong> to Mumbai, Delhi NCR, Bangalore, Kolkata, Hyderabad, Chennai, Kerala, Goa, and all tier 2/3 cities, rep your club colors with pride.
+          </p>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function HomepageFaqAccordion() {
+  const [openIdx, setOpenIdx] = useState<number | null>(0);
+
+  const faqs = [
+    {
+      q: "Where can I buy 1:1 authentic football jerseys online in India?",
+      a: "You can buy 1:1 authentic football jerseys online in India directly at Veloce Wear (velocewear.shop). We provide authentic player version and fan issue club and national team kits with Cash on Delivery (COD) and free express PAN-India delivery."
+    },
+    {
+      q: "What is the difference between Player Version and Fan Version jerseys?",
+      a: "Player Version jerseys feature an athletic slim-fit cut, ultra-lightweight micro-mesh fabric, and heat-pressed rubber crests identical to what athletes wear on matchdays. Fan Version kits offer a regular relaxed fit with durable embroidered club crests, perfect for casual streetwear and matchday screenings."
+    },
+    {
+      q: "Can I customize football jerseys with my own name and number in India?",
+      a: "Yes! Veloce Wear offers official league font name and number customization. You can choose iconic legend prints like Ronaldo 7, Messi 10, Bellingham 5, Yamal 19, Mbappe 9, or print your own custom name & squad number."
+    },
+    {
+      q: "How fast is delivery across Indian cities and pincodes?",
+      a: "Orders are processed within 24 hours. Express courier shipping via BlueDart, Delhivery, and DTDC typically arrives within 3 to 5 business days across metro cities and all Indian pin codes."
+    },
+    {
+      q: "Is Cash on Delivery (COD) available for football jerseys?",
+      a: "Yes, COD is available across all serviceable Indian pincodes with a nominal ₹80 reservation advance to verify address details, with the rest payable upon delivery at your doorstep."
+    },
+    {
+      q: "What is the return and exchange policy?",
+      a: "We offer a 4-day hassle-free size replacement and return policy. If the fit isn't right, our support team will promptly assist you with an easy exchange."
+    }
+  ];
+
+  return (
+    <div className="space-y-3">
+      {faqs.map((faq, idx) => {
+        const isOpen = openIdx === idx;
+        return (
+          <div
+            key={idx}
+            className="border border-neutral-200/80 rounded-xl overflow-hidden bg-white shadow-2xs transition-colors"
+          >
+            <button
+              onClick={() => setOpenIdx(isOpen ? null : idx)}
+              className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 font-bold text-xs sm:text-sm text-neutral-900 hover:text-black cursor-pointer"
+            >
+              <span>{faq.q}</span>
+              <ChevronDown
+                className={`h-4 w-4 shrink-0 text-neutral-500 transition-transform duration-200 ${
+                  isOpen ? "rotate-180 text-black" : ""
+                }`}
+              />
+            </button>
+            {isOpen && (
+              <div className="px-4 sm:px-5 pb-4 pt-1 text-xs sm:text-[13px] text-neutral-600 leading-relaxed border-t border-neutral-100">
+                {faq.a}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -1181,7 +1465,7 @@ const UnifiedShopByTeam = React.memo(function UnifiedShopByTeam() {
   };
 
   return (
-    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 group relative">
+    <section className="hidden sm:block w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 group relative">
       <div className="flex items-end justify-between mb-3">
         <div>
           <h2 className="font-display text-base sm:text-xl font-black tracking-wide text-black uppercase">

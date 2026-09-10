@@ -24,24 +24,74 @@ const FOOTBALL_SUB = [
   { label: "FIFA World Cup", to: "/shop/worldcup" as const },
 ];
 
-export function TopAnnouncementTicker() {
-  const textItems = [
-    "WORN BY 1,000+ FANS",
-    "100% AUTHENTIC MATCHWEAR",
-    "4-DAY EASY EXCHANGE",
-    "FREE SHIPPING PAN INDIA",
-    "COD AVAILABLE",
+export function TopAnnouncementTicker({ isTransparent = false }: { isTransparent?: boolean }) {
+  const tickerItems = [
+    {
+      id: "customers",
+      text: "500+ Happy Customers",
+      icon: <Sparkles className="h-3 w-3 text-amber-400 shrink-0 inline-block animate-pulse" />,
+      link: undefined,
+      onClick: () => {
+        toast.success("⭐ Over 500+ Satisfied Customers & 4.9/5 Rating Across India!");
+      },
+    },
+    {
+      id: "jerseys",
+      text: "Premium printed player edition jerseys",
+      icon: <ShieldCheck className="h-3 w-3 text-red-500 shrink-0 inline-block" />,
+      link: "/player-version",
+      onClick: undefined,
+    },
+    {
+      id: "cod",
+      text: "Cash on delivery with minimum fee",
+      icon: <Truck className="h-3 w-3 text-emerald-400 shrink-0 inline-block" />,
+      link: undefined,
+      onClick: () => {
+        toast.info("🚚 Fast Cash on Delivery (COD) & Free Express Shipping Available PAN India!");
+      },
+    },
   ];
 
   return (
-    <div className="w-full bg-[#0c0f17] text-white text-[10px] sm:text-[11px] font-medium uppercase tracking-widest py-1.5 overflow-hidden whitespace-nowrap select-none flex items-center border-b border-white/10">
-      <div className="flex w-max animate-marquee hover:[animation-play-state:paused] active:[animation-play-state:paused] cursor-default">
-        {[0, 1].map((copyIdx) => (
-          <div key={copyIdx} className="flex shrink-0 items-center gap-8 sm:gap-14 pr-8 sm:pr-14" aria-hidden={copyIdx > 0}>
-            {textItems.map((item, idx) => (
-              <span key={idx} className="inline-flex items-center gap-3 tracking-widest">
-                <span className="text-white/40 text-xs">•</span>
-                <span className="text-neutral-300">{item}</span>
+    <div
+      className={`w-full overflow-hidden whitespace-nowrap select-none flex items-center transition-colors duration-300 border-b z-10 ${
+        isTransparent
+          ? "bg-black/40 backdrop-blur-md text-white/95 border-white/10"
+          : "bg-[#0c0f17] text-neutral-200 border-neutral-800/80 shadow-2xs"
+      }`}
+      style={{ height: "30px", minHeight: "30px" }}
+    >
+      <div className="flex w-max animate-marquee hover:[animation-play-state:paused] active:[animation-play-state:paused] cursor-pointer items-center">
+        {[0, 1, 2, 3].map((copyIdx) => (
+          <div
+            key={copyIdx}
+            className="flex shrink-0 items-center gap-4 sm:gap-6 pr-4 sm:pr-6"
+            aria-hidden={copyIdx > 0}
+          >
+            {tickerItems.map((item, idx) => (
+              <span key={idx} className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-semibold tracking-wide uppercase">
+                {item.link ? (
+                  <Link
+                    to={item.link}
+                    className="inline-flex items-center gap-1.5 hover:text-white hover:underline transition-colors decoration-white/40 underline-offset-2"
+                  >
+                    {item.icon}
+                    <span>{item.text}</span>
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={item.onClick}
+                    className="inline-flex items-center gap-1.5 hover:text-white transition-colors cursor-pointer text-left"
+                  >
+                    {item.icon}
+                    <span>{item.text}</span>
+                  </button>
+                )}
+                <span className={`ml-3 sm:ml-4 select-none font-normal ${isTransparent ? "text-white/30" : "text-white/20"}`}>
+                  |
+                </span>
               </span>
             ))}
           </div>

@@ -402,7 +402,7 @@ function ProfilePage() {
                             Size: <strong className="text-neutral-800">{it.size}</strong> · Qty: <strong className="text-neutral-800">{it.qty}</strong>
                           </p>
                           <p className="text-xs font-black text-neutral-900 mt-1 font-mono">
-                            ₹{((p?.price || 699) * it.qty).toLocaleString("en-IN")}
+                            ₹{((p?.price || 999) * it.qty).toLocaleString("en-IN")}
                           </p>
                         </div>
                       </div>

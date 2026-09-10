@@ -6,12 +6,19 @@ import { usePlayerVersions } from "@/lib/player-versions";
 export const Route = createFileRoute("/player-version")({
   head: () => ({
     meta: [
-      { title: "Player Version Football & Sports Jerseys — Veloce Wear" },
+      { title: "Buy Player Version Football Jerseys Online India (1:1 Matchday Edition) — Veloce Wear" },
       {
         name: "description",
         content:
-          "Shop 1:1 authentic player edition match-day jerseys in India. Breathable mesh panels, heat-pressed club crests, and athletic athletic fit.",
+          "Shop 1:1 authentic player version football jerseys online in India. Engineered with athletic slim cuts, breathable micro-mesh, and heat-pressed club badges with COD and fast delivery.",
       },
+      {
+        name: "keywords",
+        content: "player version jerseys india, authentic player edition football jersey, real madrid player version india, barcelona player version jersey, arsenal player issue kit india",
+      },
+      { property: "og:title", content: "Buy Player Version Football Jerseys Online India (1:1 Matchday Edition) — Veloce Wear" },
+      { property: "og:description", content: "Shop 1:1 authentic player version football jerseys online in India. Official athletic fit & heat-pressed crests." },
+      { property: "og:url", content: "https://velocewear.shop/player-version" },
     ],
   }),
   component: PlayerVersionPage,

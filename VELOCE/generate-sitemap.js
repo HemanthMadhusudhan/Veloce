@@ -25,6 +25,7 @@ async function generateSitemap() {
       '/shop/retro',
       '/shop/worldcup',
       '/search',
+      '/blog',
       '/info/about-us',
       '/info/privacy-policy',
       '/info/terms-and-conditions',
@@ -34,16 +35,17 @@ async function generateSitemap() {
       '/info/faqs',
     ];
 
+    const todayIso = new Date().toISOString().split('T')[0];
     let sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
 
     // Add static routes
     for (const route of staticRoutes) {
-      sitemap += `  <url>\n    <loc>${SITE_URL}${route}</loc>\n    <changefreq>daily</changefreq>\n    <priority>${route === '' ? '1.0' : '0.8'}</priority>\n  </url>\n`;
+      sitemap += `  <url>\n    <loc>${SITE_URL}${route}</loc>\n    <lastmod>${todayIso}</lastmod>\n    <changefreq>${route === '' ? 'daily' : 'weekly'}</changefreq>\n    <priority>${route === '' ? '1.0' : '0.8'}</priority>\n  </url>\n`;
     }
 
     // Fetch LIVE products from Supabase
     console.log("Fetching live products from Supabase database...");
-    const { data: products, error } = await supabase.from('products').select('id, name, category');
+    const { data: products, error } = await supabase.from('products').select('id, name, category, created_at');
     
     if (error) {
       throw new Error(`Failed to fetch products: ${error.message}`);
@@ -55,7 +57,8 @@ async function generateSitemap() {
 
     for (const product of products) {
       const slug = slugify(product.name);
-      sitemap += `  <url>\n    <loc>${SITE_URL}/${product.category}/${slug}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
+      const lastmod = product.created_at ? new Date(product.created_at).toISOString().split('T')[0] : todayIso;
+      sitemap += `  <url>\n    <loc>${SITE_URL}/${product.category}/${slug}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.9</priority>\n  </url>\n`;
     }
 
     sitemap += `</urlset>`;

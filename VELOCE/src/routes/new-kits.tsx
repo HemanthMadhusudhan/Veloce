@@ -6,11 +6,18 @@ import { useNewKits } from "@/lib/new-kits";
 export const Route = createFileRoute("/new-kits")({
   head: () => ({
     meta: [
-      { title: "New 2026/27 Kits — Veloce Wear" },
+      { title: "Buy New Season Football Kits 2026/27 Online India — Veloce Wear" },
       {
         name: "description",
-        content: "Shop the latest 2026/27 kits.",
+        content: "Discover the newest 2026/27 football kits, club home & away jerseys, and player editions in India with free shipping and Cash on Delivery.",
       },
+      {
+        name: "keywords",
+        content: "new football kits india, 2026 2027 football jerseys, latest club jerseys india, buy new season kits online india",
+      },
+      { property: "og:title", content: "Buy New Season Football Kits 2026/27 Online India — Veloce Wear" },
+      { property: "og:description", content: "Discover the newest 2026/27 football kits, club home & away jerseys in India." },
+      { property: "og:url", content: "https://velocewear.shop/new-kits" },
     ],
   }),
   component: NewKitsPage,

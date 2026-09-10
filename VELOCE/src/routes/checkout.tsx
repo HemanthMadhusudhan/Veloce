@@ -389,10 +389,26 @@ function CheckoutPage() {
       return;
     }
 
+    // Check if wallet option was chosen with 0 balance
+    if (paymentOption === "wallet" && walletBalance <= 0) {
+      toast.error("Your wallet balance is ₹0. Please select UPI, Cards or COD.");
+      setPaymentOption("prepaid");
+      return;
+    }
+
     setIsProcessing(true);
 
     try {
-      if (paymentOption === "cod" || paymentOption === "prepaid") {
+      // Razorpay is required if:
+      // 1. Prepaid (Cards/UPI) -> full finalPayable
+      // 2. COD -> ₹80 advance deposit
+      // 3. Wallet with remaining balance (finalPayable > 0) -> pay remaining finalPayable via Razorpay
+      const requiresRazorpay = 
+        paymentOption === "prepaid" || 
+        paymentOption === "cod" || 
+        (paymentOption === "wallet" && finalPayable > 0);
+
+      if (requiresRazorpay) {
         const isLoaded = await loadRazorpayScript();
         if (!isLoaded) {
           toast.error("Payment gateway failed to load. Please check your internet connection.");
@@ -425,12 +441,19 @@ function CheckoutPage() {
           return;
         }
 
+        const paymentDescription = 
+          paymentOption === "cod" 
+            ? "COD Advance Deposit (₹80)" 
+            : paymentOption === "wallet"
+              ? `Remaining Balance (₹${amountToPay}) [₹${walletUsed} Wallet Applied]`
+              : "Jersey Order Payment";
+
         const options = {
           key: razorpayKey,
           amount: amountToPay * 100,
           currency: "INR",
           name: "Veloce Wear",
-          description: paymentOption === "cod" ? "COD Advance Deposit (₹80)" : "Jersey Order Payment",
+          description: paymentDescription,
           image: "/logo.png",
           order_id: razorpayOrderId,
           handler: async function (response: any) {
@@ -480,7 +503,7 @@ function CheckoutPage() {
           toast.error("Failed to open Razorpay payment window. Please try again.");
         }
       } else {
-        // Wallet payment
+        // 100% Pure Wallet payment (finalPayable === 0 and walletUsed >= basePayable)
         await finishOrder(`WALLET_${Date.now()}`);
       }
     } catch (err) {
@@ -495,8 +518,8 @@ function CheckoutPage() {
         id: l.item.id,
         name: l.product?.name || "Official Veloce Matchwear",
         image: l.product?.images?.[0] || "https://velocewear.shop/logo.png",
-        price: l.product?.price || 699,
-        compareAt: l.product?.compareAt || l.product?.price || 699,
+        price: l.product?.price || 999,
+        compareAt: l.product?.compareAt || l.product?.price || 999,
         qty: l.item.qty,
         size: l.item.size,
         color: l.item.color,
@@ -504,13 +527,15 @@ function CheckoutPage() {
         customNumber: l.item.customNumber,
       }));
 
+      const totalOrderAmount = paymentOption === "cod" ? 80 : basePayable;
+
       const created = await placeOrder({
         items: richItems,
         subtotal,
         discount: discount + prepaidDiscount,
         shipping: 0,
         tax: 0,
-        total: paymentOption === "cod" ? 80 : finalPayable,
+        total: totalOrderAmount,
         customer: {
           email: userEmail || "customer@velocewear.shop",
           name: contactName,
@@ -525,7 +550,7 @@ function CheckoutPage() {
           vpa: "",
           txnId: paymentId,
           mode: paymentOption === "cod" ? "cod" : paymentOption === "wallet" ? "wallet" : "full",
-          paidNow: paymentOption === "cod" ? 80 : finalPayable,
+          paidNow: paymentOption === "cod" ? 80 : (paymentOption === "wallet" && finalPayable === 0 ? walletUsed : finalPayable),
           codDue: paymentOption === "cod" ? Math.max(0, (subtotal - discount) - 80) : 0,
         },
         status: "pending"
@@ -540,7 +565,7 @@ function CheckoutPage() {
             user_id: userId,
             amount: walletUsed,
             type: "debit",
-            description: `Order Payment for #${created.id}`
+            description: `Order Payment for #${created.id} (Wallet applied ₹${walletUsed})`
           });
           updateProfile({ walletBalance: remainingWallet });
         } catch (wErr) {
@@ -1330,16 +1355,40 @@ function CheckoutPage() {
 
             {/* Option 2: Wallet */}
             <div 
-              onClick={() => setPaymentOption("wallet")}
+              onClick={() => {
+                if (walletBalance <= 0) {
+                  toast.error("Your wallet balance is ₹0. Please select UPI, Cards or COD.");
+                  return;
+                }
+                setPaymentOption("wallet");
+              }}
               className={`p-3 sm:p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
-                paymentOption === "wallet" ? "border-neutral-900 bg-white shadow-xs ring-1 ring-black" : "border-neutral-200 bg-white hover:border-neutral-400"
+                walletBalance <= 0 
+                  ? "border-neutral-200 bg-neutral-50/70 opacity-60 cursor-not-allowed" 
+                  : paymentOption === "wallet" 
+                    ? "border-neutral-900 bg-white shadow-xs ring-1 ring-black" 
+                    : "border-neutral-200 bg-white hover:border-neutral-400"
               }`}
             >
               <div className="flex items-center gap-2.5">
                 <Wallet className="h-4 w-4 text-neutral-800 stroke-[2]" />
                 <div>
-                  <h4 className="text-xs sm:text-sm font-bold text-neutral-900">Veloce Wallet</h4>
-                  <p className="text-[10px] sm:text-[11px] text-neutral-600 font-mono font-semibold">Balance: ₹{walletBalance}</p>
+                  <div className="flex items-center gap-1.5">
+                    <h4 className="text-xs sm:text-sm font-bold text-neutral-900">Veloce Wallet</h4>
+                    {walletBalance > 0 && finalPayable === 0 && paymentOption === "wallet" && (
+                      <span className="bg-[#e6f7ef] text-[#0fa958] text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded">100% Covered</span>
+                    )}
+                    {walletBalance > 0 && finalPayable > 0 && paymentOption === "wallet" && (
+                      <span className="bg-amber-100 text-amber-800 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded">Split Pay</span>
+                    )}
+                  </div>
+                  <p className="text-[10px] sm:text-[11px] text-neutral-600 font-mono font-semibold">
+                    {walletBalance <= 0 
+                      ? "Balance: ₹0 (Insufficient)" 
+                      : finalPayable === 0 
+                        ? `Balance: ₹${walletBalance} (Full balance applied)` 
+                        : `Balance: ₹${walletBalance} (₹${walletUsed} applied + ₹${finalPayable} via Razorpay)`}
+                  </p>
                 </div>
               </div>
               <div className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${paymentOption === "wallet" ? "border-black bg-black" : "border-neutral-300"}`}>
@@ -1414,7 +1463,7 @@ function CheckoutPage() {
 
                   {paymentOption === "wallet" && walletUsed > 0 && (
                     <div className="flex justify-between text-[#0fa958] font-bold">
-                      <span>Wallet Balance</span>
+                      <span>Wallet Balance Applied</span>
                       <span>- ₹{walletUsed.toLocaleString("en-IN")}</span>
                     </div>
                   )}
@@ -1441,10 +1490,17 @@ function CheckoutPage() {
                         <span className="font-bold text-neutral-900">₹{Math.max(0, (subtotal - discount) - 80).toLocaleString("en-IN")}</span>
                       </div>
                     </>
+                  ) : paymentOption === "wallet" && finalPayable > 0 ? (
+                    <>
+                      <div className="border-t border-neutral-200 pt-2 flex justify-between items-center font-bold text-xs sm:text-sm text-neutral-900">
+                        <span>Remaining via Razorpay</span>
+                        <span className="text-base font-bold text-[#d32f2f]">₹{finalPayable.toLocaleString("en-IN")}</span>
+                      </div>
+                    </>
                   ) : (
                     <div className="border-t border-neutral-200 pt-2 flex justify-between items-center font-bold text-xs sm:text-sm text-neutral-900">
                       <span>You Pay</span>
-                      <span className="text-base font-bold">₹{finalPayable.toLocaleString("en-IN")}</span>
+                      <span className="text-base font-bold">₹{(paymentOption === "wallet" ? (finalPayable === 0 ? "0 (Wallet Paid)" : finalPayable.toLocaleString("en-IN")) : finalPayable.toLocaleString("en-IN"))}</span>
                     </div>
                   )}
                 </div>
@@ -1467,7 +1523,7 @@ function CheckoutPage() {
                 ) : paymentOption === "prepaid" ? (
                   `Pay ₹${finalPayable.toLocaleString("en-IN")}`
                 ) : paymentOption === "wallet" ? (
-                  finalPayable > 0 ? `Add ₹${finalPayable.toLocaleString("en-IN")} & Pay` : "Pay with Wallet"
+                  finalPayable > 0 ? `Pay Remaining ₹${finalPayable.toLocaleString("en-IN")} via UPI/Cards` : `Pay ₹${basePayable.toLocaleString("en-IN")} with Wallet`
                 ) : (
                   "Pay ₹80 (COD Advance) & Confirm"
                 )}
@@ -1492,7 +1548,7 @@ function CheckoutPage() {
               ) : paymentOption === "prepaid" ? (
                 `Pay ₹${finalPayable.toLocaleString("en-IN")}`
               ) : paymentOption === "wallet" ? (
-                finalPayable > 0 ? `Add ₹${finalPayable.toLocaleString("en-IN")} & Pay` : "Pay with Wallet"
+                finalPayable > 0 ? `Pay Remaining ₹${finalPayable.toLocaleString("en-IN")} via UPI/Cards` : `Pay ₹${basePayable.toLocaleString("en-IN")} with Wallet`
               ) : (
                 "Pay ₹80 (COD Advance) & Confirm"
               )}

@@ -1,8 +1,18 @@
 {
   "football": {
-    "title": "Buy Football Jerseys Online in India - Veloce Wear",
-    "description": "Shop the widest range of premium football jerseys in India. Player issue kits, retro classics, and fan editions from top clubs and national teams.",
+    "title": "Buy Football Jerseys Online in India (1:1 Authentic Kits) - Veloce Wear",
+    "description": "Buy 1:1 authentic football jerseys online in India. Official club kits (Real Madrid, Barcelona, Arsenal, Man Utd, Man City, Liverpool, PSG), player editions & custom printed jerseys with COD & Free Shipping.",
     "content": "<div class=\"prose prose-sm sm:prose-base max-w-none text-muted-foreground mt-12 mb-20\"><h2>Why Buy Football Jerseys from Veloce Wear?</h2><p>Football isn't just a game; it's an emotion. Whether you're cheering from the stands, playing on a Sunday morning, or representing your team at a screening, wearing the right colors matters. At Veloce Wear, we bring you the finest collection of football jerseys in India. From the iconic white of Real Madrid to the vibrant yellow of Brazil, our kits are crafted for fans who demand authenticity and comfort.</p><h3>Player Issue vs Fan Edition</h3><p>We understand that every fan has different needs. That's why we offer both Player Issue and Fan Edition kits. Player Issue jerseys are engineered with advanced moisture-wicking technology and a slimmer, athletic fit—exactly what the professionals wear on the pitch. Fan Editions offer a more relaxed fit and durable embroidered crests, perfect for everyday wear and match screenings.</p><h3>Retro Football Jerseys</h3><p>Nostalgia is a huge part of football culture. Relive the glory days with our exclusive Retro Collection. Featuring legendary kits from the 90s and early 2000s, these jerseys are a tribute to the icons of the game. Whether it's the classic 1998 France kit or the unforgettable 2006 Italy jersey, we have the history you want to wear.</p><h3>Cash on Delivery & Free Shipping</h3><p>We believe in making premium football merchandise accessible to everyone across India. With Cash on Delivery (COD) available on all orders and free express shipping, getting your hands on your favorite team's kit has never been easier.</p></div>"
+  },
+  "retro": {
+    "title": "Buy Retro Football Jerseys Online India - Vintage Classics & Legend Kits",
+    "description": "Relive football history with iconic retro jerseys in India. Classic Maradona 1986 Argentina, Zidane 1998 France, Ronaldo 2002 Brazil, and vintage club kits with COD.",
+    "content": "<div class=\"prose prose-sm sm:prose-base max-w-none text-muted-foreground mt-12 mb-20\"><h2>Iconic Vintage & Retro Football Jerseys in India</h2><p>Experience the legendary eras of football with Veloce Wear's curated Retro Football Collection. From classic World Cup masterpieces to European nights nostalgia, our retro shirts feature period-accurate jacquard weaves, vintage collar structures, and high-fidelity flock badges.</p><h3>Legendary Players & Timeless Editions</h3><p>Celebrate the icons who defined football history: Maradona, Zidane, Ronaldinho, Henry, Maldini, and CR7. Every vintage kit is crafted with authentic heavy-duty poly-cotton and breathable mesh fabrics for peak durability and style.</p></div>"
+  },
+  "worldcup": {
+    "title": "Buy FIFA World Cup Football Jerseys Online India - National Team Kits",
+    "description": "Shop authentic FIFA World Cup jerseys online in India. Argentina, Portugal, Brazil, England, France, Germany, Spain, and Japan national kits with COD and free express delivery.",
+    "content": "<div class=\"prose prose-sm sm:prose-base max-w-none text-muted-foreground mt-12 mb-20\"><h2>Official FIFA World Cup National Team Jerseys in India</h2><p>Support your nation on the global stage with official World Cup matchday apparel. Featuring three-star Argentina kits, Portugal away jerseys, Brazil Samba editions, and classic tournament collectibles.</p></div>"
   },
   "f1": {
     "title": "Formula 1 Merchandise & Teamwear India - Veloce Wear",
