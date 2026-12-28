@@ -29,6 +29,7 @@ type FestivalContextValue = {
   globalOverride: FestivalGlobalOverride | null;
   previewFestivalId: string | null;
   bannerVisible: boolean;
+  isReady: boolean;
   now: number;
   dismissBanner: () => void;
   setPreviewFestival: (festivalId: string | null) => void;
@@ -47,6 +48,7 @@ export function FestivalProvider({ children }: { children: ReactNode }) {
   const [previewFestivalId, setPreviewFestivalId] = useState<string | null>(null);
   const [dismissedId, setDismissedId] = useState<string | null>(null);
   const [savingOverride, setSavingOverride] = useState(false);
+  const [isReady, setIsReady] = useState(false);
 
   // Hydrate private admin preview & session dismissal on client
   useEffect(() => {
@@ -100,7 +102,18 @@ export function FestivalProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    loadOverride();
+    let active = true;
+    const safetyTimer = window.setTimeout(() => {
+      if (active) setIsReady(true);
+    }, 1500);
+
+    loadOverride().finally(() => {
+      if (active) {
+        window.clearTimeout(safetyTimer);
+        setIsReady(true);
+      }
+    });
+
     const channel = supabase
       .channel("public:site_settings_festival_override")
       .on(
@@ -112,6 +125,8 @@ export function FestivalProvider({ children }: { children: ReactNode }) {
       )
       .subscribe();
     return () => {
+      active = false;
+      window.clearTimeout(safetyTimer);
       supabase.removeChannel(channel);
     };
   }, [loadOverride]);
@@ -121,9 +136,10 @@ export function FestivalProvider({ children }: { children: ReactNode }) {
     [now, isIndia],
   );
 
+  // Hold activeFestival null until preview + Supabase override finish resolving so old/default props never flash
   const activeFestival = useMemo(
-    () => resolveActiveFestival(now, isIndia, globalOverride, previewFestivalId),
-    [now, isIndia, globalOverride, previewFestivalId],
+    () => (isReady ? resolveActiveFestival(now, isIndia, globalOverride, previewFestivalId) : null),
+    [isReady, now, isIndia, globalOverride, previewFestivalId],
   );
 
   const dismissKey = activeFestival
@@ -239,6 +255,7 @@ export function FestivalProvider({ children }: { children: ReactNode }) {
         globalOverride,
         previewFestivalId,
         bannerVisible,
+        isReady,
         now,
         dismissBanner,
         setPreviewFestival,

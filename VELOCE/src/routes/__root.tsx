@@ -20,6 +20,7 @@ import { RegionProvider, useRegion } from "@/lib/region";
 import { RegionSwitcherModal } from "@/components/RegionSwitcherModal";
 import { FestivalProvider } from "@/components/FestivalProvider";
 import { FestivalAmbientCanvas } from "@/components/FestivalLayer";
+import { SiteBootCurtain } from "@/components/SiteBootCurtain";
 
 import { Toaster } from "@/components/ui/sonner";
 import { NotFoundPage } from "@/components/NotFoundPage";
@@ -421,6 +422,7 @@ function RootComponent() {
                   <ScrollToTop />
                   <AnimatedRouteContent />
                   <FestivalAmbientCanvas />
+                  <SiteBootCurtain />
                   <RegionSwitcherModal />
                   <Toaster duration={1500} />
                 </TeamsProvider>

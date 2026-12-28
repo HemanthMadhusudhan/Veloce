@@ -1119,6 +1119,34 @@ function getSceneProps(festivalId: string): PlacedProp[] {
   }
 }
 
+const BACKDROP_ASSET_URLS: Record<string, string[]> = {
+  christmas: ["/festivals/christmas/garland.webp"],
+  diwali: ["/festivals/diwali/gold-lanterns.webp", "/festivals/diwali/fireworks.webp"],
+  "new-year": ["/festivals/new-year/stars.webp"],
+  "eid-fitr": ["/festivals/eid-fitr/gold-border.webp", "/festivals/eid-fitr/emerald-lanterns.webp"],
+  halloween: ["/festivals/halloween/spiders.webp"],
+  "ganesh-chaturthi": ["/festivals/ganesh-chaturthi/toran.webp"],
+  dussehra: ["/festivals/dussehra/marigold-canopy.webp"],
+  "republic-day": ["/festivals/republic-day/bunting.webp"],
+  "independence-day": [
+    "/festivals/independence-day/fireworks-top.webp",
+    "/festivals/independence-day/wave-ribbon.webp",
+  ],
+  valentines: ["/festivals/valentines/hearts-confetti.webp"],
+  holi: ["/festivals/holi/powder-top.webp"],
+  easter: ["/festivals/easter/blossoms-top.webp", "/festivals/easter/grass-eggs.webp"],
+  navratri: ["/festivals/navratri/marigold-curtains.webp"],
+  "raksha-bandhan": ["/festivals/raksha-bandhan/wide-rakhi.webp"],
+};
+
+export function getFestivalAssetUrls(festivalId: string): string[] {
+  const urls = new Set<string>(BACKDROP_ASSET_URLS[festivalId] ?? []);
+  for (const prop of getSceneProps(festivalId)) {
+    urls.add(prop.src);
+  }
+  return Array.from(urls);
+}
+
 /** Responsive multi-prop stage strictly above OWN THE PITCH. on mobile, tablet, laptop & desktop */
 export function FestivalHeroStage() {
   const { activeFestival } = useFestival();
@@ -1182,6 +1210,8 @@ export function FestivalHeroStage() {
               key={`${prop.id}-${pulse}`}
               src={prop.src}
               alt={prop.alt}
+              loading="eager"
+              decoding="sync"
               draggable={false}
               className={`relative ${prop.sizeClass} object-contain object-bottom transition-transform duration-300 ${
                 prop.flipX ? "-scale-x-100 group-hover:scale-x-[-1.04] group-hover:scale-y-[1.04]" : "group-hover:scale-[1.04]"
