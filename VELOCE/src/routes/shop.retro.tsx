@@ -8,10 +8,13 @@ export const Route = createFileRoute("/shop/retro")({
     meta: [
       { title: categorySeo.retro.title },
       { name: "description", content: categorySeo.retro.description },
-      { name: "keywords", content: "retro football jerseys india, vintage football kits india, maradona argentina jersey, zidane france 1998, ronaldo 2002 jersey, classic football shirts india" },
       { property: "og:title", content: categorySeo.retro.title },
       { property: "og:description", content: categorySeo.retro.description },
+      { property: "og:image", content: "https://velocewear.shop/og-image.jpg" },
       { property: "og:url", content: "https://velocewear.shop/shop/retro" },
+      { name: "twitter:title", content: categorySeo.retro.title },
+      { name: "twitter:description", content: categorySeo.retro.description },
+      { name: "twitter:image", content: "https://velocewear.shop/og-image.jpg" },
     ],
   }),
   component: () => (

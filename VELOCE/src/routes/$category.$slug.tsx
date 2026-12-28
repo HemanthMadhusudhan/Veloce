@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useRef, useState, useEffect } from "react";
+import { scrollToSection } from "@/lib/scroll";
 import {
   Heart,
   ShoppingBag,
@@ -26,6 +27,8 @@ import { CATEGORY_LABEL } from "@/lib/catalog";
 import { useCatalog, getLiveProductBySlug } from "@/lib/catalog-store";
 import { slugify } from "@/lib/slugify";
 import { formatINR } from "@/lib/format";
+import { useRegion } from "@/lib/region";
+import { pickRelatedProducts, useRecommendationSeed } from "@/lib/recommendations";
 import { useShop } from "@/lib/store";
 import { useSiteImage } from "@/lib/site-images";
 import { TEAM_LOGOS } from "@/lib/logos";
@@ -36,9 +39,18 @@ export const Route = createFileRoute("/$category/$slug")({
   head: ({ loaderData }) => {
     const product = loaderData?.product;
     const scripts: any[] = [];
+    const toAbsImg = (src?: string) => {
+      if (!src) return "https://velocewear.shop/og-image.jpg";
+      return src.startsWith("http://") || src.startsWith("https://")
+        ? src
+        : `https://velocewear.shop${src.startsWith("/") ? src : `/${src}`}`;
+    };
+    const isCricket = product?.category === "cricket";
     if (product) {
       const canonicalUrl = `https://velocewear.shop/${product.category}/${product.slug}`;
-      const productImages = product.images && product.images.length > 0 ? product.images : ["https://velocewear.shop/logo.png"];
+      const productImages = product.images && product.images.length > 0
+        ? product.images.map(toAbsImg)
+        : ["https://velocewear.shop/og-image.jpg"];
       const isAvailable = product.stock > 0 || (product.stockBySize && Object.values(product.stockBySize).some((v: any) => Number(v) > 0));
 
       const productSchema = {
@@ -46,7 +58,7 @@ export const Route = createFileRoute("/$category/$slug")({
         "@type": "Product",
         "name": product.name,
         "image": productImages,
-        "description": product.description || `${product.name} — Premium 1:1 authentic match-day kit with official tags, breathable fabric, and heat-pressed badges. Available in Player & Fan versions with custom name & number printing Pan-India.`,
+        "description": product.description || `${product.name} — Match-grade kit with breathable fabric and heat-pressed badges. Shipped worldwide with tracked delivery.`,
         "sku": product.id,
         "mpn": product.id,
         "brand": {
@@ -54,44 +66,6 @@ export const Route = createFileRoute("/$category/$slug")({
           "name": product.team || "Veloce Wear"
         },
         "category": product.category || "Sportswear",
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": "4.9",
-          "bestRating": "5",
-          "worstRating": "1",
-          "ratingCount": "128",
-          "reviewCount": "128"
-        },
-        "review": [
-          {
-            "@type": "Review",
-            "reviewRating": {
-              "@type": "Rating",
-              "ratingValue": "5",
-              "bestRating": "5"
-            },
-            "author": {
-              "@type": "Person",
-              "name": "Arjun S."
-            },
-            "datePublished": "2025-01-15",
-            "reviewBody": "Outstanding 1:1 authentic quality. Stitching and crest are top notch. Delivered fast!"
-          },
-          {
-            "@type": "Review",
-            "reviewRating": {
-              "@type": "Rating",
-              "ratingValue": "5",
-              "bestRating": "5"
-            },
-            "author": {
-              "@type": "Person",
-              "name": "Priyanka M."
-            },
-            "datePublished": "2025-02-02",
-            "reviewBody": "Fabric feels premium and breathable. Exact match to the player edition kit."
-          }
-        ],
         "offers": {
           "@type": "Offer",
           "url": canonicalUrl,
@@ -105,36 +79,67 @@ export const Route = createFileRoute("/$category/$slug")({
             "name": "Veloce Wear",
             "url": "https://velocewear.shop"
           },
-          "shippingDetails": {
-            "@type": "OfferShippingDetails",
-            "shippingRate": {
-              "@type": "MonetaryAmount",
-              "value": "0",
-              "currency": "INR"
-            },
-            "shippingDestination": {
-              "@type": "DefinedRegion",
-              "addressCountry": "IN"
-            },
-            "deliveryTime": {
-              "@type": "ShippingDeliveryTime",
-              "handlingTime": {
-                "@type": "QuantitativeValue",
-                "minValue": 0,
-                "maxValue": 1,
-                "unitCode": "DAY"
-              },
-              "transitTime": {
-                "@type": "QuantitativeValue",
-                "minValue": 2,
-                "maxValue": 5,
-                "unitCode": "DAY"
-              }
-            }
-          },
+          "shippingDetails": isCricket
+            ? [
+                {
+                  "@type": "OfferShippingDetails",
+                  "shippingRate": {
+                    "@type": "MonetaryAmount",
+                    "value": "0",
+                    "currency": "INR"
+                  },
+                  "shippingDestination": {
+                    "@type": "DefinedRegion",
+                    "addressCountry": "IN"
+                  },
+                  "deliveryTime": {
+                    "@type": "ShippingDeliveryTime",
+                    "handlingTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "DAY" },
+                    "transitTime": { "@type": "QuantitativeValue", "minValue": 2, "maxValue": 5, "unitCode": "DAY" }
+                  }
+                }
+              ]
+            : [
+                {
+                  "@type": "OfferShippingDetails",
+                  "shippingRate": {
+                    "@type": "MonetaryAmount",
+                    "value": "2.00",
+                    "currency": "USD"
+                  },
+                  "shippingDestination": {
+                    "@type": "DefinedRegion",
+                    "addressCountry": ["US", "GB", "CA", "AU", "DE", "FR", "ES", "IT", "NL", "PT", "BE", "BR", "MX", "AE", "SA", "SG", "JP", "KR", "ZA", "NG"]
+                  },
+                  "deliveryTime": {
+                    "@type": "ShippingDeliveryTime",
+                    "handlingTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "DAY" },
+                    "transitTime": { "@type": "QuantitativeValue", "minValue": 9, "maxValue": 15, "unitCode": "DAY" }
+                  }
+                },
+                {
+                  "@type": "OfferShippingDetails",
+                  "shippingRate": {
+                    "@type": "MonetaryAmount",
+                    "value": "0",
+                    "currency": "INR"
+                  },
+                  "shippingDestination": {
+                    "@type": "DefinedRegion",
+                    "addressCountry": "IN"
+                  },
+                  "deliveryTime": {
+                    "@type": "ShippingDeliveryTime",
+                    "handlingTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "DAY" },
+                    "transitTime": { "@type": "QuantitativeValue", "minValue": 2, "maxValue": 5, "unitCode": "DAY" }
+                  }
+                }
+              ],
           "hasMerchantReturnPolicy": {
             "@type": "MerchantReturnPolicy",
-            "applicableCountry": "IN",
+            "applicableCountry": isCricket
+              ? ["IN"]
+              : ["IN", "US", "GB", "CA", "AU", "DE", "FR", "ES", "IT", "NL", "PT", "AE"],
             "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
             "merchantReturnDays": 4,
             "returnMethod": "https://schema.org/ReturnByMail",
@@ -179,19 +184,22 @@ export const Route = createFileRoute("/$category/$slug")({
       });
     }
 
-    const title = product 
-      ? `Buy ${product.name} Online India (₹${product.price}) | 1:1 Authentic Jersey — Veloce Wear` 
-      : "Buy Authentic Football, F1 & Cricket Jerseys Online — Veloce Wear";
-    const description = product?.description 
-      || `Buy ${product?.name ?? "jersey"} online in India at ₹${product?.price ?? "999"}. 1:1 authentic player/fan version quality, breathable fabric, custom printing, free express shipping PAN India & COD available.`;
-    const image = product?.images?.[0] ?? "https://velocewear.shop/logo.png";
+    const title = product
+      ? (isCricket
+          ? `Buy ${product.name} Online — Veloce Wear`
+          : `Buy ${product.name} Online India — Veloce Wear`)
+      : "Veloce Wear: Buy Football Jerseys Online from ₹499";
+    const description = product?.description
+      || (isCricket
+          ? `Buy ${product?.name ?? "cricket jersey"} online at Veloce Wear. Match-grade breathable fabric, COD & free express shipping across India.`
+          : `Buy ${product?.name ?? "football jersey"} online from Veloce Wear. Match-grade fabric, custom name & number print, COD & free shipping across India.`);
+    const image = toAbsImg(product?.images?.[0]);
     const url = product ? `https://velocewear.shop/${product.category}/${product.slug}` : "https://velocewear.shop";
 
     return {
       meta: [
         { title },
         { name: "description", content: description },
-        { name: "keywords", content: `${product?.name || "jersey"}, ${product?.team || "football"}, buy ${product?.name || "jersey"} india, football jersey online, 1:1 authentic jersey, player version jersey, fan version jersey, custom football kit` },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:image", content: image },
@@ -248,7 +256,7 @@ function MobilePdp({
   return (
     <div className="md:hidden bg-[#f9f9f9] min-h-screen pb-24">
       {/* GALLERY */}
-      <div className="relative w-full bg-[#f4f4f4] overflow-hidden">
+      <div className="relative w-full bg-[#e3e0dc] overflow-hidden">
         <Carousel opts={{ loop: true }} plugins={[Autoplay({ delay: 3000 }), Fade()]}>
           <CarouselContent className="ml-0">
             {product.images.map((img: string, i: number) => (
@@ -266,7 +274,7 @@ function MobilePdp({
         
         {product.badge && product.badge.toUpperCase() !== "VELOCE" && (
           <div className="absolute top-4 left-4 z-20">
-            <span className="rounded-full bg-white/90 backdrop-blur-md px-3 py-1.5 text-[9px] font-bold text-black uppercase tracking-[0.2em] shadow-sm">
+            <span className="rounded-full bg-[#eceae7]/90 backdrop-blur-md px-3 py-1.5 text-[9px] font-bold text-[#151919] uppercase tracking-[0.2em] shadow-sm">
               {product.badge}
             </span>
           </div>
@@ -274,34 +282,34 @@ function MobilePdp({
       </div>
 
       {/* HEADER EXACTLY LIKE IMAGE 3 */}
-      <div className="bg-white px-5 py-6 shadow-sm relative z-10">
+      <div className="bg-[#eceae7] px-5 py-6 shadow-sm relative z-10">
         <div className="flex items-start justify-between">
           <div className="flex flex-col flex-1 pr-4">
-            <span className="text-[10px] uppercase tracking-[0.25em] text-gray-500 font-bold mb-2">{CATEGORY_LABEL[product.category as keyof typeof CATEGORY_LABEL] || product.category}</span>
-            <h1 className="text-[22px] font-bold text-black leading-tight tracking-tight">{product.name}</h1>
+            <span className="text-[10px] uppercase tracking-[0.25em] text-[#565957] font-bold mb-2">{CATEGORY_LABEL[product.category as keyof typeof CATEGORY_LABEL] || product.category}</span>
+            <h1 className="text-[22px] font-bold text-[#151919] leading-tight tracking-tight">{product.name}</h1>
           </div>
           {product.team && getLiveTeamLogo(product.team) && (
             <div className="shrink-0 mt-1">
-              <img src={getLiveTeamLogo(product.team)!} alt={product.team} className="w-12 h-12 object-contain bg-white rounded-[6px] border border-gray-100 p-1" />
+              <img src={getLiveTeamLogo(product.team)!} alt={product.team} className="w-12 h-12 object-contain bg-[#eceae7] rounded-[6px] border border-gray-100 p-1" />
             </div>
           )}
         </div>
         
         {(product.rating > 0 || product.reviews > 0) && (
           <div className="mt-4 flex items-center gap-1.5">
-            <div className="flex items-center gap-1 text-black">
-              <Star className="w-3.5 h-3.5 fill-black text-black" />
+            <div className="flex items-center gap-1 text-[#151919]">
+              <Star className="w-3.5 h-3.5 fill-black text-[#151919]" />
               <span className="text-[13px] font-bold">{product.rating}</span>
             </div>
-            <span className="text-gray-400 text-[13px]">·</span>
+            <span className="text-[#7a7c7b] text-[13px]">·</span>
             <span className="text-[13px] text-gray-700">{product.reviews} reviews</span>
           </div>
         )}
 
         <div className="mt-5 flex items-baseline gap-2.5">
-           <span className="text-[28px] font-display font-bold tracking-tight text-black">{formatINR(product.price)}</span>
+           <span className="text-[28px] font-display font-bold tracking-tight text-[#151919]">{formatINR(product.price)}</span>
            {product.compareAt && product.compareAt > product.price && (
-             <span className="text-[13px] font-medium text-gray-400 line-through decoration-gray-300">{formatINR(product.compareAt)}</span>
+             <span className="text-[13px] font-medium text-[#7a7c7b] line-through decoration-gray-300">{formatINR(product.compareAt)}</span>
            )}
         </div>
         
@@ -309,10 +317,10 @@ function MobilePdp({
       </div>
 
       {/* SIZE AND QUANTITY */}
-      <div className="bg-white px-5 py-6 mt-2 shadow-sm">
+      <div className="bg-[#eceae7] px-5 py-6 mt-2 shadow-sm">
         <div className="flex items-center justify-between mb-4">
-           <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500">SIZE</h3>
-           <button onClick={() => setSizeGuideOpen(true)} className="text-[10px] font-bold tracking-[0.1em] text-gray-600 hover:text-black transition-colors">Size guide</button>
+           <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#565957]">SIZE</h3>
+           <button onClick={() => setSizeGuideOpen(true)} className="text-[10px] font-bold tracking-[0.1em] text-[#565957] hover:text-[#151919] transition-colors">Size guide</button>
         </div>
         <div className="flex flex-wrap gap-2.5">
           {product.sizes.map((s: string) => {
@@ -327,9 +335,9 @@ function MobilePdp({
                      setQty(1);
                   }}
                   className={`h-[42px] min-w-[54px] rounded-[4px] flex items-center justify-center text-[13px] font-bold transition-all active:scale-95 px-3 ${
-                    isOos ? "border border-gray-100 text-gray-300 line-through bg-gray-50" :
+                    isOos ? "border border-gray-100 text-gray-300 line-through bg-[#e3e0dc]/55" :
                     size === s ? "bg-black text-white" :
-                    "border border-gray-200 text-black hover:border-black bg-white"
+                    "border border-[#d2cfca] text-[#151919] hover:border-[#151919] bg-[#eceae7]"
                   }`}
                 >
                   {s}
@@ -340,24 +348,24 @@ function MobilePdp({
 
         {/* QUANTITY AND STOCK */}
         <div className="mt-6 flex items-center gap-4">
-          <div className="flex items-center border border-gray-200 rounded-full h-[42px] w-[110px]">
+          <div className="flex items-center border border-[#d2cfca] rounded-full h-[42px] w-[110px]">
             <button 
               disabled={qty <= 1}
               onClick={() => setQty(Math.max(1, qty - 1))}
-              className="flex-1 h-full flex items-center justify-center text-gray-500 hover:text-black disabled:opacity-50"
+              className="flex-1 h-full flex items-center justify-center text-[#565957] hover:text-[#151919] disabled:opacity-50"
             >
               <Minus className="w-4 h-4" />
             </button>
-            <span className="w-8 text-center text-[13px] font-bold text-black">{qty}</span>
+            <span className="w-8 text-center text-[13px] font-bold text-[#151919]">{qty}</span>
             <button 
               disabled={size ? qty >= (product.stockBySize?.[size] ?? product.stock) : qty >= product.stock}
               onClick={() => setQty(qty + 1)}
-              className="flex-1 h-full flex items-center justify-center text-gray-500 hover:text-black disabled:opacity-50"
+              className="flex-1 h-full flex items-center justify-center text-[#565957] hover:text-[#151919] disabled:opacity-50"
             >
               <Plus className="w-4 h-4" />
             </button>
           </div>
-          <span className="text-[12px] text-gray-600 font-medium">
+          <span className="text-[12px] text-[#565957] font-medium">
             {size 
               ? `${product.stockBySize?.[size] ?? product.stock} in stock` 
               : `${product.stock} in stock`}
@@ -366,18 +374,18 @@ function MobilePdp({
       </div>
 
       {/* INLINE ADD TO CART & WISHLIST */}
-      <div className="bg-white px-5 pb-8 pt-4 flex items-center gap-3" ref={inlineAddRef}>
+      <div className="bg-[#eceae7] px-5 pb-8 pt-4 flex items-center gap-3" ref={inlineAddRef}>
         {!isAdmin && (
           <button 
             onClick={() => toggleWishlist(product.id)} 
             className="w-[56px] h-[56px] rounded-[4px] bg-[#f7f7f7] border border-gray-100 flex items-center justify-center shrink-0 active:scale-95 transition-transform"
           >
-             <Heart className={`w-5 h-5 ${wished ? 'fill-black text-black' : 'text-black'}`} />
+             <Heart className={`w-5 h-5 ${wished ? 'fill-black text-[#151919]' : 'text-[#151919]'}`} />
           </button>
         )}
         {!isAdmin && (
           product.stock <= 0 ? (
-            <div className="flex-1 h-[56px] bg-gray-100 text-gray-400 flex items-center justify-center font-bold text-[13px] tracking-widest uppercase rounded-[4px]">
+            <div className="flex-1 h-[56px] bg-[#e3e0dc] text-[#7a7c7b] flex items-center justify-center font-bold text-[13px] tracking-widest uppercase rounded-[4px]">
               Out of Stock
             </div>
           ) : (
@@ -400,35 +408,13 @@ function MobilePdp({
         )}
       </div>
 
-      {/* TRUST SIGNALS */}
-      <div className="px-5 py-8 mt-2 bg-white">
-         <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col items-center justify-center text-center gap-2 p-5 bg-[#fafafa] rounded-2xl border border-gray-100">
-               <ShieldCheck className="w-6 h-6 text-black" strokeWidth={1.5} />
-               <span className="text-[9px] uppercase tracking-widest font-bold text-gray-600">Premium Quality</span>
-            </div>
-            <div className="flex flex-col items-center justify-center text-center gap-2 p-5 bg-[#fafafa] rounded-2xl border border-gray-100">
-               <RotateCw className="w-6 h-6 text-black" strokeWidth={1.5} />
-               <span className="text-[9px] uppercase tracking-widest font-bold text-gray-600">4-Day Returns</span>
-            </div>
-            <div className="flex flex-col items-center justify-center text-center gap-2 p-5 bg-[#fafafa] rounded-2xl border border-gray-100">
-               <Lock className="w-6 h-6 text-black" strokeWidth={1.5} />
-               <span className="text-[9px] uppercase tracking-widest font-bold text-gray-600">Secure Checkout</span>
-            </div>
-            <div className="flex flex-col items-center justify-center text-center gap-2 p-5 bg-[#fafafa] rounded-2xl border border-gray-100">
-               <Banknote className="w-6 h-6 text-black" strokeWidth={1.5} />
-               <span className="text-[9px] uppercase tracking-widest font-bold text-gray-600">Cash on Delivery</span>
-            </div>
-         </div>
-      </div>
-
-      {/* ACCORDIONS */}
-      <div className="bg-white px-5 py-4 mt-2">
+      {/* ACCORDIONS (no unprofessional 4-box trust grid) */}
+      <div className="bg-[#eceae7] px-5 py-2 border-t border-[#d2cfca]">
         <MobileAccordion id="description" title="Details" active={activeAccordion} toggle={toggleAccordion}>
           {product.description}
         </MobileAccordion>
         <MobileAccordion id="specs" title="Specifications" active={activeAccordion} toggle={toggleAccordion}>
-          <dl className="space-y-2 text-sm text-gray-600">
+          <dl className="space-y-2 text-sm text-[#565957]">
             <SpecRow k="Material" v={product.material} />
             <SpecRow k="Team" v={product.team} />
             {product.driver && <SpecRow k="Driver" v={product.driver} />}
@@ -445,10 +431,10 @@ function MobilePdp({
 
       {/* RELATED */}
       {related.length > 0 && (
-        <div className="bg-white px-4 sm:px-5 py-12 mt-2">
+        <div className="bg-[#eceae7] px-4 sm:px-5 py-12 mt-2">
            <div className="text-center mb-8">
              <div className="text-[10px] uppercase tracking-[0.24em] text-brand font-bold mb-2">You may also like</div>
-             <h2 className="font-display text-3xl font-bold text-black">Related Pieces</h2>
+             <h2 className="font-display text-3xl font-bold text-[#151919]">Related Pieces</h2>
            </div>
            <div className="grid grid-cols-2 gap-3 sm:gap-4">
              {related.map((p: any) => <ProductCard key={p.id} p={p} />)}
@@ -456,18 +442,18 @@ function MobilePdp({
         </div>
       )}
             {/* STICKY ADD TO CART */}
-      <div className={`fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-100 p-4 pb-8 shadow-[0_-10px_20px_rgba(0,0,0,0.05)] transition-transform duration-300 ease-out flex gap-3 ${showStickyAdd ? 'translate-y-0' : 'translate-y-full'}`}>
+      <div className={`fixed bottom-0 left-0 right-0 z-40 bg-[#eceae7] border-t border-gray-100 p-4 pb-8 shadow-[0_-10px_20px_rgba(0,0,0,0.05)] transition-transform duration-300 ease-out flex gap-3 ${showStickyAdd ? 'translate-y-0' : 'translate-y-full'}`}>
         {!isAdmin && (
           <button 
             onClick={() => toggleWishlist(product.id)} 
             className="w-[56px] h-[56px] rounded-[4px] bg-[#f7f7f7] border border-gray-100 flex items-center justify-center shrink-0 active:scale-95 transition-transform"
           >
-             <Heart className={`w-5 h-5 ${wished ? 'fill-black text-black' : 'text-black'}`} />
+             <Heart className={`w-5 h-5 ${wished ? 'fill-black text-[#151919]' : 'text-[#151919]'}`} />
           </button>
         )}
         {!isAdmin && (
           product.stock <= 0 ? (
-            <div className="flex-1 h-[56px] bg-gray-100 text-gray-400 flex items-center justify-center font-bold text-[13px] tracking-widest uppercase rounded-[4px]">
+            <div className="flex-1 h-[56px] bg-[#e3e0dc] text-[#7a7c7b] flex items-center justify-center font-bold text-[13px] tracking-widest uppercase rounded-[4px]">
               Out of Stock
             </div>
           ) : (
@@ -495,28 +481,28 @@ function MobilePdp({
       {/* SIZE GUIDE MODAL */}
       {sizeGuideOpen && (
         <div id="size-guide-modal" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-[16px] w-full max-w-sm overflow-hidden flex flex-col shadow-2xl">
+          <div className="bg-[#eceae7] rounded-[16px] w-full max-w-sm overflow-hidden flex flex-col shadow-2xl">
             <div className="flex items-center justify-between p-5 border-b border-gray-100">
               <h3 className="font-bold text-[15px] uppercase tracking-widest">Size Guide</h3>
-              <button onClick={() => setSizeGuideOpen(false)} className="p-1 rounded-full bg-gray-100 active:scale-95 transition-transform">
-                <X className="w-4 h-4 text-gray-500" />
+              <button onClick={() => setSizeGuideOpen(false)} className="p-1 rounded-full bg-[#e3e0dc] active:scale-95 transition-transform">
+                <X className="w-4 h-4 text-[#565957]" />
               </button>
             </div>
             <div className="p-5 overflow-auto max-h-[60vh]">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-gray-200">
-                    <th className="pb-3 font-bold text-gray-500">Size</th>
-                    <th className="pb-3 font-bold text-gray-500">Chest (in)</th>
-                    <th className="pb-3 font-bold text-gray-500">Length (in)</th>
+                  <tr className="border-b border-[#d2cfca]">
+                    <th className="pb-3 font-bold text-[#565957]">Size</th>
+                    <th className="pb-3 font-bold text-[#565957]">Chest (in)</th>
+                    <th className="pb-3 font-bold text-[#565957]">Length (in)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
-                  <tr><td className="py-3 font-bold">S</td><td className="py-3 text-gray-600">38</td><td className="py-3 text-gray-600">27</td></tr>
-                  <tr><td className="py-3 font-bold">M</td><td className="py-3 text-gray-600">40</td><td className="py-3 text-gray-600">28</td></tr>
-                  <tr><td className="py-3 font-bold">L</td><td className="py-3 text-gray-600">42</td><td className="py-3 text-gray-600">29</td></tr>
-                  <tr><td className="py-3 font-bold">XL</td><td className="py-3 text-gray-600">44</td><td className="py-3 text-gray-600">30</td></tr>
-                  <tr><td className="py-3 font-bold">XXL</td><td className="py-3 text-gray-600">46</td><td className="py-3 text-gray-600">31</td></tr>
+                  <tr><td className="py-3 font-bold">S</td><td className="py-3 text-[#565957]">38</td><td className="py-3 text-[#565957]">27</td></tr>
+                  <tr><td className="py-3 font-bold">M</td><td className="py-3 text-[#565957]">40</td><td className="py-3 text-[#565957]">28</td></tr>
+                  <tr><td className="py-3 font-bold">L</td><td className="py-3 text-[#565957]">42</td><td className="py-3 text-[#565957]">29</td></tr>
+                  <tr><td className="py-3 font-bold">XL</td><td className="py-3 text-[#565957]">44</td><td className="py-3 text-[#565957]">30</td></tr>
+                  <tr><td className="py-3 font-bold">XXL</td><td className="py-3 text-[#565957]">46</td><td className="py-3 text-[#565957]">31</td></tr>
                 </tbody>
               </table>
             </div>
@@ -584,11 +570,20 @@ function Pdp() {
 
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
 
+  const { showCricket } = useRegion();
   const wished = wishlist.includes(product.id);
+  const recSeed = useRecommendationSeed(product.id);
   const related = useMemo(
     () =>
-      products.filter((p) => p.id !== product.id && p.category === product.category).slice(0, 6),
-    [product, products],
+      pickRelatedProducts(products, {
+        count: 4,
+        excludeIds: [product.id],
+        preferCategories: [product.category],
+        excludeTeams: product.team ? [product.team] : [],
+        showCricket,
+        seed: recSeed,
+      }),
+    [product, products, showCricket, recSeed],
   );
 
   const onMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -799,7 +794,7 @@ function Pdp() {
             <div className="flex items-start justify-between gap-4 mt-1">
               <h1 className="font-display text-3xl font-bold tracking-tight">{product.name}</h1>
               {getLiveTeamLogo(product.team) && (
-                <div className="w-14 h-14 bg-white rounded-xl border border-border/40 p-2 shadow-sm shrink-0 flex items-center justify-center">
+                <div className="w-14 h-14 bg-[#eceae7] rounded-xl border border-border/40 p-2 shadow-sm shrink-0 flex items-center justify-center">
                   <img src={getLiveTeamLogo(product.team)!} alt={product.team} className="w-full h-full object-contain filter drop-shadow-sm" />
                 </div>
               )}
@@ -867,7 +862,7 @@ function Pdp() {
                         disabled={isOos}
                         className={`h-[42px] min-w-[54px] rounded-lg border px-3 text-[13px] font-bold transition-all cursor-pointer ${
                           isOos
-                            ? "border-border/30 text-muted-foreground/40 line-through cursor-not-allowed bg-neutral-50"
+                            ? "border-border/30 text-muted-foreground/40 line-through cursor-not-allowed bg-[#e3e0dc]/55"
                             : size === s
                               ? "border-2 border-foreground bg-foreground text-background shadow-xs font-black"
                               : "border-border/70 bg-card text-foreground hover:border-foreground"
@@ -944,7 +939,7 @@ function Pdp() {
                             : product.stock,
                         )
                       }
-                      className="flex h-[52px] flex-1 items-center justify-center bg-[#181818] text-[15px] font-bold uppercase tracking-widest text-white transition hover:bg-black active:bg-black rounded-sm"
+                      className="flex h-[52px] flex-1 items-center justify-center bg-[#151919] text-[15px] font-bold uppercase tracking-widest text-white transition hover:bg-black active:bg-black rounded-sm"
                     >
                       ADD TO CART
                     </button>
@@ -958,7 +953,7 @@ function Pdp() {
                 <Truck className="h-4 w-4 text-foreground" /> Free express shipping on all orders
               </li>
               <li className="flex items-center gap-3">
-                <ShieldCheck className="h-4 w-4 text-foreground" /> Verified authentic · lifetime
+                <ShieldCheck className="h-4 w-4 text-foreground" /> match-grade quality
                 guarantee
               </li>
               <li className="flex items-center gap-3">
@@ -1039,7 +1034,7 @@ function Pdp() {
                 );
                 window.scrollTo({ top: 0, behavior: 'smooth' }); // Optional UX enhancement
               }}
-              className="flex h-[52px] w-full items-center justify-center bg-[#181818] text-[15px] font-bold uppercase tracking-widest text-white transition active:bg-black rounded-sm"
+              className="flex h-[52px] w-full items-center justify-center bg-[#151919] text-[15px] font-bold uppercase tracking-widest text-white transition active:bg-black rounded-sm"
             >
               ADD TO CART
             </button>
@@ -1048,18 +1043,18 @@ function Pdp() {
       )}
 
             {/* STICKY ADD TO CART */}
-      <div className={`fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-100 p-4 pb-8 shadow-[0_-10px_20px_rgba(0,0,0,0.05)] transition-transform duration-300 ease-out flex gap-3 ${showStickyAdd ? 'translate-y-0' : 'translate-y-full'}`}>
+      <div className={`fixed bottom-0 left-0 right-0 z-40 bg-[#eceae7] border-t border-gray-100 p-4 pb-8 shadow-[0_-10px_20px_rgba(0,0,0,0.05)] transition-transform duration-300 ease-out flex gap-3 ${showStickyAdd ? 'translate-y-0' : 'translate-y-full'}`}>
         {!isAdmin && (
           <button 
             onClick={() => toggleWishlist(product.id)} 
             className="w-[56px] h-[56px] rounded-[4px] bg-[#f7f7f7] border border-gray-100 flex items-center justify-center shrink-0 active:scale-95 transition-transform"
           >
-             <Heart className={`w-5 h-5 ${wished ? 'fill-black text-black' : 'text-black'}`} />
+             <Heart className={`w-5 h-5 ${wished ? 'fill-black text-[#151919]' : 'text-[#151919]'}`} />
           </button>
         )}
         {!isAdmin && (
           product.stock <= 0 ? (
-            <div className="flex-1 h-[56px] bg-gray-100 text-gray-400 flex items-center justify-center font-bold text-[13px] tracking-widest uppercase rounded-[4px]">
+            <div className="flex-1 h-[56px] bg-[#e3e0dc] text-[#7a7c7b] flex items-center justify-center font-bold text-[13px] tracking-widest uppercase rounded-[4px]">
               Out of Stock
             </div>
           ) : (
@@ -1122,9 +1117,16 @@ function Pdp() {
 
 function MobileAccordion({ id, title, active, toggle, children }: any) {
   const isOpen = active === id;
+  const itemRef = useRef<HTMLDivElement>(null);
   return (
-    <div className="border-b border-border/40">
-      <button onClick={() => toggle(id)} className="w-full flex items-center justify-between py-5 text-left bg-transparent active:opacity-70 transition-opacity">
+    <div ref={itemRef} className="border-b border-border/40">
+      <button
+        onClick={() => {
+          toggle(id);
+          if (!isOpen) scrollToSection(itemRef.current, { offset: 82, delayMs: 140 });
+        }}
+        className="w-full flex items-center justify-between py-5 text-left bg-transparent active:opacity-70 transition-opacity"
+      >
         <span className="text-[11px] uppercase tracking-[0.2em] font-bold text-foreground">{title}</span>
         <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} />
       </button>

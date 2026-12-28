@@ -1,21 +1,22 @@
 import { Link, useNavigate, useLocation } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, useRef, type ReactNode } from "react";
-import { Search, Heart, ShoppingBag, User, Menu, X, Trash2, Clock, TrendingUp, Minus, Plus, ChevronDown, ChevronRight, Gift, Truck, ShieldCheck, RefreshCw, Banknote, Settings, Home, Store, MoreHorizontal, MessageSquare, Sparkles, Wallet, LogIn, LogOut, ArrowLeft } from "lucide-react";
+import { Search, Heart, ShoppingBag, User, Menu, X, Trash2, Clock, TrendingUp, Minus, Plus, ChevronDown, ChevronRight, Truck, ShieldCheck, RefreshCw, Banknote, Settings, Home, Store, MoreHorizontal, MessageSquare, Sparkles, Wallet, LogIn, LogOut, ArrowLeft, Globe } from "lucide-react";
 import { Logo } from "./Logo";
 import { FortuneSpin } from "./FortuneSpin";
+import { ProductCardMedia } from "./ProductCard";
 import { useShop } from "@/lib/store";
 import { TRENDING, ZONES } from "@/lib/catalog";
 import { LEAGUES, FOOTBALL_QUICK_LINKS } from "@/lib/leagues";
 import { useCatalog } from "@/lib/catalog-store";
-import { formatINR } from "@/lib/format";
+import { formatINR, formatFlatShippingINR, formatOrderTotal } from "@/lib/format";
 import { toast } from "sonner";
 import { computeCart } from "@/lib/pricing";
-import { TEAM_LOGOS, f1Teams, basketballTeams, cricketTeams, cricketInternationalTeams, cricketIPLTeams, footballTeams, worldCupTeams, getShortTeamName } from "@/lib/logos";
+import { TEAM_LOGOS, cricketTeams, cricketInternationalTeams, cricketIPLTeams, footballTeams, worldCupTeams, getShortTeamName } from "@/lib/logos";
 import { useTeams } from "@/lib/teams";
+import { useRegion } from "@/lib/region";
+import { FestivalBanner } from "./FestivalLayer";
 
 const NAV = [
-  { label: "Formula 1", to: "/shop/f1" as const },
-  { label: "Basketball", to: "/shop/basketball" as const },
   { label: "Cricket", to: "/shop/cricket" as const },
   { label: "Shop All", to: "/shop" as const },
 ];
@@ -23,83 +24,6 @@ const FOOTBALL_SUB = [
   { label: "All Football", to: "/shop/football" as const },
   { label: "FIFA World Cup", to: "/shop/worldcup" as const },
 ];
-
-export function TopAnnouncementTicker({ isTransparent = false }: { isTransparent?: boolean }) {
-  const tickerItems = [
-    {
-      id: "customers",
-      text: "500+ Happy Customers",
-      icon: <Sparkles className="h-3 w-3 text-amber-400 shrink-0 inline-block animate-pulse" />,
-      link: undefined,
-      onClick: () => {
-        toast.success("⭐ Over 500+ Satisfied Customers & 4.9/5 Rating Across India!");
-      },
-    },
-    {
-      id: "jerseys",
-      text: "Premium printed player edition jerseys",
-      icon: <ShieldCheck className="h-3 w-3 text-red-500 shrink-0 inline-block" />,
-      link: "/player-version",
-      onClick: undefined,
-    },
-    {
-      id: "cod",
-      text: "Cash on delivery with minimum fee",
-      icon: <Truck className="h-3 w-3 text-emerald-400 shrink-0 inline-block" />,
-      link: undefined,
-      onClick: () => {
-        toast.info("🚚 Fast Cash on Delivery (COD) & Free Express Shipping Available PAN India!");
-      },
-    },
-  ];
-
-  return (
-    <div
-      className={`w-full overflow-hidden whitespace-nowrap select-none flex items-center transition-colors duration-300 border-b z-10 ${
-        isTransparent
-          ? "bg-black/40 backdrop-blur-md text-white/95 border-white/10"
-          : "bg-[#0c0f17] text-neutral-200 border-neutral-800/80 shadow-2xs"
-      }`}
-      style={{ height: "30px", minHeight: "30px" }}
-    >
-      <div className="flex w-max animate-marquee hover:[animation-play-state:paused] active:[animation-play-state:paused] cursor-pointer items-center">
-        {[0, 1, 2, 3].map((copyIdx) => (
-          <div
-            key={copyIdx}
-            className="flex shrink-0 items-center gap-4 sm:gap-6 pr-4 sm:pr-6"
-            aria-hidden={copyIdx > 0}
-          >
-            {tickerItems.map((item, idx) => (
-              <span key={idx} className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-semibold tracking-wide uppercase">
-                {item.link ? (
-                  <Link
-                    to={item.link}
-                    className="inline-flex items-center gap-1.5 hover:text-white hover:underline transition-colors decoration-white/40 underline-offset-2"
-                  >
-                    {item.icon}
-                    <span>{item.text}</span>
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={item.onClick}
-                    className="inline-flex items-center gap-1.5 hover:text-white transition-colors cursor-pointer text-left"
-                  >
-                    {item.icon}
-                    <span>{item.text}</span>
-                  </button>
-                )}
-                <span className={`ml-3 sm:ml-4 select-none font-normal ${isTransparent ? "text-white/30" : "text-white/20"}`}>
-                  |
-                </span>
-              </span>
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export function NikeSearchIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -141,16 +65,17 @@ export function SiteNav() {
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { cart, wishlist, isAdmin, userEmail, signOut, openSearch } = useShop();
+  const { region, langOption, showCricket, openRegionModal, t } = useRegion();
   const location = useLocation();
   const nav = useNavigate();
   const { getById } = useCatalog();
   const cartCount = cart.filter((x) => x.id && getById(x.id)).reduce((a, b) => a + b.qty, 0);
 
   const isHome = location.pathname === "/";
-  const isTransparent = isHome && !scrolled;
+  const isTransparent = false;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -159,72 +84,59 @@ export function SiteNav() {
   return (
     <>
       <nav
-        className={`fixed inset-x-0 top-0 z-50 flex flex-col transition-all duration-300 w-full ${
-          isTransparent
-            ? "bg-gradient-to-b from-black/80 via-black/40 to-transparent text-white border-b-0 shadow-none"
-            : "bg-white/95 backdrop-blur-md text-neutral-900 border-b border-black/10 shadow-md shadow-black/5"
+        className={`fixed inset-x-0 top-0 z-50 flex flex-col w-full bg-[#eceae7] text-[#151919] transition-shadow duration-300 ${
+          scrolled ? "shadow-[0_1px_0_rgba(21,25,25,0.12)]" : "shadow-none"
         }`}
       >
+        <FestivalBanner />
         {/* Main Header */}
-        <div className="flex w-full max-w-[1480px] mx-auto items-center justify-between px-3 sm:px-5 lg:px-6 xl:px-8 py-2.5 sm:py-3 gap-2 xl:gap-4">
-          {/* Left: Brand Logo (Always Red) */}
+        <div className="flex w-full max-w-[1480px] mx-auto items-center justify-between px-4 sm:px-6 lg:px-10 h-14 sm:h-[70px] gap-2 xl:gap-4">
+          {/* Left: Brand Logo */}
           <div className="flex items-center shrink-0">
             <Logo />
           </div>
 
-          {/* Center: Desktop Navigation Bar (Clean Responsive Spacing) */}
-          <div
-            className={`hidden lg:flex items-center justify-center gap-3 xl:gap-5 2xl:gap-7 text-[11px] xl:text-xs 2xl:text-[13px] font-bold uppercase tracking-wide whitespace-nowrap min-w-0 px-2 xl:px-4 transition-colors duration-300 ${
-              isTransparent ? "text-white" : "text-neutral-900"
-            }`}
-          >
-            <Link to="/new-kits" className="hover:opacity-80 transition-opacity flex items-center gap-1" activeProps={{ className: "font-black underline" }}>
-              <span>New Kits</span>
-            </Link>
-            <Link to="/player-version" className="hover:opacity-80 transition-opacity flex items-center gap-1" activeProps={{ className: "font-black underline" }}>
-              <span>Player Version</span>
-            </Link>
-            <Link to="/shop" className="hover:opacity-80 transition-opacity" activeProps={{ className: "font-black underline" }}>Shop All</Link>
-            <FootballMenu />
-            <F1Menu />
-            <CricketMenu />
-            <BasketballMenu />
-            <WorldCupMenu />
+          {/* Center: Desktop Navigation Bar (Bold, Direct Links — No Dropdowns) */}
+          <div className="hidden lg:flex items-center justify-center gap-6 xl:gap-9 text-[13px] font-extrabold uppercase tracking-[0.05em] whitespace-nowrap min-w-0 px-4 text-[#151919]">
+            <Link to="/shop" className="hover:text-[#4f7fae] transition-colors" activeProps={{ className: "underline underline-offset-4 decoration-[#4f7fae] decoration-2" }}>{t("nav.shop")}</Link>
+            <Link to="/new-kits" className="hover:text-[#4f7fae] transition-colors" activeProps={{ className: "underline underline-offset-4 decoration-[#4f7fae] decoration-2" }}>{t("nav.newSeason")}</Link>
+            <Link to="/shop/football" className="hover:text-[#4f7fae] transition-colors" activeProps={{ className: "underline underline-offset-4 decoration-[#4f7fae] decoration-2" }}>{t("nav.football")}</Link>
+            {showCricket && (
+              <Link to="/shop/cricket" className="hover:text-[#4f7fae] transition-colors" activeProps={{ className: "underline underline-offset-4 decoration-[#4f7fae] decoration-2" }}>{t("nav.cricket")}</Link>
+            )}
+            <Link to="/shop/worldcup" className="hover:text-[#4f7fae] transition-colors" activeProps={{ className: "underline underline-offset-4 decoration-[#4f7fae] decoration-2" }}>{t("nav.worldCup")}</Link>
+            <Link to="/player-version" className="hover:text-[#4f7fae] transition-colors" activeProps={{ className: "underline underline-offset-4 decoration-[#4f7fae] decoration-2" }}>{t("nav.playerVersion")}</Link>
+            <Link to="/customised" className="hover:text-[#4f7fae] transition-colors" activeProps={{ className: "underline underline-offset-4 decoration-[#4f7fae] decoration-2" }}>{t("nav.customised")}</Link>
           </div>
 
-          {/* Right Utilities Container */}
-          <div className="flex items-center gap-1 sm:gap-1.5 xl:gap-2 shrink-0 pr-1 sm:pr-0">
-            {/* Desktop Pill Search Input */}
+          {/* Right Utilities Container (Clean Minimal Icons — Same on All Pages) */}
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+            {/* Language Switcher (Region & currency are strictly auto-detected by location) */}
             <button
-              onClick={openSearch}
-              className={`hidden lg:flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs w-28 xl:w-36 2xl:w-44 cursor-pointer border transition shadow-2xs ${
-                isTransparent
-                  ? "bg-white/15 hover:bg-white/25 text-white border-white/20"
-                  : "bg-[#f5f5f5] hover:bg-[#eaeaea] text-neutral-500 border-transparent focus-within:border-black/10"
-              }`}
-              aria-label="Search"
+              type="button"
+              onClick={openRegionModal}
+              className="notranslate flex h-8 items-center gap-1.5 px-2.5 border border-[#d2cfca] hover:border-[#151919] text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#151919] transition-colors cursor-pointer shrink-0"
+              aria-label="Select language"
+              title={`Language: ${langOption.label}`}
             >
-              <NikeSearchIcon className={`h-4 w-4 shrink-0 ${isTransparent ? "text-white" : "text-black"}`} />
-              <span className={`text-xs font-medium truncate ${isTransparent ? "text-white/80" : "text-neutral-400"}`}>Search</span>
+              <Globe className="h-3.5 w-3.5 text-[#4f7fae]" />
+              <span>{langOption.code.split("-")[0].toUpperCase()}</span>
             </button>
 
-            {/* Mobile / Tablet Search Icon */}
+            {/* Search Icon */}
             <button
               onClick={openSearch}
-              className={`flex lg:hidden h-9 w-9 items-center justify-center rounded-full transition cursor-pointer shrink-0 ${
-                isTransparent ? "text-white hover:bg-white/10" : "text-black hover:bg-black/5"
-              }`}
+              className="flex h-9 w-9 items-center justify-center transition cursor-pointer shrink-0 text-[#151919] hover:text-[#4f7fae]"
               aria-label="Search store"
             >
-              <NikeSearchIcon className="h-5 w-5 currentColor" />
+              <NikeSearchIcon className="h-5 w-5 sm:h-[22px] sm:w-[22px]" />
             </button>
 
-            {/* Desktop Wishlist Heart Icon */}
+            {/* Desktop Wishlist Heart Icon (no count badge) */}
             <Link
+              id="nav-wishlist-btn"
               to="/wishlist"
-              className={`relative hidden lg:flex h-9 w-9 items-center justify-center rounded-full transition cursor-pointer shrink-0 ${
-                isTransparent ? "text-white hover:bg-white/10" : "text-black hover:bg-black/5"
-              }`}
+              className="relative hidden lg:flex h-9 w-9 items-center justify-center transition cursor-pointer shrink-0 text-[#151919] hover:text-[#4f7fae]"
               onClick={(e) => {
                 if (!userEmail) {
                   e.preventDefault();
@@ -234,19 +146,12 @@ export function SiteNav() {
               aria-label="Wishlist"
             >
               <NikeHeartIcon className="h-5.5 w-5.5 currentColor" />
-              {wishlist.length > 0 && (
-                <span className="pointer-events-none absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#d32f2f] px-1 font-mono text-[9px] font-bold text-white shadow-xs">
-                  {wishlist.length}
-                </span>
-              )}
             </Link>
 
             {/* Desktop Profile Icon */}
             <Link
               to={userEmail ? "/profile" : "/login"}
-              className={`hidden lg:flex h-9 w-9 items-center justify-center rounded-full transition cursor-pointer shrink-0 ${
-                isTransparent ? "text-white hover:bg-white/10" : "text-black hover:bg-black/5"
-              }`}
+              className="hidden lg:flex h-9 w-9 items-center justify-center transition cursor-pointer shrink-0 text-[#151919] hover:text-[#4f7fae]"
               aria-label="Profile"
               title={userEmail ? "Account Profile" : "Log In"}
             >
@@ -255,6 +160,7 @@ export function SiteNav() {
 
             {/* Shopping Bag Icon (PC & Mobile) */}
             <button
+              id="nav-bag-btn"
               onClick={() => {
                 if (window.innerWidth >= 640 && !userEmail) {
                   nav({ to: "/login" });
@@ -262,25 +168,19 @@ export function SiteNav() {
                   nav({ to: "/checkout" });
                 }
               }}
-              className={`relative flex h-9 w-9 items-center justify-center rounded-full transition cursor-pointer shrink-0 ${
-                isTransparent ? "text-white hover:bg-white/10" : "text-black hover:bg-black/5"
-              }`}
-              aria-label="Bag"
+              className="relative flex h-9 items-center gap-1 px-1.5 justify-center transition cursor-pointer shrink-0 text-[#151919] hover:text-[#4f7fae]"
+              aria-label={`Bag, ${cartCount} items`}
             >
-              <NikeBagIcon className="h-5.5 w-5.5 currentColor" />
-              {cartCount > 0 && (
-                <span className="pointer-events-none absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#d32f2f] px-1 font-mono text-[9px] font-bold text-white shadow-xs">
-                  {cartCount}
-                </span>
-              )}
+              <NikeBagIcon className="h-5 w-5 currentColor" />
+              <span className="font-bold text-[12px] tracking-[0.12em] font-mono">
+                ({cartCount})
+              </span>
             </button>
 
             {/* Hamburger Drawer Trigger Icon (Mobile & Tablet) */}
             <button
               onClick={() => setDrawerOpen(true)}
-              className={`flex lg:hidden h-9 w-9 items-center justify-center rounded-full transition cursor-pointer shrink-0 ${
-                isTransparent ? "text-white hover:bg-white/10" : "text-black hover:bg-black/5"
-              }`}
+              className="flex lg:hidden h-9 w-9 items-center justify-center transition cursor-pointer shrink-0 text-[#151919] hover:text-[#4f7fae]"
               aria-label="Open menu"
             >
               <NikeMenuIcon className="h-5.5 w-5.5 currentColor" />
@@ -296,7 +196,7 @@ export function SiteNav() {
 }
 
 function IconChip({ children, onClick, label, className }: { children: ReactNode; onClick?: () => void; label: string; className?: string }) {
-  const classes = `flex h-9 w-9 items-center justify-center rounded-full text-foreground/80 transition hover:bg-white/10 hover:text-foreground ${className ?? ""}`;
+  const classes = `flex h-9 w-9 items-center justify-center rounded-full text-foreground/80 transition hover:bg-[#e3e0dc]/10 hover:text-foreground ${className ?? ""}`;
   if (onClick) {
     return (
       <button onClick={onClick} aria-label={label} className={classes}>
@@ -324,17 +224,17 @@ function FootballMenu() {
       </Link>
       {open && (
         <div className="absolute left-0 top-full w-[950px] max-w-[92vw] pt-3 z-50">
-          <div className="glass flex flex-col rounded-2xl p-6 shadow-2xl bg-white border border-border/40 max-h-[80vh] overflow-y-auto hide-scrollbar">
+          <div className="glass flex flex-col rounded-2xl p-6 shadow-2xl bg-[#eceae7] border border-border/40 max-h-[80vh] overflow-y-auto hide-scrollbar">
             <div className="grid grid-cols-12 gap-8">
               <div className="col-span-8">
                 <div className="mb-4 text-[10px] uppercase tracking-[0.28em] font-bold text-brand">Football Clubs</div>
                 <div className="grid grid-cols-5 gap-x-4 gap-y-6">
                   {combinedFootball.map(([t, logo]) => (
                     <Link key={t} to="/shop/football" search={{ team: t } as never} onClick={() => setOpen(false)} className="flex flex-col items-center gap-2 group cursor-pointer w-full max-w-[80px] mx-auto">
-                      <div className="w-16 h-16 rounded-full bg-white border border-border/40 flex items-center justify-center p-3 shadow-sm hover:shadow-md hover:border-black transition-all">
+                      <div className="w-16 h-16 rounded-full bg-[#eceae7] border border-border/40 flex items-center justify-center p-3 shadow-sm hover:shadow-md hover:border-[#151919] transition-all">
                         <img src={logo} alt={t} loading="lazy" referrerPolicy="no-referrer" className="max-w-full max-h-full object-contain filter drop-shadow-md group-hover:scale-110 transition-transform duration-300" />
                       </div>
-                      <span className="text-[10px] text-center font-medium text-black leading-tight group-hover:font-bold truncate w-full block" title={t}>
+                      <span className="text-[10px] text-center font-medium text-[#151919] leading-tight group-hover:font-bold truncate w-full block" title={t}>
                         {getShortTeamName(t)}
                       </span>
                     </Link>
@@ -346,10 +246,10 @@ function FootballMenu() {
                 <div className="grid grid-cols-3 gap-x-4 gap-y-6">
                   {combinedWC.map(([t, logo]) => (
                     <Link key={t} to="/shop/football" search={{ team: t } as never} onClick={() => setOpen(false)} className="flex flex-col items-center gap-2 group cursor-pointer w-full max-w-[80px] mx-auto">
-                      <div className="w-16 h-16 rounded-full bg-white border border-border/40 flex items-center justify-center p-3 shadow-sm hover:shadow-md hover:border-black transition-all">
+                      <div className="w-16 h-16 rounded-full bg-[#eceae7] border border-border/40 flex items-center justify-center p-3 shadow-sm hover:shadow-md hover:border-[#151919] transition-all">
                         <img src={logo} alt={t} loading="lazy" referrerPolicy="no-referrer" className="max-w-full max-h-full object-contain filter drop-shadow-md group-hover:scale-110 transition-transform duration-300" />
                       </div>
-                      <span className="text-[10px] text-center font-medium text-black leading-tight group-hover:font-bold truncate w-full block" title={t}>
+                      <span className="text-[10px] text-center font-medium text-[#151919] leading-tight group-hover:font-bold truncate w-full block" title={t}>
                         {getShortTeamName(t)}
                       </span>
                     </Link>
@@ -374,83 +274,17 @@ function WorldCupMenu() {
       </Link>
       {open && (
         <div className="absolute left-1/2 -translate-x-1/2 top-full w-[800px] max-w-[92vw] pt-3 z-50">
-          <div className="glass flex flex-col gap-6 rounded-2xl p-6 shadow-2xl bg-white border border-border/40">
-            <div className="text-[15px] font-bold tracking-tight text-black flex items-center justify-between">
+          <div className="glass flex flex-col gap-6 rounded-2xl p-6 shadow-2xl bg-[#eceae7] border border-border/40">
+            <div className="text-[15px] font-bold tracking-tight text-[#151919] flex items-center justify-between">
                <span>FIFA World Cup Teams</span>
             </div>
             <div className="grid grid-cols-6 gap-x-4 gap-y-6">
               {combinedWC.map(([t, logo]) => (
                 <Link key={t} to="/shop/worldcup" search={{ team: t } as never} onClick={() => setOpen(false)} className="flex flex-col items-center gap-2 group cursor-pointer w-full max-w-[80px] mx-auto">
-                  <div className="w-16 h-16 rounded-full bg-white border border-border/40 flex items-center justify-center p-3 shadow-sm hover:shadow-md hover:border-black transition-all">
+                  <div className="w-16 h-16 rounded-full bg-[#eceae7] border border-border/40 flex items-center justify-center p-3 shadow-sm hover:shadow-md hover:border-[#151919] transition-all">
                     <img src={logo} alt={t} loading="lazy" referrerPolicy="no-referrer" className="max-w-full max-h-full object-contain filter drop-shadow-md group-hover:scale-110 transition-transform duration-300" />
                   </div>
-                  <span className="text-[10px] text-center font-medium text-black leading-tight group-hover:font-bold truncate w-full block" title={t}>
-                    {getShortTeamName(t)}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function F1Menu() {
-  const [open, setOpen] = useState(false);
-  const { combinedF1 } = useTeams();
-  return (
-    <div className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
-      <Link to="/shop/f1" className="flex items-center gap-1 uppercase tracking-wider transition-opacity hover:opacity-80">
-        Formula 1 <ChevronDown className="h-3 w-3" />
-      </Link>
-      {open && (
-        <div className="absolute left-1/2 -translate-x-1/2 top-full w-[800px] max-w-[92vw] pt-3 z-50">
-          <div className="glass flex flex-col gap-6 rounded-2xl p-6 shadow-2xl bg-white border border-border/40">
-            <div className="text-[15px] font-bold tracking-tight text-black flex items-center justify-between">
-               <span>Formula 1 Merch</span>
-            </div>
-            <div className="grid grid-cols-6 gap-x-4 gap-y-6">
-              {combinedF1.map(([t, logo]) => (
-                <Link key={t} to="/shop/f1" search={{ team: t } as never} onClick={() => setOpen(false)} className="flex flex-col items-center gap-2 group cursor-pointer w-full max-w-[80px] mx-auto">
-                  <div className="w-16 h-16 rounded-full bg-white border border-border/40 flex items-center justify-center p-3 shadow-sm hover:shadow-md hover:border-black transition-all">
-                    <img src={logo} alt={t} loading="lazy" referrerPolicy="no-referrer" className="max-w-full max-h-full object-contain filter drop-shadow-md group-hover:scale-110 transition-transform duration-300" />
-                  </div>
-                  <span className="text-[10px] text-center font-medium text-black leading-tight group-hover:font-bold truncate w-full block" title={t}>
-                    {getShortTeamName(t)}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function BasketballMenu() {
-  const [open, setOpen] = useState(false);
-  const { combinedB } = useTeams();
-  return (
-    <div className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
-      <Link to="/shop/basketball" className="flex items-center gap-1 uppercase tracking-wider transition-opacity hover:opacity-80">
-        Basketball <ChevronDown className="h-3 w-3" />
-      </Link>
-      {open && (
-        <div className="absolute left-1/2 -translate-x-1/2 top-full w-[800px] max-w-[92vw] pt-3 z-50">
-          <div className="glass flex flex-col gap-6 rounded-2xl p-6 shadow-2xl bg-white border border-border/40">
-            <div className="text-[15px] font-bold tracking-tight text-black flex items-center justify-between">
-               <span>Basketball Jerseys</span>
-            </div>
-            <div className="grid grid-cols-6 gap-x-4 gap-y-6">
-              {combinedB.map(([t, logo]) => (
-                <Link key={t} to="/shop/basketball" search={{ team: t } as never} onClick={() => setOpen(false)} className="flex flex-col items-center gap-2 group cursor-pointer w-full max-w-[80px] mx-auto">
-                  <div className="w-16 h-16 rounded-full bg-white border border-border/40 flex items-center justify-center p-3 shadow-sm hover:shadow-md hover:border-black transition-all">
-                    <img src={logo} alt={t} loading="lazy" referrerPolicy="no-referrer" className="max-w-full max-h-full object-contain filter drop-shadow-md group-hover:scale-110 transition-transform duration-300" />
-                  </div>
-                  <span className="text-[10px] text-center font-medium text-black leading-tight group-hover:font-bold truncate w-full block" title={t}>
+                  <span className="text-[10px] text-center font-medium text-[#151919] leading-tight group-hover:font-bold truncate w-full block" title={t}>
                     {getShortTeamName(t)}
                   </span>
                 </Link>
@@ -473,17 +307,17 @@ function CricketMenu() {
       </Link>
       {open && (
         <div className="absolute left-1/2 -translate-x-1/2 top-full w-[900px] max-w-[92vw] pt-3 z-50">
-          <div className="glass flex flex-col rounded-2xl p-6 shadow-2xl bg-white border border-border/40 max-h-[80vh] overflow-y-auto hide-scrollbar">
+          <div className="glass flex flex-col rounded-2xl p-6 shadow-2xl bg-[#eceae7] border border-border/40 max-h-[80vh] overflow-y-auto hide-scrollbar">
             <div className="grid grid-cols-12 gap-8">
               <div className="col-span-7 flex flex-col">
                 <div className="mb-4 text-[10px] uppercase tracking-[0.28em] font-bold text-brand">Cricket Jerseys</div>
                 <div className="grid grid-cols-4 gap-x-4 gap-y-6">
                   {combinedCricketIPL.map(([t, logo]) => (
                     <Link key={t} to="/shop/cricket" search={{ team: t } as never} onClick={() => setOpen(false)} className="flex flex-col items-center gap-2 group cursor-pointer w-full max-w-[80px] mx-auto">
-                      <div className="w-16 h-16 rounded-full bg-white border border-border/40 flex items-center justify-center p-3 shadow-sm hover:shadow-md hover:border-black transition-all">
+                      <div className="w-16 h-16 rounded-full bg-[#eceae7] border border-border/40 flex items-center justify-center p-3 shadow-sm hover:shadow-md hover:border-[#151919] transition-all">
                         <img src={logo} alt={t} loading="lazy" referrerPolicy="no-referrer" className="max-w-full max-h-full object-contain filter drop-shadow-md group-hover:scale-110 transition-transform duration-300" />
                       </div>
-                      <span className="text-[10px] text-center font-medium text-black leading-tight group-hover:font-bold truncate w-full block" title={t}>
+                      <span className="text-[10px] text-center font-medium text-[#151919] leading-tight group-hover:font-bold truncate w-full block" title={t}>
                         {getShortTeamName(t)}
                       </span>
                     </Link>
@@ -495,10 +329,10 @@ function CricketMenu() {
                 <div className="grid grid-cols-3 gap-x-4 gap-y-6">
                   {combinedCricketInt.map(([t, logo]) => (
                     <Link key={t} to="/shop/cricket" search={{ team: t } as never} onClick={() => setOpen(false)} className="flex flex-col items-center gap-2 group cursor-pointer w-full max-w-[80px] mx-auto">
-                      <div className="w-16 h-16 rounded-full bg-white border border-border/40 flex items-center justify-center p-3 shadow-sm hover:shadow-md hover:border-black transition-all">
+                      <div className="w-16 h-16 rounded-full bg-[#eceae7] border border-border/40 flex items-center justify-center p-3 shadow-sm hover:shadow-md hover:border-[#151919] transition-all">
                         <img src={logo} alt={t} loading="lazy" referrerPolicy="no-referrer" className="max-w-full max-h-full object-contain filter drop-shadow-md group-hover:scale-110 transition-transform duration-300" />
                       </div>
-                      <span className="text-[10px] text-center font-medium text-black leading-tight group-hover:font-bold truncate w-full block" title={t}>
+                      <span className="text-[10px] text-center font-medium text-[#151919] leading-tight group-hover:font-bold truncate w-full block" title={t}>
                         {getShortTeamName(t)}
                       </span>
                     </Link>
@@ -516,7 +350,7 @@ function CricketMenu() {
 export function PerksStrip() {
   const perks = [
     { icon: RefreshCw, label: "4-DAY EASY EXCHANGE" },
-    { icon: ShieldCheck, label: "100% Authentic" },
+    { icon: ShieldCheck, label: "Match-Grade" },
     { icon: Banknote, label: "COD AVAILABLE" },
     { icon: Truck, label: "FREE SHIPPING ON ALL ORDERS" },
   ];
@@ -538,66 +372,113 @@ export function PerksStrip() {
 
 export function SiteFooter() {
   const [openAccordion, setOpenAccordion] = useState<string | null>(null);
+  const { region, showCricket, isIndia, t } = useRegion();
+  const location = useLocation();
+  const isHome = location.pathname === "/";
 
   const toggleAccordion = (title: string) => {
     setOpenAccordion(openAccordion === title ? null : title);
   };
 
-  const footerData = [
+  const footerData: { title: string; links: [string, string][] }[] = [
     {
-      title: "FOOTBALL",
+      title: "SHOP",
       links: [
-        ["All Football", "/shop/football"],
-        ["World Cup", "/shop/worldcup"],
-      ]
+        [t("nav.shop"), "/shop"],
+        ["Under ₹699", "/under-699"],
+        ["Shop by Team", "/teams"],
+        [t("nav.newSeason"), "/new-kits"],
+        [t("nav.football"), "/shop/football"],
+        ...(showCricket ? [[t("nav.cricket"), "/shop/cricket"] as [string, string]] : []),
+        [t("nav.worldCup"), "/shop/worldcup"],
+        [t("nav.playerVersion"), "/player-version"],
+        [t("nav.customised"), "/customised"],
+      ],
     },
     {
-      title: "FORMULA 1",
+      title: "HELP & SUPPORT",
       links: [
-        ["All Formula 1", "/shop/f1"],
-        ["Ferrari", "/shop/f1?team=Ferrari"],
-        ["Red Bull", "/shop/f1?team=Red%20Bull"],
-        ["Mercedes", "/shop/f1?team=Mercedes"],
-      ]
+        ["Track Order", "/profile?tab=orders"],
+        ["Shipping Policy", "/info/shipping"],
+        ["Returns & Exchange", "/info/returns"],
+        ["FAQ", "/info/faq"],
+        ["Contact Us", "/info/contact"],
+      ],
     },
     {
-      title: "CRICKET",
+      title: "ACCOUNT",
       links: [
-        ["All Cricket", "/shop/cricket"],
-        ["India", "/shop/cricket?team=India"],
-        ["CSK", "/shop/cricket?team=Chennai%20Super%20Kings"],
-        ["RCB", "/shop/cricket?team=Royal%20Challengers%20Bangalore"],
-      ]
+        ["My Account", "/profile"],
+        ["My Orders", "/profile?tab=orders"],
+        ["Wishlist", "/wishlist"],
+        ["Shopping Bag", "/checkout"],
+        ["Sign In", "/login"],
+      ],
     },
     {
-      title: "BASKETBALL",
+      title: "COMPANY",
       links: [
-        ["All Basketball", "/shop/basketball"],
-        ["Lakers", "/shop/basketball?team=Los%20Angeles%20Lakers"],
-        ["Bulls", "/shop/basketball?team=Chicago%20Bulls"],
-        ["Warriors", "/shop/basketball?team=Golden%20State%20Warriors"],
-      ]
-    }
+        ["About Veloce", "/info/about"],
+        ["The Journal", "/info/journal"],
+        ["Sustainability", "/info/sustainability"],
+        ["Careers", "/info/careers"],
+      ],
+    },
   ];
 
   return (
-    <footer className="mt-16 sm:mt-32 bg-[#1f1f1f] text-white">
-      <div className="mx-auto max-w-7xl">
-        {/* Mobile Accordions */}
-        <div className="flex flex-col sm:hidden">
+    <footer
+      className={`mt-0 ${
+        isHome
+          ? "bg-[#151919] text-[#eceae7]"
+          : "bg-[#eceae7] text-[#151919] border-t border-[#d2cfca]"
+      }`}
+    >
+      <div className="mx-auto max-w-[1440px]">
+        {/* Mobile Brand Header + Accordions */}
+        <div className="sm:hidden">
+          <div className={`px-6 py-8 border-b ${isHome ? "border-white/10" : "border-[#d2cfca]"}`}>
+            <Logo light={isHome} />
+            <p className={`mt-3 max-w-xs text-[13px] leading-relaxed ${isHome ? "text-[#a9a7a3]" : "text-[#565957]"}`}>
+              {isIndia
+                ? "match-grade football & cricket kits built for the street and the pitch."
+                : "match-grade football & world cup kits built for the street and the pitch."}
+            </p>
+            <div
+              className={`notranslate mt-4 inline-flex items-center gap-2 border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] ${
+                isHome ? "border-white/15 text-[#eceae7]/80" : "border-[#d2cfca] text-[#565957]"
+              }`}
+            >
+              <Globe className="h-3 w-3 text-[#4f7fae]" />
+              <span>
+                {region.label} · {region.currency}
+              </span>
+            </div>
+          </div>
+
           {footerData.map((col) => (
-            <div key={col.title} className="border-b border-white/10">
-              <button 
+            <div key={col.title} className={isHome ? "border-b border-white/10" : "border-b border-[#d2cfca]"}>
+              <button
+                type="button"
                 onClick={() => toggleAccordion(col.title)}
-                className="w-full px-6 py-4 flex items-center justify-between font-bold text-[15px] tracking-wide"
+                className="w-full px-6 py-4 flex items-center justify-between font-extrabold text-[11px] uppercase tracking-[0.14em] cursor-pointer"
               >
-                {col.title}
-                <ChevronDown className={`h-4 w-4 transition-transform ${openAccordion === col.title ? 'rotate-180' : ''}`} />
+                <span className="flex items-center gap-2.5">
+                  <span className="inline-block w-2 h-2 bg-[#4f7fae] shrink-0" />
+                  <span>{col.title}</span>
+                </span>
+                <ChevronDown className={`h-4 w-4 transition-transform ${openAccordion === col.title ? "rotate-180" : ""}`} />
               </button>
               {openAccordion === col.title && (
                 <div className="px-6 pb-4 flex flex-col gap-3">
                   {col.links.map(([l, h]) => (
-                    <a key={l} href={h} className="text-sm text-gray-300 hover:text-white transition-colors">
+                    <a
+                      key={l}
+                      href={h}
+                      className={`text-[13.5px] font-medium transition-colors ${
+                        isHome ? "text-[#a9a7a3] hover:text-[#eceae7]" : "text-[#565957] hover:text-[#151919]"
+                      }`}
+                    >
                       {l}
                     </a>
                   ))}
@@ -605,32 +486,101 @@ export function SiteFooter() {
               )}
             </div>
           ))}
-          <div className="px-6 py-6 border-b border-white/10">
-            <button className="w-full border border-white/20 bg-[#181818] py-3 flex items-center justify-center gap-2 rounded-sm text-sm font-bold tracking-wide">
-              <img src="https://upload.wikimedia.org/wikipedia/en/4/41/Flag_of_India.svg" alt="India" loading="lazy" className="w-5 h-3.5 object-cover" />
-              INDIA
-            </button>
-          </div>
         </div>
 
-        {/* Desktop Grid */}
-        <div className="hidden sm:grid gap-8 grid-cols-5 px-6 py-16">
-          <div className="col-span-1 mb-4 sm:mb-0">
-            <Logo />
-            <p className="mt-4 max-w-xs text-sm text-gray-400">Elite jerseys and merchandise. Engineered precision. Cinematic detail.</p>
+        {/* Desktop Balanced 5-Column Grid (Brand + 4 Link Columns) */}
+        <div className="hidden sm:grid gap-8 lg:gap-10 grid-cols-2 md:grid-cols-4 lg:grid-cols-12 px-6 lg:px-10 py-14 lg:py-16">
+          <div className="col-span-2 md:col-span-4 lg:col-span-4 pr-0 lg:pr-8">
+            <Logo light={isHome} />
+            <p className={`mt-4 max-w-xs text-[13.5px] leading-relaxed ${isHome ? "text-[#a9a7a3]" : "text-[#565957]"}`}>
+              {isIndia
+                ? "match-grade football & cricket kits built for the street and the pitch."
+                : "match-grade football & world cup kits built for the street and the pitch."}
+            </p>
+            <div
+              className={`notranslate mt-5 inline-flex items-center gap-2 border px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.1em] ${
+                isHome ? "border-white/15 text-[#eceae7]/85" : "border-[#d2cfca] text-[#565957]"
+              }`}
+            >
+              <Globe className="h-3.5 w-3.5 text-[#4f7fae]" />
+              <span>
+                {region.label} · {region.currency}
+              </span>
+            </div>
           </div>
+
           {footerData.map((col) => (
-            <FooterCol key={col.title} title={col.title} links={col.links as [string, string][]} />
+            <div key={col.title} className="lg:col-span-2">
+              <FooterCol title={col.title} links={col.links} light={!isHome} />
+            </div>
           ))}
         </div>
 
-        {/* Footer Bottom */}
-        <div className="flex flex-col items-start justify-between gap-4 px-6 py-8 text-xs text-gray-400 sm:flex-row border-t border-white/10">
-          <div>© {new Date().getFullYear()} Veloce Wear Atelier. All rights reserved.</div>
-          <div className="flex gap-6">
-            <a href="/info/privacy-policy" className="hover:text-white">Privacy</a>
-            <a href="/info/terms-and-conditions" className="hover:text-white">Terms</a>
-            <a href="/info/cookies" className="hover:text-white">Cookies</a>
+        {/* Popular Teams Internal Links */}
+        <div
+          className={`px-6 lg:px-10 py-6 border-t ${
+            isHome ? "border-white/10" : "border-[#d2cfca]"
+          }`}
+        >
+          <div className={`text-[10px] font-bold uppercase tracking-[0.16em] mb-3 ${isHome ? "text-[#a9a7a3]" : "text-[#565957]"}`}>
+            Popular Teams
+          </div>
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-[12px]">
+            {[
+              ["Real Madrid", "/teams/real-madrid"],
+              ["Barcelona", "/teams/barcelona"],
+              ["Man United", "/teams/manchester-united"],
+              ["Man City", "/teams/manchester-city"],
+              ["Arsenal", "/teams/arsenal"],
+              ["Liverpool", "/teams/liverpool"],
+              ["Chelsea", "/teams/chelsea"],
+              ["Bayern Munich", "/teams/bayern-munich"],
+              ["AC Milan", "/teams/ac-milan"],
+              ["PSG", "/teams/psg"],
+              ["Portugal", "/teams/portugal"],
+              ["Argentina", "/teams/argentina"],
+              ["Brazil", "/teams/brazil"],
+              ["Spain", "/teams/spain"],
+              ["Germany", "/teams/germany"],
+              ["France", "/teams/france"],
+              ...(showCricket
+                ? ([
+                    ["RCB", "/teams/rcb"],
+                    ["Team India", "/teams/india-cricket"],
+                    ["CSK", "/teams/csk"],
+                  ] as const)
+                : []),
+            ].map(([label, href]) => (
+              <a
+                key={href}
+                href={href}
+                className={`transition-colors ${
+                  isHome ? "text-[#a9a7a3] hover:text-[#eceae7]" : "text-[#565957] hover:text-[#151919]"
+                }`}
+              >
+                {label}
+              </a>
+            ))}
+          </div>
+        </div>
+
+        {/* Footer Bottom Legal Bar */}
+        <div
+          className={`flex flex-col items-start justify-between gap-4 px-6 lg:px-10 py-6 text-[12px] sm:flex-row sm:items-center border-t ${
+            isHome ? "border-white/10 text-[#a9a7a3]" : "border-[#d2cfca] text-[#565957]"
+          }`}
+        >
+          <div>© {new Date().getFullYear()} Veloce Wear. All rights reserved.</div>
+          <div className="flex flex-wrap gap-6 uppercase tracking-[0.14em] text-[10.5px] font-bold">
+            <a href="/info/privacy-policy" className={isHome ? "hover:text-[#eceae7] transition-colors" : "hover:text-[#151919] transition-colors"}>
+              Privacy Policy
+            </a>
+            <a href="/info/terms-and-conditions" className={isHome ? "hover:text-[#eceae7] transition-colors" : "hover:text-[#151919] transition-colors"}>
+              Terms
+            </a>
+            <a href="/info/cookies" className={isHome ? "hover:text-[#eceae7] transition-colors" : "hover:text-[#151919] transition-colors"}>
+              Cookies
+            </a>
           </div>
         </div>
       </div>
@@ -638,12 +588,30 @@ export function SiteFooter() {
   );
 }
 
-function FooterCol({ title, links }: { title: string; links: [string, string][] }) {
+function FooterCol({ title, links, light = false }: { title: string; links: [string, string][]; light?: boolean }) {
   return (
     <div>
-      <div className="mb-4 font-bold text-[15px] tracking-wide text-white">{title}</div>
-      <ul className="space-y-3">
-        {links.map(([l, h]) => <li key={l}><a href={h} className="text-sm text-gray-400 transition-colors hover:text-white">{l}</a></li>)}
+      <div
+        className={`mb-4 flex items-center gap-2 text-[11px] font-extrabold tracking-[0.14em] uppercase ${
+          light ? "text-[#151919]" : "text-[#eceae7]"
+        }`}
+      >
+        <span className="inline-block w-2 h-2 bg-[#4f7fae] shrink-0" />
+        <span>{title}</span>
+      </div>
+      <ul className="space-y-2.5">
+        {links.map(([l, h]) => (
+          <li key={l}>
+            <a
+              href={h}
+              className={`text-[13.5px] font-medium transition-colors ${
+                light ? "text-[#565957] hover:text-[#151919]" : "text-[#a9a7a3] hover:text-[#eceae7]"
+              }`}
+            >
+              {l}
+            </a>
+          </li>
+        ))}
       </ul>
     </div>
   );
@@ -672,14 +640,6 @@ export function CartDrawer() {
           <div className="font-display text-lg font-semibold">Your Bag <span className="ml-2 font-mono text-xs text-muted-foreground">{lines.length} items</span></div>
           <button onClick={closeCart} aria-label="Close"><X className="h-5 w-5" /></button>
         </div>
-        {/* B2G1 progress strip */}
-        <div className="border-b border-border/60 bg-brand/10 px-6 py-3 text-[11px] uppercase tracking-[0.18em]">
-          {freeUnits > 0 ? (
-            <div className="flex items-center gap-2 text-brand"><Gift className="h-3.5 w-3.5" /> B2G1 applied · {freeUnits} item{freeUnits > 1 ? "s" : ""} FREE</div>
-          ) : (
-            <div className="flex items-center gap-2 text-muted-foreground"><Gift className="h-3.5 w-3.5" /> Add {Math.max(0, 3 - totals.itemCount)} more · Buy 2 Get 1 Free</div>
-          )}
-        </div>
         <div ref={scrollRef} className="flex-1 overflow-y-auto px-6 py-4">
           {lines.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
@@ -699,12 +659,11 @@ export function CartDrawer() {
                         <div className="text-[11px] text-muted-foreground">
                           {item.size} · {item.color}
                         </div>
-                        {item.customName && (
-                          <div className="text-[10px] uppercase tracking-wider text-brand mt-0.5">
-                            Print: {item.customName} #{item.customNumber || "00"}
+                        {(item.customName || item.customNumber) && (
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-[#4f7fae] mt-0.5">
+                            Print: {item.customName || "PLAYER"}{item.customNumber ? ` #${item.customNumber}` : ""}
                           </div>
                         )}
-                        {fu > 0 && <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-brand/20 px-2 py-0.5 text-[9px] uppercase tracking-[0.2em] text-brand"><Gift className="h-2.5 w-2.5" />{fu}× Free · B2G1</div>}
                       </div>
                       <div className="text-right shrink-0">
                         <div className="font-mono text-sm">{formatINR(lineSubtotal)}</div>
@@ -748,11 +707,11 @@ export function CartDrawer() {
           <div className="border-t border-border/60 px-6 py-5 space-y-3">
             <div className="space-y-1 text-xs">
               <Row k="Subtotal" v={formatINR(subtotal)} />
-              {discount > 0 && <Row k={`B2G1 (${couponApplied})`} v={`−${formatINR(discount)}`} accent />}
-              <Row k="Shipping" v={shipping === 0 ? "Free" : formatINR(shipping)} />
+              {discount > 0 && <Row k={couponApplied ? `Discount (${couponApplied})` : "Discount"} v={`−${formatINR(discount)}`} accent />}
+              <Row k="Shipping" v={shipping === 0 ? "Free" : formatFlatShippingINR(shipping)} />
               <div className="mt-2 flex items-center justify-between border-t border-border/50 pt-2 text-sm">
                 <span className="font-display font-semibold">Total</span>
-                <span className="font-mono">{formatINR(total)}</span>
+                <span className="font-mono">{formatOrderTotal(total, shipping)}</span>
               </div>
             </div>
             <button onClick={() => { closeCart(); nav({ to: userId ? "/checkout" : "/login" }); }} className="mt-2 w-full rounded-full bg-foreground py-3 text-xs font-semibold uppercase tracking-[0.24em] text-background transition hover:bg-brand hover:text-foreground">
@@ -854,17 +813,17 @@ export function SearchDialog() {
     return (
       <span className="text-base">
         {before && <span className="font-normal text-neutral-700">{before}</span>}
-        <strong className="font-extrabold text-black">{match}</strong>
+        <strong className="font-extrabold text-[#151919]">{match}</strong>
         {after && <span className="font-normal text-neutral-700">{after}</span>}
       </span>
     );
   };
 
   return (
-    <div className="fixed inset-0 z-[300] flex flex-col bg-white font-sans animate-in fade-in duration-150" role="dialog">
+    <div className="fixed inset-0 z-[300] flex flex-col bg-[#eceae7] font-sans animate-in fade-in duration-150" role="dialog">
       {/* Top Search Bar Row (Matching Nike Image 2 & Image 3 Target) */}
-      <div className="w-full max-w-4xl mx-auto flex items-center gap-3 px-4 sm:px-6 py-3 sm:py-4 border-b border-black/5">
-        <div className="flex-1 flex items-center bg-[#f5f5f5] rounded-full px-3.5 py-2 border border-transparent focus-within:border-black/20 focus-within:bg-white transition-all shadow-2xs">
+      <div className="w-full max-w-4xl mx-auto flex items-center gap-3 px-4 sm:px-6 py-3 sm:py-4 border-b border-[#151919]/5">
+        <div className="flex-1 flex items-center bg-[#e3e0dc] rounded-full px-3.5 py-2 border border-transparent focus-within:border-[#151919]/20 focus-within:bg-[#eceae7] transition-all shadow-2xs">
           <Search className="h-4.5 w-4.5 text-neutral-800 mr-2.5 shrink-0 stroke-[2]" />
           <input
             ref={inputRef}
@@ -875,12 +834,12 @@ export function SearchDialog() {
               if (e.key === "Enter") handleSearchSubmit();
             }}
             placeholder="Search"
-            className="w-full bg-transparent text-sm sm:text-base text-neutral-900 outline-none placeholder:text-neutral-500 font-medium"
+            className="w-full bg-transparent text-sm sm:text-base text-[#151919] outline-none placeholder:text-[#565957] font-medium"
           />
           {q && (
             <button
               onClick={() => setQ("")}
-              className="p-1 rounded-full text-neutral-400 hover:text-black hover:bg-neutral-200 transition cursor-pointer shrink-0"
+              className="p-1 rounded-full text-neutral-400 hover:text-[#151919] hover:bg-neutral-200 transition cursor-pointer shrink-0"
               aria-label="Clear search"
             >
               <X className="h-4 w-4 stroke-[2]" />
@@ -890,7 +849,7 @@ export function SearchDialog() {
 
         <button
           onClick={closeSearch}
-          className="text-sm font-bold text-black hover:opacity-70 transition cursor-pointer shrink-0 ml-1"
+          className="text-sm font-bold text-[#151919] hover:opacity-70 transition cursor-pointer shrink-0 ml-1"
         >
           Cancel
         </button>
@@ -900,7 +859,7 @@ export function SearchDialog() {
       <div className="flex-1 max-w-4xl w-full mx-auto px-5 sm:px-6 py-5 overflow-y-auto">
         {/* Top Suggestions List */}
         <div className="mb-6">
-          <div className="text-xs font-semibold text-neutral-500 mb-3">
+          <div className="text-xs font-semibold text-[#565957] mb-3">
             Top Suggestions
           </div>
           <div className="flex flex-col gap-3">
@@ -911,7 +870,7 @@ export function SearchDialog() {
                   setQ(s);
                   handleSearchSubmit(s);
                 }}
-                className="text-left py-1 hover:text-[#d32f2f] transition cursor-pointer"
+                className="text-left py-1 hover:text-[#4f7fae] transition cursor-pointer"
               >
                 {renderHighlightedText(s, q)}
               </button>
@@ -927,7 +886,7 @@ export function SearchDialog() {
             </div>
 
             {results.length === 0 ? (
-              <div className="py-6 text-neutral-500 text-sm">
+              <div className="py-6 text-[#565957] text-sm">
                 No products found for "{q}".
               </div>
             ) : (
@@ -938,15 +897,15 @@ export function SearchDialog() {
                     onClick={() => go(p.id)}
                     className="group flex flex-col text-left cursor-pointer"
                   >
-                    <div className="aspect-square w-full rounded-xl bg-neutral-50 p-2 border border-black/5 mb-2 overflow-hidden">
+                    <div className="aspect-square w-full rounded-xl bg-[#e3e0dc]/55 p-2 border border-[#151919]/5 mb-2 overflow-hidden">
                       <img
                         src={p.images[0]}
                         alt={p.name}
                         className="w-full h-full object-contain group-hover:scale-105 transition-transform"
                       />
                     </div>
-                    <span className="text-xs font-bold text-black truncate">{p.name}</span>
-                    <span className="text-xs font-mono font-bold text-[#d32f2f]">₹{p.price.toLocaleString("en-IN")}</span>
+                    <span className="text-xs font-bold text-[#151919] truncate">{p.name}</span>
+                    <span className="text-xs font-mono font-bold text-[#4f7fae]">{formatINR(p.price)}</span>
                   </button>
                 ))}
               </div>
@@ -979,39 +938,85 @@ export function PopupModals() {
 
   return (
     <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 p-4">
-      <div className="w-full max-w-sm bg-white text-black font-sans shadow-2xl overflow-hidden relative">
+      <div className="w-full max-w-sm bg-[#eceae7] text-[#151919] font-sans shadow-2xl overflow-hidden relative">
         <div className="flex items-center justify-between p-5 pb-3">
-          <h2 className="text-xl font-bold">{isCart ? "Added to cart" : "Added to wishlist"}</h2>
-          <button onClick={close} className="text-black hover:opacity-70 p-1">
+          <h2 className="text-[21px] font-bold">{isCart ? "Added to cart" : "Added to wishlist"}</h2>
+          <button onClick={close} className="text-[#151919] hover:opacity-70 p-1">
             <X className="h-5 w-5 stroke-[2.5]" />
           </button>
         </div>
         
         <div className="p-5 pt-3">
-          <div className="flex gap-4">
-            <img src={product.images[0]} alt={product.name} loading="lazy" className="w-[100px] h-[100px] object-cover bg-gray-100" />
-            <div className="flex flex-col text-[13px] leading-tight">
+          <div className="group flex gap-4">
+            <div className="w-[100px] h-[100px] shrink-0 bg-[#e3e0dc] overflow-hidden">
+              <ProductCardMedia
+                product={product}
+                sizes="100px"
+                loading="eager"
+                fetchPriority="high"
+                hoverBackdropClass="bg-[#e3e0dc]"
+              />
+            </div>
+            <div className="flex flex-col text-[14px] leading-tight">
               <span className="font-bold mb-1">{product.name}</span>
-              <span className="text-gray-600 mb-0.5">Color: PUMA Black</span>
-              <span className="text-gray-600 mb-1.5">Size: {'size' in item ? (item as import("@/lib/store").CartItem).size : "S"}</span>
-              <span className="font-sans">₹{product.price.toLocaleString("en-IN")}</span>
+              <span className="text-[#565957] mb-0.5">Color: {'color' in item ? (item as import("@/lib/store").CartItem).color || "Default" : "Default"}</span>
+              <span className="text-[#565957] mb-1">Size: {'size' in item ? (item as import("@/lib/store").CartItem).size : "S"}</span>
+              {'customName' in item && ((item as import("@/lib/store").CartItem).customName || (item as import("@/lib/store").CartItem).customNumber) && (
+                <span className="inline-flex items-center gap-1 self-start bg-[#151919] text-[#eceae7] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] mb-1.5">
+                  Print: {(item as import("@/lib/store").CartItem).customName || "PLAYER"}
+                  {(item as import("@/lib/store").CartItem).customNumber ? ` #${(item as import("@/lib/store").CartItem).customNumber}` : ""}
+                </span>
+              )}
+              <div className="flex items-baseline flex-wrap gap-1.5 font-sans">
+                <span className="font-bold text-[#151919]">
+                  {formatINR(product.price + ('customName' in item && (item as import("@/lib/store").CartItem).customName ? 100 : 0))}
+                </span>
+                {product.compareAt && product.compareAt > product.price && (
+                  <>
+                    <span className="text-[13px] text-[#7a7c7b] line-through">
+                      {formatINR(product.compareAt)}
+                    </span>
+                    <span className="text-[12px] font-bold text-[#4f7fae]">
+                      Save {Math.round((1 - product.price / product.compareAt) * 100)}%
+                    </span>
+                  </>
+                )}
+              </div>
             </div>
           </div>
           
-          <div className="mt-6 border-t border-gray-200 pt-6">
+          <div className="mt-6 border-t border-[#d2cfca] pt-6">
             {isCart ? (
-              <button onClick={() => { close(); nav({ to: "/checkout" }); }} className="w-full bg-[#181818] text-white py-3.5 text-[14px] font-bold uppercase hover:bg-black">
-                VIEW CART ({cartPopupItem.qty}) & CHECKOUT
+              <button onClick={() => { close(); nav({ to: "/checkout" }); }} className="kb-btn kb-btn-solid w-full h-[50px] justify-center">
+                <span>VIEW CART ({cartPopupItem.qty}) &amp; CHECKOUT</span>
               </button>
             ) : (
-              <Link to="/wishlist" onClick={close} className="block text-center w-full bg-[#181818] text-white py-3.5 text-[14px] font-bold uppercase hover:bg-black">
-                VIEW WISHLIST
+              <Link to="/wishlist" onClick={close} className="kb-btn kb-btn-solid w-full h-[50px] justify-center">
+                <span>VIEW WISHLIST</span>
               </Link>
             )}
             
             {isCart && (
-              <p className="text-[11px] text-gray-500 mt-4 leading-relaxed">
-                By continuing, I confirm that I have read and accept the <a href="#" className="underline hover:text-black">Terms and Conditions</a> and the <a href="#" className="underline hover:text-black">Privacy Policy</a>.
+              <p className="text-[12px] text-[#565957] mt-4 leading-relaxed">
+                By continuing, I confirm that I have read and accept the{" "}
+                <Link
+                  to="/info/$page"
+                  params={{ page: "terms-and-conditions" }}
+                  onClick={close}
+                  className="underline hover:text-[#151919]"
+                >
+                  Terms and Conditions
+                </Link>{" "}
+                and the{" "}
+                <Link
+                  to="/info/$page"
+                  params={{ page: "privacy-policy" }}
+                  onClick={close}
+                  className="underline hover:text-[#151919]"
+                >
+                  Privacy Policy
+                </Link>
+                .
               </p>
             )}
           </div>
@@ -1035,7 +1040,15 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   return (
     <>
       <SiteNav />
-      <main className={`w-full overflow-x-hidden ${isHome ? "pt-0 pb-0" : "pt-16 sm:pt-20 md:pt-[84px] pb-16 sm:pb-8"}`}>{children}</main>
+      <main
+        className={`w-full overflow-x-clip ${
+          isHome
+            ? "bg-[#eceae7] text-[#151919] pt-0 pb-0"
+            : "bunto-page min-h-[calc(100vh-70px)] pt-[calc(56px+var(--festival-banner-h,0px))] sm:pt-[calc(70px+var(--festival-banner-h,0px))] pb-16 sm:pb-12"
+        }`}
+      >
+        {children}
+      </main>
       <SiteFooter />
       {/* <CartDrawer /> */}
       <SearchDialog />
@@ -1074,337 +1087,254 @@ export function SideDrawerMenu({ open, onClose }: { open: boolean; onClose: () =
 
   const handleNav = (to: string, search?: Record<string, any>) => {
     onClose();
+    if (to === "__region__") {
+      openRegionModal();
+      return;
+    }
     nav({ to: to as any, search: search as any });
   };
 
+  const renderTeamGrid = (
+    items: [string, string][],
+    to: string,
+    label?: string,
+  ) => (
+    <div>
+      {label && (
+        <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7a7c7b] mb-3">
+          {label}
+        </div>
+      )}
+      <div className="grid grid-cols-3 gap-3">
+        {items.map(([t, logo]) => (
+          <button
+            key={t}
+            onClick={() => handleNav(to, { team: t })}
+            className="flex flex-col items-center gap-1.5 group cursor-pointer"
+          >
+            <div className="w-14 h-14 bg-[#eceae7] border border-[#d2cfca] flex items-center justify-center p-2 group-hover:border-[#151919] transition-colors overflow-hidden">
+              <img
+                src={logo}
+                alt={t}
+                className="max-w-full max-h-full object-contain group-hover:scale-105 transition-transform"
+              />
+            </div>
+            <span className="text-[11px] font-semibold text-center text-[#151919] leading-tight truncate w-full">
+              {getShortTeamName(t)}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
+  const cricketInternationalItems: [string, string][] = [
+    ["India", "https://flagcdn.com/w80/in.png"],
+    ["Australia", "https://flagcdn.com/w80/au.png"],
+    ["England (Cricket)", "https://flagcdn.com/w80/gb-eng.png"],
+    ["South Africa", "https://flagcdn.com/w80/za.png"],
+    ["New Zealand", "https://flagcdn.com/w80/nz.png"],
+    ["West Indies", "https://flagcdn.com/w80/jm.png"],
+    ["Sri Lanka", "https://flagcdn.com/w80/lk.png"],
+  ];
+
+  const { region, langOption, showCricket, openRegionModal, t } = useRegion();
+  const primaryRows: {
+    label: string;
+    category?: string;
+    to?: string;
+    search?: Record<string, any>;
+  }[] = [
+    { label: t("nav.newSeason"), to: "/new-kits" },
+    { label: t("nav.shop"), to: "/shop" },
+    { label: t("nav.football"), category: "football" },
+    ...(showCricket ? [{ label: t("nav.cricket"), category: "cricket" }] : []),
+    { label: t("nav.worldCup"), category: "worldcup" },
+    { label: t("nav.playerVersion"), to: "/player-version" },
+    { label: t("nav.customised"), to: "/customised" },
+    { label: `${region.label} · ${region.currency} (${region.symbol})`, to: "__region__" },
+  ];
+
+  const activeCategoryTitle: Record<string, string> = {
+    football: "Football",
+    cricket: "Cricket",
+    worldcup: "World Cup",
+  };
+
   return (
-    <div 
+    <div
       className={`fixed inset-0 z-[250] flex justify-end transition-visibility duration-300 ${
         open ? "visible pointer-events-auto" : "invisible pointer-events-none"
-      }`} 
-      role="dialog" 
+      }`}
+      role="dialog"
       aria-modal="true"
     >
       {/* Dark overlay */}
-      <div 
+      <div
         className={`fixed inset-0 bg-black/50 transition-opacity duration-300 ease-out will-change-opacity ${
           open ? "opacity-100" : "opacity-0"
-        }`} 
-        onClick={onClose} 
+        }`}
+        onClick={onClose}
       />
 
-      {/* Drawer Panel (Right Side Slide-out) */}
-      <div 
-        className={`relative w-full max-w-[320px] sm:max-w-sm h-full bg-white text-black shadow-2xl flex flex-col z-10 border-l border-black/10 overflow-y-auto transform transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
+      {/* Clean Minimal Drawer Panel */}
+      <div
+        className={`relative w-full max-w-[380px] h-full bg-[#eceae7] text-[#151919] flex flex-col z-10 border-l border-[#d2cfca] overflow-y-auto transform transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
           open ? "translate-x-0" : "translate-x-full"
         }`}
       >
-        {/* Top Header: Close Button on Right */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-black/10 bg-white">
-          {/* User Profile Header (Clickable -> Profile Page) */}
-          <button
-            onClick={() => handleNav(userEmail ? "/profile" : "/login")}
-            className="flex items-center gap-3 text-left group cursor-pointer hover:opacity-85 transition min-w-0 pr-2"
-          >
-            <div className="w-10 h-10 rounded-full bg-neutral-200 flex items-center justify-center text-neutral-600 font-bold text-base border border-black/10 shrink-0 group-hover:border-black transition">
-              <User className="h-5 w-5 stroke-[2] text-neutral-700" />
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span className="text-sm font-bold text-black leading-tight truncate">
-                {userEmail
-                  ? `Hi, ${profile?.fullName || userEmail.split("@")[0]}`
-                  : "Hi, Guest"}
-              </span>
-              <span className="text-[10px] text-neutral-500 font-mono truncate">
-                {userEmail || "Welcome to Veloce"}
-              </span>
-            </div>
-          </button>
-
+        {/* Top Header: Close on Left + Centered Veloce Logo */}
+        <div className="relative flex items-center justify-center px-5 py-4 border-b border-gray-100 bg-[#eceae7] shrink-0">
           <button
             onClick={onClose}
-            className="text-black hover:bg-neutral-100 p-2 rounded-full transition cursor-pointer"
+            className="absolute left-4 p-1.5 text-[#151919] hover:opacity-60 transition cursor-pointer"
             aria-label="Close menu"
           >
-            <X className="h-5 w-5 stroke-[2.5]" />
+            <X className="h-5 w-5 stroke-[2]" />
           </button>
-        </div>
-
-        {/* Menu Navigation List */}
-        <div className="flex-1 px-5 py-3 space-y-1.5">
-          {/* HOME */}
           <button
             onClick={() => handleNav("/")}
-            className="w-full text-left font-extrabold text-[15px] tracking-wide text-black py-2 hover:text-[#d32f2f] transition cursor-pointer"
+            className="cursor-pointer"
+            aria-label="Veloce Home"
           >
-            HOME
+            <Logo className="h-5 w-auto text-[#151919]" />
           </button>
+        </div>
 
-          {/* NEW 2026/27 KITS */}
-          <button
-            onClick={() => handleNav("/new-kits")}
-            className="w-full text-left font-extrabold text-[15px] tracking-wide text-[#d32f2f] py-2 hover:opacity-80 transition cursor-pointer flex items-center justify-between"
-          >
-            <span>NEW 2026/27 KITS</span>
-            <span className="bg-[#d32f2f] text-white text-[9px] px-1.5 py-0.5 rounded font-mono font-black uppercase">NEW</span>
-          </button>
-
-          {/* SHOP ALL */}
-          <button
-            onClick={() => handleNav("/shop")}
-            className="w-full text-left font-extrabold text-[15px] tracking-wide text-black py-2 hover:text-[#d32f2f] transition cursor-pointer"
-          >
-            SHOP ALL COLLECTIONS
-          </button>
-
-          {/* Football Jerseys (Accordion) */}
-          <div className="border-t border-black/5 pt-1.5">
+        {/* Drill-down Category View */}
+        {openCategory ? (
+          <div className="flex-1 flex flex-col px-6 py-5 space-y-5">
             <button
-              onClick={() => toggleCategory("football")}
-              className="w-full flex items-center justify-between font-bold text-[15px] tracking-normal text-black py-2 hover:text-[#d32f2f] transition cursor-pointer"
+              onClick={() => setOpenCategory(null)}
+              className="inline-flex items-center gap-2 text-[14px] font-bold text-[#151919] hover:opacity-70 cursor-pointer self-start"
             >
-              <span>Football Jerseys</span>
-              <ChevronDown className={`h-4.5 w-4.5 text-black transition-transform duration-200 ${openCategory === "football" ? "rotate-180" : ""}`} />
+              <ArrowLeft className="h-4 w-4 stroke-[2.2]" />
+              <span>Back</span>
             </button>
+
+            <div className="flex items-center justify-between border-b border-[#d2cfca] pb-3">
+              <h2 className="text-[20px] font-bold text-[#151919]">
+                {activeCategoryTitle[openCategory]}
+              </h2>
+              <button
+                onClick={() =>
+                  handleNav(
+                    openCategory === "football"
+                      ? "/shop/football"
+                      : openCategory === "cricket"
+                        ? "/shop/cricket"
+                        : "/shop/worldcup",
+                  )
+                }
+                className="text-[12px] font-bold uppercase tracking-wider text-[#151919] underline underline-offset-4 cursor-pointer"
+              >
+                View All
+              </button>
+            </div>
 
             {openCategory === "football" && (
-              <div className="pt-2 pb-4 space-y-3 animate-in fade-in duration-200">
-                <div>
-                  <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-400 mb-2 px-1">CLUBS</div>
-                  <div className="grid grid-cols-4 gap-2.5 max-h-60 overflow-y-auto pr-1">
-                    {combinedFootball.map(([t, logo]) => (
-                      <button
-                        key={t}
-                        onClick={() => handleNav("/shop/football", { team: t })}
-                        className="flex flex-col items-center gap-1 group cursor-pointer"
-                      >
-                        <div className="w-12 h-12 rounded-full bg-white border border-neutral-200 flex items-center justify-center p-1.5 shadow-2xs group-hover:border-black transition">
-                          <img src={logo} alt={t} className="max-w-full max-h-full object-contain filter drop-shadow-2xs group-hover:scale-105 transition-transform" />
-                        </div>
-                        <span className="text-[9px] font-medium text-center text-neutral-800 leading-tight truncate w-full group-hover:font-bold">{getShortTeamName(t)}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
+              <div className="space-y-6 pb-6">
+                {renderTeamGrid(combinedFootball, "/shop/football", "Clubs")}
+                {renderTeamGrid(combinedWC, "/shop/football", "National Teams")}
               </div>
             )}
-          </div>
-
-          {/* Formula 1 Store (Accordion) */}
-          <div className="border-t border-black/5 pt-1.5">
-            <button
-              onClick={() => toggleCategory("f1")}
-              className="w-full flex items-center justify-between font-bold text-[15px] tracking-normal text-black py-2 hover:text-[#d32f2f] transition cursor-pointer"
-            >
-              <span>Formula 1 Store</span>
-              <ChevronDown className={`h-4.5 w-4.5 text-black transition-transform duration-200 ${openCategory === "f1" ? "rotate-180" : ""}`} />
-            </button>
-
-            {openCategory === "f1" && (
-              <div className="pt-2 pb-4 animate-in fade-in duration-200">
-                <div className="grid grid-cols-4 gap-2.5 max-h-60 overflow-y-auto pr-1">
-                  {combinedF1.map(([t, logo]) => (
-                    <button
-                      key={t}
-                      onClick={() => handleNav("/shop/f1", { team: t })}
-                      className="flex flex-col items-center gap-1 group cursor-pointer"
-                    >
-                      <div className="w-12 h-12 rounded-full bg-white border border-neutral-200 flex items-center justify-center p-1.5 shadow-2xs group-hover:border-black transition">
-                        <img src={logo} alt={t} className="max-w-full max-h-full object-contain filter drop-shadow-2xs group-hover:scale-105 transition-transform" />
-                      </div>
-                      <span className="text-[9px] font-medium text-center text-neutral-800 leading-tight truncate w-full group-hover:font-bold">{getShortTeamName(t)}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Cricket Jerseys (Accordion) */}
-          <div className="border-t border-black/5 pt-1.5">
-            <button
-              onClick={() => toggleCategory("cricket")}
-              className="w-full flex items-center justify-between font-bold text-[15px] tracking-normal text-black py-2 hover:text-[#d32f2f] transition cursor-pointer"
-            >
-              <span>Cricket Jerseys</span>
-              <ChevronDown className={`h-4.5 w-4.5 text-black transition-transform duration-200 ${openCategory === "cricket" ? "rotate-180" : ""}`} />
-            </button>
-
             {openCategory === "cricket" && (
-              <div className="pt-2 pb-4 space-y-3.5 animate-in fade-in duration-200">
-                <div>
-                  <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-400 mb-2 px-1">IPL</div>
-                  <div className="grid grid-cols-4 gap-2.5">
-                    {combinedCricketIPL.map(([t, logo]) => (
-                      <button
-                        key={t}
-                        onClick={() => handleNav("/shop/cricket", { team: t })}
-                        className="flex flex-col items-center gap-1 group cursor-pointer"
-                      >
-                        <div className="w-12 h-12 rounded-full bg-white border border-neutral-200 flex items-center justify-center p-1.5 shadow-2xs group-hover:border-black transition">
-                          <img src={logo} alt={t} className="max-w-full max-h-full object-contain filter drop-shadow-2xs group-hover:scale-105 transition-transform" />
-                        </div>
-                        <span className="text-[9px] font-medium text-center text-neutral-800 leading-tight truncate w-full group-hover:font-bold">{getShortTeamName(t)}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-400 mb-2 px-1">INTERNATIONAL</div>
-                  <div className="grid grid-cols-4 gap-2.5">
-                    {[
-                      ["India", "https://flagcdn.com/w80/in.png"],
-                      ["Australia", "https://flagcdn.com/w80/au.png"],
-                      ["England (Cricket)", "https://flagcdn.com/w80/gb-eng.png"],
-                      ["South Africa", "https://flagcdn.com/w80/za.png"],
-                      ["New Zealand", "https://flagcdn.com/w80/nz.png"],
-                      ["West Indies", "https://flagcdn.com/w80/jm.png"],
-                      ["Sri Lanka", "https://flagcdn.com/w80/lk.png"],
-                    ].map(([t, flag]) => (
-                      <button
-                        key={t}
-                        onClick={() => handleNav("/shop/cricket", { team: t })}
-                        className="flex flex-col items-center gap-1 group cursor-pointer"
-                      >
-                        <div className="w-12 h-12 rounded-full bg-white border border-neutral-200 flex items-center justify-center p-1.5 shadow-2xs group-hover:border-black transition overflow-hidden">
-                          <img src={flag} alt={t} className="max-w-full max-h-full object-contain filter drop-shadow-2xs group-hover:scale-105 transition-transform" />
-                        </div>
-                        <span className="text-[9px] font-medium text-center text-neutral-800 leading-tight truncate w-full group-hover:font-bold">{getShortTeamName(t)}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
+              <div className="space-y-6 pb-6">
+                {renderTeamGrid(combinedCricketIPL, "/shop/cricket", "IPL")}
+                {renderTeamGrid(cricketInternationalItems, "/shop/cricket", "International")}
               </div>
             )}
-          </div>
-
-          {/* Basketball Jerseys (Accordion) */}
-          <div className="border-t border-black/5 pt-1.5">
-            <button
-              onClick={() => toggleCategory("basketball")}
-              className="w-full flex items-center justify-between font-bold text-[15px] tracking-normal text-black py-2 hover:text-[#d32f2f] transition cursor-pointer"
-            >
-              <span>Basketball Jerseys</span>
-              <ChevronDown className={`h-4.5 w-4.5 text-black transition-transform duration-200 ${openCategory === "basketball" ? "rotate-180" : ""}`} />
-            </button>
-
-            {openCategory === "basketball" && (
-              <div className="pt-2 pb-4 animate-in fade-in duration-200">
-                <div className="grid grid-cols-4 gap-2.5 max-h-60 overflow-y-auto pr-1">
-                  {combinedB.map(([t, logo]) => (
-                    <button
-                      key={t}
-                      onClick={() => handleNav("/shop/basketball", { team: t })}
-                      className="flex flex-col items-center gap-1 group cursor-pointer"
-                    >
-                      <div className="w-12 h-12 rounded-full bg-white border border-neutral-200 flex items-center justify-center p-1.5 shadow-2xs group-hover:border-black transition">
-                        <img src={logo} alt={t} className="max-w-full max-h-full object-contain filter drop-shadow-2xs group-hover:scale-105 transition-transform" />
-                      </div>
-                      <span className="text-[9px] font-medium text-center text-neutral-800 leading-tight truncate w-full group-hover:font-bold">{getShortTeamName(t)}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* FIFA World Cup (Accordion) */}
-          <div className="border-t border-black/5 pt-1.5">
-            <button
-              onClick={() => toggleCategory("worldcup")}
-              className="w-full flex items-center justify-between font-bold text-[15px] tracking-normal text-black py-2 hover:text-[#d32f2f] transition cursor-pointer"
-            >
-              <span>FIFA World Cup</span>
-              <ChevronDown className={`h-4.5 w-4.5 text-black transition-transform duration-200 ${openCategory === "worldcup" ? "rotate-180" : ""}`} />
-            </button>
-
             {openCategory === "worldcup" && (
-              <div className="pt-2 pb-4 animate-in fade-in duration-200">
-                <div className="grid grid-cols-4 gap-2.5 max-h-60 overflow-y-auto pr-1">
-                  {combinedWC.map(([t, logo]) => (
-                    <button
-                      key={t}
-                      onClick={() => handleNav("/shop/worldcup", { team: t })}
-                      className="flex flex-col items-center gap-1 group cursor-pointer"
-                    >
-                      <div className="w-12 h-12 rounded-full bg-white border border-neutral-200 flex items-center justify-center p-1.5 shadow-2xs group-hover:border-black transition">
-                        <img src={logo} alt={t} className="max-w-full max-h-full object-contain filter drop-shadow-2xs group-hover:scale-105 transition-transform" />
-                      </div>
-                      <span className="text-[9px] font-medium text-center text-neutral-800 leading-tight truncate w-full group-hover:font-bold">{getShortTeamName(t)}</span>
-                    </button>
-                  ))}
-                </div>
+              <div className="pb-6">{renderTeamGrid(combinedWC, "/shop/worldcup", "World Cup Teams")}</div>
+            )}
+          </div>
+        ) : (
+          <div className="flex-1 flex flex-col px-6 pt-4 pb-8">
+            {/* Primary Bold Navigation Links */}
+            <nav className="flex flex-col">
+              {primaryRows.map((row) => (
+                <button
+                  key={row.label}
+                  onClick={() => {
+                    if (row.category) {
+                      setOpenCategory(row.category);
+                    } else if (row.to) {
+                      handleNav(row.to, row.search);
+                    }
+                  }}
+                  className="w-full flex items-center justify-between py-3.5 text-left text-[18px] font-bold text-[#151919] hover:opacity-65 transition-opacity cursor-pointer"
+                >
+                  <span>{row.label}</span>
+                  <ChevronRight className="h-4.5 w-4.5 stroke-[2.2] text-[#151919] shrink-0" />
+                </button>
+              ))}
+            </nav>
+
+            {/* Secondary Hairline Utility Links */}
+            <div className="mt-6 border-t border-[#d2cfca] divide-y divide-gray-200 text-[15px] text-neutral-800">
+              <button
+                onClick={() => handleNav(userEmail ? "/profile" : "/login")}
+                className="w-full py-3.5 text-left hover:text-[#151919] transition cursor-pointer"
+              >
+                My Account
+              </button>
+              <button
+                onClick={() => handleNav("/wishlist")}
+                className="w-full py-3.5 text-left hover:text-[#151919] transition cursor-pointer"
+              >
+                Wishlist
+              </button>
+              <button
+                onClick={() => handleNav(userEmail ? "/profile" : "/login", userEmail ? { tab: "orders" } : undefined)}
+                className="w-full py-3.5 text-left hover:text-[#151919] transition cursor-pointer"
+              >
+                Check Order / Returns
+              </button>
+              <button
+                onClick={() => handleNav("/profile", { tab: "support" })}
+                className="w-full py-3.5 text-left hover:text-[#151919] transition cursor-pointer"
+              >
+                Help & Support
+              </button>
+              {isAdmin && (
+                <button
+                  onClick={() => handleNav("/admin")}
+                  className="w-full py-3.5 text-left font-bold text-[#4f7fae] hover:opacity-80 transition cursor-pointer"
+                >
+                  Admin Dashboard
+                </button>
+              )}
+              <div className="w-full py-3.5 flex items-center justify-between text-neutral-700 notranslate">
+                <span>Region</span>
+                <span className="font-semibold text-[#151919] text-[13px]">
+                  {region.label} · {region.currency}
+                </span>
               </div>
-            )}
+            </div>
+
+            {/* Bottom Solid Action Button */}
+            <div className="mt-6">
+              {userEmail ? (
+                <button
+                  onClick={() => {
+                    signOut();
+                    onClose();
+                  }}
+                  className="kb-btn kb-btn-solid w-full h-[48px] text-[13px] justify-center"
+                >
+                  <span>Logout</span>
+                </button>
+              ) : (
+                <button
+                  onClick={() => handleNav("/login")}
+                  className="kb-btn kb-btn-solid w-full h-[48px] text-[13px] justify-center"
+                >
+                  <span>Login</span>
+                </button>
+              )}
+            </div>
           </div>
-
-          {/* PLAYER VERSION KITS */}
-          <div className="border-t border-black/5 pt-1.5">
-            <button
-              onClick={() => handleNav("/player-version")}
-              className="w-full text-left font-bold text-[15px] tracking-normal text-black py-2 hover:text-[#d32f2f] transition cursor-pointer flex items-center justify-between"
-            >
-              <span>Player Version Kits</span>
-              <span className="bg-black text-white text-[9px] px-1.5 py-0.5 rounded font-mono font-bold uppercase">PRO</span>
-            </button>
-          </div>
-
-          {/* Accessories */}
-          <div className="border-t border-black/5 pt-1.5">
-            <button
-              onClick={() => handleNav("/shop", { category: "accessories" })}
-              className="w-full text-left font-bold text-[15px] tracking-normal text-black py-2 hover:text-[#d32f2f] transition cursor-pointer"
-            >
-              Accessories
-            </button>
-          </div>
-
-          {/* Bottom Account & Actions Section */}
-          <div className="border-t border-neutral-200/80 pt-4 mt-3 space-y-3">
-            {/* Admin Dashboard for Admin/Owner */}
-            {isAdmin && (
-              <button
-                onClick={() => handleNav("/admin")}
-                className="w-full flex items-center gap-3.5 font-bold text-[14px] text-[#d32f2f] hover:text-black transition cursor-pointer py-1 bg-red-50 p-2 rounded-xl border border-red-200"
-              >
-                <ShieldCheck className="h-5 w-5 stroke-[2] text-[#d32f2f]" />
-                <span>Admin Dashboard</span>
-              </button>
-            )}
-
-            {/* Account */}
-            <button
-              onClick={() => handleNav(userEmail ? "/profile" : "/login")}
-              className="w-full flex items-center gap-3.5 font-semibold text-[14px] text-neutral-900 hover:text-[#d32f2f] transition cursor-pointer py-1"
-            >
-              <User className="h-5 w-5 stroke-[1.8]" />
-              <span>Account</span>
-            </button>
-
-            {/* Logout / Login */}
-            {userEmail ? (
-              <button
-                onClick={() => {
-                  signOut();
-                  onClose();
-                }}
-                className="w-full flex items-center gap-3.5 font-semibold text-[14px] text-[#d32f2f] hover:underline transition cursor-pointer py-1"
-              >
-                <LogOut className="h-5 w-5 stroke-[1.8]" />
-                <span>Logout</span>
-              </button>
-            ) : (
-              <button
-                onClick={() => handleNav("/login")}
-                className="w-full flex items-center gap-3.5 font-semibold text-[14px] text-black hover:text-[#d32f2f] transition cursor-pointer py-1"
-              >
-                <LogIn className="h-5 w-5 stroke-[1.8]" />
-                <span>Sign In</span>
-              </button>
-            )}
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );
@@ -1420,22 +1350,19 @@ export function MobileTopNav() {
 
   return (
     <>
-      <div className="sm:hidden sticky top-0 inset-x-0 z-[100] bg-white shadow-xs">
+      <div className="sm:hidden sticky top-0 inset-x-0 z-[100] bg-[#eceae7] shadow-xs">
         {isAdmin && adminMobilePopup && (
            <div className="fixed inset-0 z-[200] bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm">
-             <div className="bg-[#181818] border border-border/20 rounded-2xl p-6 shadow-2xl max-w-sm w-full text-center">
+             <div className="bg-[#151919] border border-border/20 rounded-2xl p-6 shadow-2xl max-w-sm w-full text-center">
                 <h2 className="text-lg font-bold text-white mb-2">Desktop Recommended</h2>
-                <p className="text-sm text-gray-400 mb-6">For the best experience while managing the store, please use a laptop or PC.</p>
-                <button onClick={() => setAdminMobilePopup(false)} className="w-full bg-white text-black font-bold text-[13px] py-3 rounded-none uppercase tracking-widest active:scale-95 transition-transform">Continue anyway</button>
+                <p className="text-sm text-[#7a7c7b] mb-6">For the best experience while managing the store, please use a laptop or PC.</p>
+                <button onClick={() => setAdminMobilePopup(false)} className="w-full bg-[#eceae7] text-[#151919] font-bold text-[13px] py-3 rounded-none uppercase tracking-widest active:scale-95 transition-transform">Continue anyway</button>
              </div>
            </div>
         )}
 
-        {/* Running Red Announcement Bar */}
-        <TopAnnouncementTicker />
-        
         {/* Main Mobile Navbar */}
-        <div className="relative flex items-center justify-between bg-white px-4 py-2.5 border-b border-black/10">
+        <div className="relative flex items-center justify-between bg-[#eceae7] px-4 py-2.5 border-b border-[#151919]/10">
           {/* Left: Brand Logo */}
           <div className="flex items-center">
             <Logo />
@@ -1445,10 +1372,10 @@ export function MobileTopNav() {
           <div className="flex items-center gap-1 z-10">
             <button
               onClick={openSearch}
-              className="text-black active:scale-95 transition-transform p-1.5 cursor-pointer"
+              className="text-[#151919] active:scale-95 transition-transform p-1.5 cursor-pointer"
               aria-label="Search"
             >
-              <NikeSearchIcon className="h-5.5 w-5.5 text-black" />
+              <NikeSearchIcon className="h-5.5 w-5.5 text-[#151919]" />
             </button>
 
             <button
@@ -1459,12 +1386,12 @@ export function MobileTopNav() {
                   nav({ to: "/checkout" });
                 }
               }}
-              className="relative text-black active:scale-95 transition-transform p-1.5 cursor-pointer"
+              className="relative text-[#151919] active:scale-95 transition-transform p-1.5 cursor-pointer"
               aria-label="Shopping Bag"
             >
-              <NikeBagIcon className="h-5.5 w-5.5 text-black" />
+              <NikeBagIcon className="h-5.5 w-5.5 text-[#151919]" />
               {cartCount > 0 && (
-                <span className="absolute top-0.5 right-0.5 flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-[#d32f2f] px-1 text-[8.5px] font-bold text-white shadow-xs">
+                <span className="absolute top-0.5 right-0.5 flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-[#4f7fae] px-1 text-[8.5px] font-bold text-white shadow-xs">
                   {cartCount}
                 </span>
               )}
@@ -1473,10 +1400,10 @@ export function MobileTopNav() {
             {/* Hamburger Drawer Trigger Icon on Right */}
             <button
               onClick={() => setDrawerOpen(true)}
-              className="text-black active:scale-95 transition-transform p-1.5 cursor-pointer"
+              className="text-[#151919] active:scale-95 transition-transform p-1.5 cursor-pointer"
               aria-label="Open menu drawer"
             >
-              <NikeMenuIcon className="h-6 w-6 text-black" />
+              <NikeMenuIcon className="h-6 w-6 text-[#151919]" />
             </button>
           </div>
         </div>
@@ -1509,7 +1436,7 @@ export function PromoSlider() {
 
   return (
     <div 
-      className="w-full bg-[#f4f4f4] text-black text-[10px] font-bold uppercase tracking-wider text-center py-1.5 overflow-hidden"
+      className="w-full bg-[#e3e0dc] text-[#151919] text-[10px] font-bold uppercase tracking-wider text-center py-1.5 overflow-hidden"
       onTouchStart={() => setIsPaused(true)}
       onTouchEnd={() => setTimeout(() => setIsPaused(false), 2000)}
       onMouseEnter={() => setIsPaused(true)}

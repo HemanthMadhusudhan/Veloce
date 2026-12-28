@@ -11,14 +11,15 @@ export function Logo({
   return (
     <Link
       to="/"
-      className={`group inline-flex flex-col items-center leading-none select-none transition-transform active:scale-95 ${className}`}
+      className={`notranslate group inline-flex items-center leading-none select-none py-1 transition-opacity hover:opacity-80 ${className}`}
       aria-label="Veloce home"
     >
-      <span className={`font-black text-[24px] sm:text-[28px] tracking-tight uppercase font-display leading-none transition-colors duration-300 ${light ? "text-white" : "text-[#d32f2f]"}`}>
+      <span
+        className={`bk text-[24px] sm:text-[32px] tracking-[-0.025em] leading-none transition-colors duration-200 ${
+          light ? "text-[#eceae7]" : "text-[#151919]"
+        }`}
+      >
         VELOCE
-      </span>
-      <span className={`font-serif italic text-[12px] sm:text-[13px] tracking-[0.22em] -mt-0.5 font-black leading-none transition-colors duration-300 ${light ? "text-white/90" : "text-[#d32f2f]"}`}>
-        Wear
       </span>
     </Link>
   );

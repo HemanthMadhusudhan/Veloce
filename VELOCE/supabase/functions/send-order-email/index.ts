@@ -42,11 +42,16 @@ serve(async (req) => {
     // Accurate payment method formatting
     let paymentMode = 'Online Prepaid (UPI / Cards / Netbanking)';
     if (order.payment?.mode === 'cod' || order.payment?.method === 'cod') {
-      const codDue = order.payment?.codDue || (subtotal - discount - 80);
+      const codDue = order.payment?.codDue ?? (subtotal - discount - 80);
       paymentMode = `Cash on Delivery (₹80 Advance Paid · Balance ₹${Math.max(0, codDue)} Due on Delivery)`;
     } else if (order.payment?.mode === 'wallet' || order.payment?.method === 'wallet') {
       paymentMode = 'Store Wallet (Full Payment)';
+    } else if (order.payment?.method === 'crypto') {
+      paymentMode = `Cryptocurrency (${order.payment?.vpa || 'On-Chain Verified'})`;
     }
+    const rawPhone = String(order.customer?.phone || '');
+    const formattedPhone = rawPhone.trim().startsWith('+') ? rawPhone : `+91-${rawPhone}`;
+    const shippingAmount = Number(order.shipping || 0);
 
     // Generate Items HTML with proper images, names, customization, and prices
     const itemsHtml = items.map((item: any) => {
@@ -135,8 +140,8 @@ serve(async (req) => {
                   <td style="color: #15803d; font-weight: 700;">- ₹${discount.toLocaleString('en-IN')}</td>
                 </tr>` : ''}
                 <tr class="total-row">
-                  <td colspan="2">Express Shipping</td>
-                  <td style="color: #15803d; font-weight: 700;">FREE</td>
+                  <td colspan="2">Shipping</td>
+                  <td style="color: ${shippingAmount > 0 ? '#18181b' : '#15803d'}; font-weight: 700;">${shippingAmount > 0 ? `₹${shippingAmount.toLocaleString('en-IN')}` : 'FREE'}</td>
                 </tr>
                 <tr class="grand-total">
                   <td colspan="2">Amount Paid</td>
@@ -151,8 +156,8 @@ serve(async (req) => {
                   <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #71717a; margin-bottom: 6px;">Shipping Address</div>
                   <strong>${customerName}</strong><br/>
                   ${order.customer.address}<br/>
-                  ${order.customer.city}, ${order.customer.state} ${order.customer.pincode}<br/>
-                  Phone: +91-${order.customer.phone}
+                  ${order.customer.city}${order.customer.state ? `, ${order.customer.state}` : ''} ${order.customer.pincode || ''}<br/>
+                  Phone: ${formattedPhone}
                 </td>
                 <td style="width: 50%; vertical-align: top; background: #fafafa; border: 1px solid #e5e5e5; border-radius: 12px; padding: 14px; font-size: 12px; color: #3f3f46;">
                   <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #71717a; margin-bottom: 6px;">Payment Method</div>

@@ -1,12 +1,15 @@
 import { createFileRoute, Outlet, useSearch } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { scrollToSection } from "@/lib/scroll";
 import { LayoutGrid, List, SlidersHorizontal, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { SiteChrome } from "@/components/chrome";
 import { ProductCard } from "@/components/ProductCard";
 import { type Category } from "@/lib/catalog";
 import { useCatalog } from "@/lib/catalog-store";
-import { TEAM_LOGOS } from "@/lib/logos";
+import { useRegion } from "@/lib/region";
+import { formatINR } from "@/lib/format";
+import { TEAM_LOGOS, f1TeamsList, cricketTeamsList, basketballTeamsList, worldCupTeamsList } from "@/lib/logos";
 
 export interface TeamThemeConfig {
   bgGradient: string;
@@ -190,7 +193,7 @@ const TEAM_CONFIGS: Record<string, TeamThemeConfig> = {
     textColor: "text-white",
     accentColor: "text-[#eab308]",
     sloganColor: "text-[#eab308]",
-    badgeBg: "bg-white/10 text-white border-white/25",
+    badgeBg: "bg-[#eceae7]/10 text-white border-white/25",
     slogan: "Fino Alla Fine",
   },
   "Bayern München": {
@@ -291,7 +294,7 @@ const TEAM_CONFIGS: Record<string, TeamThemeConfig> = {
 
 export function getTeamTheme(teamName: string): TeamThemeConfig {
   if (TEAM_CONFIGS[teamName]) return TEAM_CONFIGS[teamName];
-  
+
   const lower = teamName.toLowerCase().trim();
   const foundKey = Object.keys(TEAM_CONFIGS).find((k) => {
     const kLower = k.toLowerCase().trim();
@@ -301,13 +304,13 @@ export function getTeamTheme(teamName: string): TeamThemeConfig {
   if (foundKey) return TEAM_CONFIGS[foundKey];
 
   return {
-    bgGradient: "from-[#090d16] via-[#111827] to-[#d32f2f]/25",
-    borderColor: "border-[#d32f2f]/40",
+    bgGradient: "from-[#090d16] via-[#111827] to-[#4f7fae]/25",
+    borderColor: "border-[#4f7fae]/40",
     textColor: "text-white",
-    accentColor: "text-[#d32f2f]",
+    accentColor: "text-[#4f7fae]",
     sloganColor: "text-neutral-300",
-    badgeBg: "bg-[#d32f2f]/20 text-[#d32f2f] border-[#d32f2f]/30",
-    slogan: `Official match-day kits and gear for ${teamName}.`,
+    badgeBg: "bg-[#4f7fae]/20 text-[#4f7fae] border-[#4f7fae]/30",
+    slogan: `matchday kits and gear for ${teamName}.`,
   };
 }
 
@@ -348,7 +351,7 @@ function AnimatedTeamHeader({
       )}
 
       {/* Subtle Ambient Radial Mesh Light */}
-      <div className="pointer-events-none absolute -left-10 top-0 h-40 w-64 bg-white/5 blur-3xl rounded-full" />
+      <div className="pointer-events-none absolute -left-10 top-0 h-40 w-64 bg-[#eceae7]/5 blur-3xl rounded-full" />
 
       <div className="mx-auto max-w-7xl relative z-10 flex items-center justify-between gap-4">
         <div className="flex items-center gap-4 sm:gap-6 min-w-0">
@@ -361,11 +364,11 @@ function AnimatedTeamHeader({
             className="relative shrink-0"
           >
             {logo ? (
-              <div className="flex h-14 w-14 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-2xl bg-white p-2.5 sm:p-3 shadow-2xl border border-white/40 ring-1 ring-black/10">
+              <div className="flex h-14 w-14 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-2xl bg-[#eceae7] p-2.5 sm:p-3 shadow-2xl border border-white/40 ring-1 ring-[#151919]/10">
                 <img src={logo} alt={team} className="max-h-full max-w-full object-contain filter drop-shadow-xs" />
               </div>
             ) : (
-              <div className="flex h-14 w-14 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-2xl bg-white/10 p-3 backdrop-blur-xl border border-white/25 shadow-2xl">
+              <div className="flex h-14 w-14 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-2xl bg-[#eceae7]/10 p-3 backdrop-blur-xl border border-white/25 shadow-2xl">
                 <span className="font-display text-2xl font-black text-white">{team.charAt(0)}</span>
               </div>
             )}
@@ -380,7 +383,7 @@ function AnimatedTeamHeader({
               className="flex items-center gap-2 mb-0.5"
             >
               <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.25em] text-white/50">
-                OFFICIAL KITS
+                MATCH-GRADE KITS
               </span>
             </motion.div>
 
@@ -412,38 +415,108 @@ export const Route = createFileRoute("/shop")({
   component: () => <Outlet />,
 });
 
-export function ShopInner({
-  title,
-  subtitle,
-  category,
-  bannerUrl,
-  customProductIds,
-}: {
-  title: string;
-  subtitle: string;
-  category?: Category;
-  bannerUrl?: string;
-  customProductIds?: string[];
-}) {
-  const { products } = useCatalog();
-  const search = useSearch({ strict: false }) as { team?: string };
-  const [view, setView] = useState<"grid" | "list">("grid");
-  const [sort, setSort] = useState("featured");
-  const [team, setTeam] = useState<string | null>(search.team ?? null);
-  const [price, setPrice] = useState<[number, number]>([0, 30000]);
-  const [visible, setVisible] = useState(24);
-  const [filtersOpen, setFiltersOpen] = useState(false);
+const TEAM_ALIASES: Record<string, string[]> = {
+  "england (football)": ["england"],
+  "england (cricket)": ["england"],
+  "fc barcelona": ["barcelona"],
+  "arsenal fc": ["arsenal"],
+  "liverpool fc": ["liverpool"],
+  "chelsea fc": ["chelsea"],
+  "manchester united": ["man united"],
+  "manchester city": ["man city"],
+  "paris saint-germain": ["psg"],
+  "red bull": ["red bull racing"],
+  "aston martin": ["aston martin f1"],
+  "chennai super kings": ["csk"],
+  "royal challengers bangalore": ["rcb", "royal challengers bengaluru"],
+  "delhi capitals": ["dc"],
+  "mumbai indians": ["mi"],
+  "kolkata knight riders": ["kkr"],
+  "sunrisers hyderabad": ["srh"],
+  "rajasthan royals": ["rr"],
+  "punjab kings": ["pbks"],
+  "lucknow super giants": ["lsg"],
+  "gujarat titans": ["gt"],
+};
 
-  useEffect(() => {
-    setTeam(search.team ?? null);
-  }, [search.team]);
+const SPORT_GROUPS = ["Football", "Cricket"] as const;
 
-  const randomOffsets = useMemo(() => {
-    return products.reduce((acc, p) => {
-      acc[p.id] = Math.random();
-      return acc;
-    }, {} as Record<string, number>);
-  }, [products]);
+const SHOP_ALL_CATEGORIES: { id: Category | null; label: string }[] = [
+  { id: null, label: "All" },
+  { id: "football", label: "Football" },
+  { id: "worldcup", label: "World Cup" },
+  { id: "cricket", label: "Cricket" },
+  { id: "retro", label: "Retro" },
+];
+
+/** Resolves a product's canonical team, inferring team names for team-branded accessories with empty team fields. */
+function resolveProductTeam(p: { id?: string; name?: string; team?: string }): string {
+  const raw = (p.team || "").trim();
+  if (raw) return raw;
+
+  const text = `${p.id || ""} ${p.name || ""}`.toLowerCase();
+  if (/\bcsk\b|chennai super kings/.test(text)) return "Chennai Super Kings";
+  if (/\brcb\b|royal challengers/.test(text)) return "Royal Challengers Bangalore";
+  if (/\bpuma\s*x\s*dc\b|delhi capitals/.test(text)) return "Delhi Capitals";
+  if (/cricket australia|\baustralia\b/.test(text)) return "Australia";
+  return "";
+}
+
+function isRetroProduct(p: { category?: string; name?: string }): boolean {
+  return (
+    p.category === "retro" ||
+    ((p.category === "football" || p.category === "worldcup") && /\bretro\b|\bvintage\b|\bclassic\b/i.test(p.name || ""))
+  );
+}
+
+function matchesCategoryScope(p: { category?: string; name?: string }, cat: Category): boolean {
+  if (cat === "football") return p.category === "football" || p.category === "worldcup";
+  if (cat === "retro") return isRetroProduct(p);
+  return p.category === cat;
+}
+
+function canonicalTeamKey(name: string, contextCategory?: Category): string {
+  const lower = name.trim().toLowerCase();
+  if (lower === "england") {
+    if (contextCategory === "cricket") return "england (cricket)";
+    if (contextCategory === "football" || contextCategory === "worldcup" || contextCategory === "retro") {
+      return "england (football)";
+    }
+    return "england";
+  }
+  for (const [canonical, aliases] of Object.entries(TEAM_ALIASES)) {
+    if (canonical === lower || aliases.includes(lower)) return canonical;
+  }
+  return lower;
+}
+
+function matchesTeamFilter(
+  p: { id?: string; name?: string; team?: string; category?: string },
+  selectedTeam: string,
+  contextCategory?: Category,
+): boolean {
+  const resolved = resolveProductTeam(p);
+  if (!resolved || !selectedTeam.trim()) return false;
+  const pLower = resolved.toLowerCase();
+  const sLower = selectedTeam.trim().toLowerCase();
+  if (pLower === sLower) return true;
+
+  const pKey = canonicalTeamKey(resolved, contextCategory);
+  const sKey = canonicalTeamKey(selectedTeam, contextCategory);
+  if (pKey === sKey) return true;
+  if (sKey === "england" && (pLower === "england (football)" || pLower === "england (cricket)")) return true;
+  return false;
+}
+
+function getTeamSportGroup(teamName: string, catalogProducts: { team?: string; category?: string; id?: string; name?: string }[]): string {
+  if (cricketTeamsList.includes(teamName)) return "Cricket";
+  if (worldCupTeamsList.includes(teamName) || teamName === "England (Football)") return "Football";
+
+  const sample = catalogProducts.find((p) => resolveProductTeam(p) === teamName);
+  if (sample?.category === "cricket") return "Cricket";
+  if (sample?.category === "football" || sample?.category === "worldcup") return "Football";
+  return "Football";
+}
 
 function isRCBProduct(p: { team?: string; name?: string; id?: string }): boolean {
   const team = (p.team || "").toLowerCase();
@@ -461,20 +534,71 @@ function isRCBProduct(p: { team?: string; name?: string; id?: string }): boolean
   );
 }
 
-  const filtered = useMemo(() => {
-    let list = [...products];
+export function ShopInner({
+  title,
+  subtitle,
+  category,
+  bannerUrl,
+  customProductIds,
+}: {
+  title: string;
+  subtitle: string;
+  category?: Category;
+  bannerUrl?: string;
+  customProductIds?: string[];
+}) {
+  const { products: rawProducts } = useCatalog();
+  const { showCricket } = useRegion();
+  const products = useMemo(
+    () => (showCricket ? rawProducts : rawProducts.filter((p) => p.category !== "cricket")),
+    [rawProducts, showCricket],
+  );
+  const search = useSearch({ strict: false }) as { team?: string; category?: Category };
+  const [view, setView] = useState<"grid" | "list">("grid");
+  const [sort, setSort] = useState("featured");
+  const [team, setTeam] = useState<string | null>(search.team ?? null);
+  const [shopAllCategory, setShopAllCategory] = useState<Category | null>(
+    !category && !customProductIds ? (search.category ?? null) : null,
+  );
+  const [price, setPrice] = useState<[number, number]>([0, 30000]);
+  const [visible, setVisible] = useState(24);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const didMountFilters = useRef(false);
 
-    // On Shop All (no category filter), order deterministically: Football -> F1 -> Cricket -> Basketball
-    if (!category && !team && sort === "featured") {
+  useEffect(() => {
+    if (!didMountFilters.current) {
+      didMountFilters.current = true;
+      return;
+    }
+    scrollToSection(resultsRef.current, { offset: 86, delayMs: 40 });
+  }, [team, shopAllCategory, sort, price[0], price[1]]);
+
+  useEffect(() => {
+    setTeam(search.team ?? null);
+  }, [search.team]);
+
+  useEffect(() => {
+    if (!category && !customProductIds) {
+      setShopAllCategory(search.category ?? null);
+    }
+  }, [category, customProductIds, search.category]);
+
+  const effectiveCategory = category ?? shopAllCategory ?? undefined;
+
+  const filtered = useMemo(() => {
+    let list = products.filter(
+      (p) => p.category !== "f1" && p.category !== "basketball" && p.category !== "accessories",
+    );
+
+    // On Shop All (no category filter), order deterministically: Football -> Cricket
+    if (!effectiveCategory && !customProductIds && !team && sort === "featured") {
       const CATEGORY_PRIORITY: Record<string, number> = {
         football: 1,
         worldcup: 1,
         retro: 1,
-        f1: 2,
-        cricket: 3,
-        basketball: 4,
-        badminton: 5,
-        accessories: 6,
+        cricket: 2,
+        badminton: 3,
       };
       list.sort((a, b) => {
         const orderA = CATEGORY_PRIORITY[a.category] ?? 99;
@@ -482,32 +606,32 @@ function isRCBProduct(p: { team?: string; name?: string; id?: string }): boolean
         return orderA - orderB;
       });
     }
-    
-    if (category) {
-      list = list.filter((p) =>
-          category === "football"
-            ? p.category === "football" || p.category === "worldcup"
-            : p.category === category,
-        );
-    }
+
     if (customProductIds) {
       list = list.filter((p) => customProductIds.includes(p.id));
     }
-    if (team) list = list.filter((p) => p.team === team);
+
+    // Selecting a team shows all products of that team across categories/accessories; otherwise scope to the active section.
+    if (team) {
+      list = list.filter((p) => matchesTeamFilter(p, team, effectiveCategory));
+    } else if (effectiveCategory) {
+      list = list.filter((p) => matchesCategoryScope(p, effectiveCategory));
+    }
+
     list = list.filter((p) => p.price >= price[0] && p.price <= price[1]);
     if (sort === "price-asc") list = [...list].sort((a, b) => a.price - b.price);
     else if (sort === "price-desc") list = [...list].sort((a, b) => b.price - a.price);
     else if (sort === "rating") list = [...list].sort((a, b) => (b.rating || 0) - (a.rating || 0));
 
     // Show RCB products at the top always for cricket category
-    if (category === "cricket" && !team && sort === "featured") {
+    if (effectiveCategory === "cricket" && !team && sort === "featured") {
       const rcb = list.filter(isRCBProduct);
       const rest = list.filter((p) => !isRCBProduct(p));
       list = [...rcb, ...rest];
     }
 
     return list;
-  }, [category, team, price, sort, products, randomOffsets, customProductIds]);
+  }, [effectiveCategory, team, price, sort, products, customProductIds]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -519,19 +643,35 @@ function isRCBProduct(p: { team?: string; name?: string; id?: string }): boolean
     return () => window.removeEventListener("scroll", onScroll);
   }, [filtered.length]);
 
-  useEffect(() => setVisible(24), [category, team, price, sort]);
+  useEffect(() => setVisible(24), [effectiveCategory, team, price, sort]);
 
-  const teams = Array.from(
-    new Set(
-      (category ? products.filter((p) => p.category === category) : products).map((p) => p.team),
-    ),
-  ).sort();
+  const teams = useMemo(() => {
+    const pool = customProductIds
+      ? products.filter((p) => customProductIds.includes(p.id))
+      : effectiveCategory
+        ? products.filter((p) => matchesCategoryScope(p, effectiveCategory))
+        : products;
+    return Array.from(new Set(pool.map(resolveProductTeam).filter(Boolean))).sort();
+  }, [products, customProductIds, effectiveCategory]);
 
+  const teamGroups = useMemo(() => {
+    if (effectiveCategory || customProductIds) return null;
+    const bySport: Record<string, string[]> = {};
+    for (const sport of SPORT_GROUPS) bySport[sport] = [];
+    for (const t of teams) {
+      const group = getTeamSportGroup(t, products);
+      if (!bySport[group]) bySport[group] = [];
+      bySport[group].push(t);
+    }
+    return Object.entries(bySport).filter(([, list]) => list.length > 0);
+  }, [effectiveCategory, customProductIds, teams, products]);
+
+  const displayedProducts = team ? filtered : filtered.slice(0, visible);
   const displayTitle = team ? team : title;
   const displaySubtitle = team ? getTeamTheme(team).slogan : subtitle;
 
   return (
-    <div className="w-full bg-white">
+    <div className="w-full bg-[#eceae7]">
       <AnimatePresence mode="wait">
         {team ? (
           <AnimatedTeamHeader key={team} team={team} onClear={() => setTeam(null)} />
@@ -557,120 +697,207 @@ function isRCBProduct(p: { team?: string; name?: string; id?: string }): boolean
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="w-full border-b border-black/10 py-6 sm:py-8 bg-neutral-50/50"
+            className="w-full border-b border-[#151919]/15 py-8 sm:py-10 bg-[#eceae7]"
           >
-            <header className="mx-auto max-w-7xl px-6 flex flex-col gap-1.5">
-              <div className="text-[10px] uppercase tracking-[0.28em] text-brand">Collection</div>
-              <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-black">{displayTitle}</h1>
-              <p className="max-w-xl text-xs sm:text-sm font-medium text-neutral-600">{displaySubtitle}</p>
+            <header className="mx-auto max-w-7xl px-6 flex flex-col gap-2">
+              <div className="kb-label">
+                <span className="kb-square" />
+                <span>Collection</span>
+              </div>
+              <h1 className="bk text-3xl sm:text-5xl tracking-[-0.03em] text-[#151919] leading-none">{displayTitle}</h1>
+              <p className="max-w-xl text-xs sm:text-sm font-medium text-[#565957]">{displaySubtitle}</p>
             </header>
           </motion.div>
         )}
       </AnimatePresence>
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-6 pb-12">
-      <div className="flex flex-col gap-6 lg:flex-row">
-        <FiltersPanel
-          open={filtersOpen}
-          onClose={() => setFiltersOpen(false)}
-          teams={teams}
-          team={team}
-          setTeam={setTeam}
-          price={price}
-          setPrice={setPrice}
-        />
-        <div className="flex-1">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-border/50 pb-4">
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => setFiltersOpen(true)}
-                className="inline-flex items-center gap-2 rounded-full border border-border/70 px-3 py-1.5 text-xs uppercase tracking-[0.15em] lg:hidden"
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5" /> Filters
-              </button>
-              <span className="font-mono text-xs text-muted-foreground">
-                {filtered.length} products
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <select
-                value={sort}
-                onChange={(e) => setSort(e.target.value)}
-                className="rounded-full border border-border/70 bg-transparent px-3 py-1.5 text-xs outline-none"
-              >
-                <option value="featured">Featured</option>
-                <option value="price-asc">Price · Low to High</option>
-                <option value="price-desc">Price · High to Low</option>
-                <option value="rating">Top Rated</option>
-              </select>
-              <div className="hidden overflow-hidden rounded-full border border-border/70 sm:flex">
+        <div className="flex flex-col gap-6 lg:flex-row">
+          <FiltersPanel
+            open={filtersOpen}
+            onClose={() => setFiltersOpen(false)}
+            teams={teams}
+            teamGroups={teamGroups}
+            team={team}
+            setTeam={setTeam}
+            showCategoryFilter={!category && !customProductIds}
+            shopAllCategory={shopAllCategory}
+            onSelectCategory={(nextCat: Category | null) => {
+              setShopAllCategory(nextCat);
+              setTeam(null);
+            }}
+            contextCategory={effectiveCategory}
+            price={price}
+            setPrice={setPrice}
+          />
+          <div ref={resultsRef} className="flex-1">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-border/50 pb-4">
+              <div className="flex items-center gap-3">
                 <button
-                  onClick={() => setView("grid")}
-                  className={`p-2 ${view === "grid" ? "bg-foreground text-background" : ""}`}
-                  aria-label="Grid"
+                  onClick={() => setFiltersOpen(true)}
+                  className="inline-flex items-center gap-2 rounded-none border border-[#151919]/30 bg-[#f4f3f1] px-3.5 py-2 text-xs font-bold uppercase tracking-[0.12em] text-[#151919] hover:border-[#151919] lg:hidden cursor-pointer"
                 >
-                  <LayoutGrid className="h-3.5 w-3.5" />
+                  <SlidersHorizontal className="h-3.5 w-3.5" /> Filters
                 </button>
-                <button
-                  onClick={() => setView("list")}
-                  className={`p-2 ${view === "list" ? "bg-foreground text-background" : ""}`}
-                  aria-label="List"
+                <span className="font-mono text-xs font-bold uppercase text-[#565957]">
+                  {filtered.length} products
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <select
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value)}
+                  className="rounded-none border border-[#151919]/30 bg-[#f4f3f1] px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#151919] outline-none focus:border-[#151919] cursor-pointer"
                 >
-                  <List className="h-3.5 w-3.5" />
-                </button>
+                  <option value="featured">Featured</option>
+                  <option value="price-asc">Price · Low to High</option>
+                  <option value="price-desc">Price · High to Low</option>
+                  <option value="rating">Top Rated</option>
+                </select>
+                <div className="hidden overflow-hidden rounded-full border border-border/70 sm:flex">
+                  <button
+                    onClick={() => setView("grid")}
+                    className={`p-2 ${view === "grid" ? "bg-foreground text-background" : ""}`}
+                    aria-label="Grid"
+                  >
+                    <LayoutGrid className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    onClick={() => setView("list")}
+                    className={`p-2 ${view === "list" ? "bg-foreground text-background" : ""}`}
+                    aria-label="List"
+                  >
+                    <List className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
             </div>
+            {view === "grid" ? (
+              <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4">
+                {displayedProducts.map((p) => (
+                  <ProductCard key={p.id} p={p} />
+                ))}
+              </div>
+            ) : (
+              <div className="grid gap-4">
+                {displayedProducts.map((p) => (
+                  <ProductCard key={p.id} p={p} view="list" />
+                ))}
+              </div>
+            )}
+            {!team && visible < filtered.length && (
+              <div className="py-10 text-center text-xs uppercase tracking-[0.24em] text-muted-foreground">
+                Loading more…
+              </div>
+            )}
           </div>
-          {view === "grid" ? (
-            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4">
-              {filtered.slice(0, visible).map((p) => (
-                <ProductCard key={p.id} p={p} />
-              ))}
-            </div>
-          ) : (
-            <div className="grid gap-4">
-              {filtered.slice(0, visible).map((p) => (
-                <ProductCard key={p.id} p={p} view="list" />
-              ))}
-            </div>
-          )}
-          {visible < filtered.length && (
-            <div className="py-10 text-center text-xs uppercase tracking-[0.24em] text-muted-foreground">
-              Loading more…
-            </div>
-          )}
         </div>
       </div>
     </div>
-  </div>
-);
+  );
 }
 
-function FiltersPanel({ open, onClose, teams, team, setTeam, price, setPrice }: any) {
+function FiltersPanel({
+  open,
+  onClose,
+  teams,
+  teamGroups,
+  team,
+  setTeam,
+  showCategoryFilter,
+  shopAllCategory,
+  onSelectCategory,
+  contextCategory,
+  price,
+  setPrice,
+}: {
+  open: boolean;
+  onClose: () => void;
+  teams: string[];
+  teamGroups: [string, string[]][] | null;
+  team: string | null;
+  setTeam: (team: string | null) => void;
+  showCategoryFilter: boolean;
+  shopAllCategory: Category | null;
+  onSelectCategory: (cat: Category | null) => void;
+  contextCategory?: Category;
+  price: [number, number];
+  setPrice: (price: [number, number]) => void;
+}) {
+  const { showCricket } = useRegion();
+  const isTeamSelected = (candidate: string) =>
+    Boolean(
+      team &&
+      (team === candidate ||
+        canonicalTeamKey(team, contextCategory) === canonicalTeamKey(candidate, contextCategory)),
+    );
+
   const body = (
     <div className="space-y-6 text-sm">
+      {showCategoryFilter && (
+        <div>
+          <div className="mb-3 text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
+            Sport / Collection
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {SHOP_ALL_CATEGORIES.filter((c) => showCricket || c.id !== "cricket").map((c) => (
+              <FilterChip
+                key={c.label}
+                active={!team && shopAllCategory === c.id}
+                onClick={() => onSelectCategory(c.id)}
+              >
+                {c.label}
+              </FilterChip>
+            ))}
+          </div>
+        </div>
+      )}
       <div>
         <div className="mb-3 text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
           Team
         </div>
-        <div className="flex flex-wrap gap-2">
-          <FilterChip active={team === null} onClick={() => setTeam(null)}>
-            All
-          </FilterChip>
-          {teams.map((t: string) => (
-            <FilterChip key={t} active={team === t} onClick={() => setTeam(t)}>
-              {t}
+        {teamGroups ? (
+          <div className="space-y-4">
+            <div className="flex flex-wrap gap-2">
+              <FilterChip active={team === null} onClick={() => setTeam(null)}>
+                All
+              </FilterChip>
+            </div>
+            {teamGroups.map(([sportLabel, sportTeams]) => (
+              <div key={sportLabel}>
+                <div className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground/80">
+                  {sportLabel}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {sportTeams.map((t) => (
+                    <FilterChip key={t} active={isTeamSelected(t)} onClick={() => setTeam(t)}>
+                      {t}
+                    </FilterChip>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            <FilterChip active={team === null} onClick={() => setTeam(null)}>
+              All
             </FilterChip>
-          ))}
-        </div>
+            {teams.map((t) => (
+              <FilterChip key={t} active={isTeamSelected(t)} onClick={() => setTeam(t)}>
+                {t}
+              </FilterChip>
+            ))}
+          </div>
+        )}
       </div>
       <div>
         <div className="mb-3 text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
-          Max price · ₹{price[1].toLocaleString("en-IN")}
+          Max price · {formatINR(price[1])}
         </div>
         <input
           type="range"
-          min={2000}
+          min={500}
           max={30000}
           step={500}
           value={price[1]}
@@ -712,7 +939,7 @@ function FilterChip({
   return (
     <button
       onClick={onClick}
-      className={`rounded-full border px-3 py-1.5 text-xs transition ${active ? "border-foreground bg-foreground text-background" : "border-border/70 text-muted-foreground hover:border-foreground hover:text-foreground"}`}
+      className={`border px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.06em] transition cursor-pointer ${active ? "border-[#151919] bg-[#151919] text-[#eceae7]" : "border-[#d2cfca] text-[#565957] hover:border-[#151919] hover:text-[#151919]"}`}
     >
       {children}
     </button>

@@ -5,23 +5,32 @@ import { ShopInner } from "./shop";
 export const Route = createFileRoute("/shop/")({
   head: () => ({
     meta: [
-      { title: "Buy Sports & Football Jerseys Online India - All Collections | Veloce Wear" },
+      { title: "Shop All Football Jerseys from ₹499 | Veloce Wear" },
       {
         name: "description",
-        content: "Explore the full collection of 1:1 authentic football jerseys, vintage retro kits, Formula 1 teamwear, and cricket jerseys in India. COD & Free express delivery.",
+        content: "Browse all 250+ match-grade football, World Cup, retro & cricket jerseys from ₹499. Player version kits, custom printing & free shipping across India.",
       },
-      {
-        name: "keywords",
-        content: "buy jerseys online india, football jerseys india, sports jerseys india, buy retro jersey online, authentic jerseys store india",
-      },
-      { property: "og:title", content: "Buy Sports & Football Jerseys Online India - All Collections | Veloce Wear" },
-      { property: "og:description", content: "Explore the full collection of 1:1 authentic football jerseys, vintage retro kits, and F1 teamwear." },
+      { property: "og:title", content: "Shop All Football Jerseys from ₹499 | Veloce Wear" },
+      { property: "og:description", content: "Browse match-grade football, World Cup, retro & cricket jerseys from ₹499 with free shipping across India." },
+      { property: "og:image", content: "https://velocewear.shop/og-image.jpg" },
       { property: "og:url", content: "https://velocewear.shop/shop" },
+      { name: "twitter:title", content: "Shop All Football Jerseys from ₹499 | Veloce Wear" },
+      { name: "twitter:description", content: "Browse match-grade football, World Cup, retro & cricket jerseys from ₹499 with free shipping across India." },
+      { name: "twitter:image", content: "https://velocewear.shop/og-image.jpg" },
     ],
   }),
   component: () => (
     <SiteChrome>
       <ShopInner title="Shop All" subtitle="The full Veloce Wear collection." />
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 pb-16 prose prose-sm sm:prose-base max-w-none text-muted-foreground">
+        <h2>Explore Football, World Cup, Retro &amp; Cricket Jerseys</h2>
+        <p>
+          Shop our complete match-grade jersey catalog starting from ₹499 with free express shipping and COD across India.
+          Jump straight into <a href="/under-699">jerseys under ₹699</a>, <a href="/new-kits">26/27 new season drops</a>,{" "}
+          <a href="/player-version">player version kits</a>, <a href="/customised">custom printing</a>, or browse all{" "}
+          <a href="/teams">club &amp; country collections</a>.
+        </p>
+      </div>
     </SiteChrome>
   ),
 });

@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WishlistRouteImport } from './routes/wishlist'
+import { Route as Under699RouteImport } from './routes/under-699'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -17,11 +18,14 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PlayerVersionRouteImport } from './routes/player-version'
 import { Route as NewKitsRouteImport } from './routes/new-kits'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as CustomisedRouteImport } from './routes/customised'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as TeamsIndexRouteImport } from './routes/teams.index'
 import { Route as ShopIndexRouteImport } from './routes/shop.index'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
+import { Route as TeamsSlugRouteImport } from './routes/teams.$slug'
 import { Route as ShopWorldcupRouteImport } from './routes/shop.worldcup'
 import { Route as ShopRetroRouteImport } from './routes/shop.retro'
 import { Route as ShopFootballRouteImport } from './routes/shop.football'
@@ -38,6 +42,11 @@ import { Route as CategorySlugRouteImport } from './routes/$category.$slug'
 const WishlistRoute = WishlistRouteImport.update({
   id: '/wishlist',
   path: '/wishlist',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Under699Route = Under699RouteImport.update({
+  id: '/under-699',
+  path: '/under-699',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShopRoute = ShopRouteImport.update({
@@ -75,6 +84,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CustomisedRoute = CustomisedRouteImport.update({
+  id: '/customised',
+  path: '/customised',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CheckoutRoute = CheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
@@ -90,6 +104,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TeamsIndexRoute = TeamsIndexRouteImport.update({
+  id: '/teams/',
+  path: '/teams/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShopIndexRoute = ShopIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -98,6 +117,11 @@ const ShopIndexRoute = ShopIndexRouteImport.update({
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamsSlugRoute = TeamsSlugRouteImport.update({
+  id: '/teams/$slug',
+  path: '/teams/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShopWorldcupRoute = ShopWorldcupRouteImport.update({
@@ -165,6 +189,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/checkout': typeof CheckoutRoute
+  '/customised': typeof CustomisedRoute
   '/login': typeof LoginRoute
   '/new-kits': typeof NewKitsRoute
   '/player-version': typeof PlayerVersionRoute
@@ -172,6 +197,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/shop': typeof ShopRouteWithChildren
+  '/under-699': typeof Under699Route
   '/wishlist': typeof WishlistRoute
   '/$category/$slug': typeof CategorySlugRoute
   '/auth/callback': typeof AuthCallbackRoute
@@ -185,19 +211,23 @@ export interface FileRoutesByFullPath {
   '/shop/football': typeof ShopFootballRoute
   '/shop/retro': typeof ShopRetroRoute
   '/shop/worldcup': typeof ShopWorldcupRoute
+  '/teams/$slug': typeof TeamsSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/shop/': typeof ShopIndexRoute
+  '/teams/': typeof TeamsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/checkout': typeof CheckoutRoute
+  '/customised': typeof CustomisedRoute
   '/login': typeof LoginRoute
   '/new-kits': typeof NewKitsRoute
   '/player-version': typeof PlayerVersionRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/under-699': typeof Under699Route
   '/wishlist': typeof WishlistRoute
   '/$category/$slug': typeof CategorySlugRoute
   '/auth/callback': typeof AuthCallbackRoute
@@ -211,14 +241,17 @@ export interface FileRoutesByTo {
   '/shop/football': typeof ShopFootballRoute
   '/shop/retro': typeof ShopRetroRoute
   '/shop/worldcup': typeof ShopWorldcupRoute
+  '/teams/$slug': typeof TeamsSlugRoute
   '/blog': typeof BlogIndexRoute
   '/shop': typeof ShopIndexRoute
+  '/teams': typeof TeamsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/checkout': typeof CheckoutRoute
+  '/customised': typeof CustomisedRoute
   '/login': typeof LoginRoute
   '/new-kits': typeof NewKitsRoute
   '/player-version': typeof PlayerVersionRoute
@@ -226,6 +259,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/shop': typeof ShopRouteWithChildren
+  '/under-699': typeof Under699Route
   '/wishlist': typeof WishlistRoute
   '/$category/$slug': typeof CategorySlugRoute
   '/auth/callback': typeof AuthCallbackRoute
@@ -239,8 +273,10 @@ export interface FileRoutesById {
   '/shop/football': typeof ShopFootballRoute
   '/shop/retro': typeof ShopRetroRoute
   '/shop/worldcup': typeof ShopWorldcupRoute
+  '/teams/$slug': typeof TeamsSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/shop/': typeof ShopIndexRoute
+  '/teams/': typeof TeamsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -248,6 +284,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/checkout'
+    | '/customised'
     | '/login'
     | '/new-kits'
     | '/player-version'
@@ -255,6 +292,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/search'
     | '/shop'
+    | '/under-699'
     | '/wishlist'
     | '/$category/$slug'
     | '/auth/callback'
@@ -268,19 +306,23 @@ export interface FileRouteTypes {
     | '/shop/football'
     | '/shop/retro'
     | '/shop/worldcup'
+    | '/teams/$slug'
     | '/blog/'
     | '/shop/'
+    | '/teams/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin'
     | '/checkout'
+    | '/customised'
     | '/login'
     | '/new-kits'
     | '/player-version'
     | '/profile'
     | '/reset-password'
     | '/search'
+    | '/under-699'
     | '/wishlist'
     | '/$category/$slug'
     | '/auth/callback'
@@ -294,13 +336,16 @@ export interface FileRouteTypes {
     | '/shop/football'
     | '/shop/retro'
     | '/shop/worldcup'
+    | '/teams/$slug'
     | '/blog'
     | '/shop'
+    | '/teams'
   id:
     | '__root__'
     | '/'
     | '/admin'
     | '/checkout'
+    | '/customised'
     | '/login'
     | '/new-kits'
     | '/player-version'
@@ -308,6 +353,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/search'
     | '/shop'
+    | '/under-699'
     | '/wishlist'
     | '/$category/$slug'
     | '/auth/callback'
@@ -321,14 +367,17 @@ export interface FileRouteTypes {
     | '/shop/football'
     | '/shop/retro'
     | '/shop/worldcup'
+    | '/teams/$slug'
     | '/blog/'
     | '/shop/'
+    | '/teams/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   CheckoutRoute: typeof CheckoutRoute
+  CustomisedRoute: typeof CustomisedRoute
   LoginRoute: typeof LoginRoute
   NewKitsRoute: typeof NewKitsRoute
   PlayerVersionRoute: typeof PlayerVersionRoute
@@ -336,13 +385,16 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SearchRoute: typeof SearchRoute
   ShopRoute: typeof ShopRouteWithChildren
+  Under699Route: typeof Under699Route
   WishlistRoute: typeof WishlistRoute
   CategorySlugRoute: typeof CategorySlugRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   BlogSlugRoute: typeof BlogSlugRoute
   InfoPageRoute: typeof InfoPageRoute
   ProductIdRoute: typeof ProductIdRoute
+  TeamsSlugRoute: typeof TeamsSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  TeamsIndexRoute: typeof TeamsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -352,6 +404,13 @@ declare module '@tanstack/react-router' {
       path: '/wishlist'
       fullPath: '/wishlist'
       preLoaderRoute: typeof WishlistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/under-699': {
+      id: '/under-699'
+      path: '/under-699'
+      fullPath: '/under-699'
+      preLoaderRoute: typeof Under699RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shop': {
@@ -403,6 +462,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/customised': {
+      id: '/customised'
+      path: '/customised'
+      fullPath: '/customised'
+      preLoaderRoute: typeof CustomisedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/checkout': {
       id: '/checkout'
       path: '/checkout'
@@ -424,6 +490,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/teams/': {
+      id: '/teams/'
+      path: '/teams'
+      fullPath: '/teams/'
+      preLoaderRoute: typeof TeamsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shop/': {
       id: '/shop/'
       path: '/'
@@ -436,6 +509,13 @@ declare module '@tanstack/react-router' {
       path: '/blog'
       fullPath: '/blog/'
       preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/teams/$slug': {
+      id: '/teams/$slug'
+      path: '/teams/$slug'
+      fullPath: '/teams/$slug'
+      preLoaderRoute: typeof TeamsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shop/worldcup': {
@@ -553,6 +633,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   CheckoutRoute: CheckoutRoute,
+  CustomisedRoute: CustomisedRoute,
   LoginRoute: LoginRoute,
   NewKitsRoute: NewKitsRoute,
   PlayerVersionRoute: PlayerVersionRoute,
@@ -560,13 +641,16 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SearchRoute: SearchRoute,
   ShopRoute: ShopRouteWithChildren,
+  Under699Route: Under699Route,
   WishlistRoute: WishlistRoute,
   CategorySlugRoute: CategorySlugRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   BlogSlugRoute: BlogSlugRoute,
   InfoPageRoute: InfoPageRoute,
   ProductIdRoute: ProductIdRoute,
+  TeamsSlugRoute: TeamsSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
+  TeamsIndexRoute: TeamsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

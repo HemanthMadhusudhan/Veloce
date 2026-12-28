@@ -63,68 +63,89 @@
   --color-grayscale-11: var(--color-grayscale-11);
   --color-grayscale-12: var(--color-grayscale-12);
   --color-green-9: var(--color-green-9);
-  --font-display: "Outfit", sans-serif;
-  --font-sans: "Inter", sans-serif;
+  --font-display: "Archivo Black", "Archivo", system-ui, sans-serif;
+  --font-editorial: "Bodoni Moda", Georgia, serif;
+  --font-sans: "Archivo", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 }
 
 :root {
-  --radius: 0.75rem;
-  --color-grayscale-1: #fcfcfc;
-  --color-grayscale-2: #f7f7f7;
-  --color-grayscale-3: #eef0f2;
-  --color-grayscale-4: #e1e4e7;
-  --color-grayscale-5: #d3d7dc;
-  --color-grayscale-6: #c4c9cf;
-  --color-grayscale-7: #b1b7bf;
-  --color-grayscale-8: #8e95a0;
-  --color-grayscale-9: #687076;
-  --color-grayscale-10: #5b6268;
-  --color-grayscale-11: #45494f;
-  --color-grayscale-12: #11181c;
-  --color-green-9: #30a46c;
-  /* Clean White Streetwear Theme */
-  --background: oklch(1 0 0); /* #ffffff pure white */
-  --foreground: oklch(0.12 0 0); /* #111111 deep black */
-  --surface: oklch(0.97 0 0); /* #f7f7f7 */
-  --surface-elev: oklch(1 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.12 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.12 0 0);
-  --primary: oklch(0.55 0.22 25); /* Crimson red #d32f2f / #dc2626 */
-  --primary-foreground: oklch(1 0 0); /* White */
-  --secondary: oklch(0.96 0 0);
-  --secondary-foreground: oklch(0.12 0 0);
-  --muted: oklch(0.96 0 0);
-  --muted-foreground: oklch(0.4 0 0);
-  --accent: oklch(0.55 0.22 25);
-  --accent-foreground: oklch(1 0 0);
-  --destructive: oklch(0.55 0.22 25);
-  --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.2 0 0 / 0.1); /* Subtle dark border */
-  --input: oklch(0.2 0 0 / 0.1);
-  --ring: oklch(0.55 0.22 25);
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.12 0 0);
-  --sidebar-primary: oklch(0.55 0.22 25);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.96 0 0);
-  --sidebar-accent-foreground: oklch(0.12 0 0);
-  --sidebar-border: oklch(0.2 0 0 / 0.1);
-  --sidebar-ring: oklch(0.55 0.22 25);
-  --chart-1: oklch(0.55 0.22 25);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
+  /* Kerbside Raw Denim Editorial Palette */
+  --bg: #eceae7;
+  --kb-card: #c2bdb7;
+  --sheet: #bfbab6;
+  --ink: #151919;
+  --mid: #565957;
+  --kb-accent: #4f7fae;
+  --kb-line: #3a3f3f;
+  --pill-border: #a9a7a3;
+  --poster-frame: #2a2d2d;
+  --poster-wordmark: #efedea;
 
-  /* Brand / Metallic Constants */
-  --brand: oklch(0.55 0.22 25); /* Crimson Red */
-  --gold: oklch(0.7 0.15 88);
-  --gold-deep: oklch(0.5 0.15 80);
-  --silver: oklch(0.8 0 0);
-  --silver-deep: oklch(0.6 0 0);
+  /* Dynamic Festive Theme Defaults (overridden by FestivalProvider during 7-day events) */
+  --festival-banner-h: 0px;
+  --festival-accent: #4f7fae;
+  --festival-accent-soft: rgba(79, 127, 174, 0.08);
+  --festival-border: #d2cfca;
+  --festival-tint: transparent;
+
+  --radius: 0rem;
+  --color-grayscale-1: #f4f3f1;
+  --color-grayscale-2: #eceae7;
+  --color-grayscale-3: #e1deda;
+  --color-grayscale-4: #d4d0cb;
+  --color-grayscale-5: #c2bdb7;
+  --color-grayscale-6: #bfbab6;
+  --color-grayscale-7: #a9a7a3;
+  --color-grayscale-8: #7a7c7b;
+  --color-grayscale-9: #565957;
+  --color-grayscale-10: #3a3f3f;
+  --color-grayscale-11: #2a2d2d;
+  --color-grayscale-12: #151919;
+  --color-green-9: #2e7d5b;
+
+  /* Mapped shadcn / Tailwind Theme Tokens */
+  --background: #eceae7;
+  --foreground: #151919;
+  --surface: #bfbab6;
+  --surface-elev: #f4f3f1;
+  --card: #f4f3f1;
+  --card-foreground: #151919;
+  --popover: #eceae7;
+  --popover-foreground: #151919;
+  --primary: #4f7fae;
+  --primary-foreground: #f4f3f1;
+  --secondary: #dfdcd8;
+  --secondary-foreground: #151919;
+  --muted: #dfdcd8;
+  --muted-foreground: #565957;
+  --accent: #4f7fae;
+  --accent-foreground: #f4f3f1;
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --border: rgba(21, 25, 25, 0.16);
+  --input: rgba(21, 25, 25, 0.22);
+  --ring: #4f7fae;
+  --sidebar: #eceae7;
+  --sidebar-foreground: #151919;
+  --sidebar-primary: #151919;
+  --sidebar-primary-foreground: #eceae7;
+  --sidebar-accent: #dfdcd8;
+  --sidebar-accent-foreground: #151919;
+  --sidebar-border: rgba(21, 25, 25, 0.16);
+  --sidebar-ring: #4f7fae;
+  --chart-1: #4f7fae;
+  --chart-2: #151919;
+  --chart-3: #565957;
+  --chart-4: #bfbab6;
+  --chart-5: #3a3f3f;
+
+  /* Brand Constants */
+  --brand: #4f7fae;
+  --gold: #8c7a5b;
+  --gold-deep: #6b5b42;
+  --silver: #bfbab6;
+  --silver-deep: #7a7c7b;
 }
 
 .theme-football {
@@ -149,11 +170,11 @@
   }
 
   body {
-    background-color: #ffffff;
-    color: #111111;
-    font-family: var(--font-sans);
+    background-color: #eceae7;
+    color: #151919;
+    font-family: "Archivo", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
+    text-rendering: geometricPrecision;
     overflow-x: clip;
     width: 100%;
     max-width: 100%;
@@ -161,6 +182,7 @@
   html {
     background-color: #ffffff;
     scroll-behavior: smooth;
+    scroll-padding-top: 84px;
     overflow-x: clip;
     width: 100%;
     max-width: 100%;
@@ -411,5 +433,454 @@
   html {
     scroll-behavior: auto !important;
   }
+  .kb-btn::before,
+  .kb-pill::before {
+    transition: none !important;
+  }
 }
+
+/* ============================================================================
+   KERBSIDE / RAW DENIM EDITORIAL UTILITIES
+   ============================================================================ */
+
+.bk {
+  font-family: "Archivo Black", "Archivo", system-ui, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.it {
+  font-family: "Bodoni Moda", Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-optical-sizing: auto;
+  text-transform: uppercase;
+}
+
+.kb-square {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  background-color: #4f7fae;
+  flex-shrink: 0;
+}
+
+.kb-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: max(11px, 0.8125rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #565957;
+}
+
+.kb-clip {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 13px), calc(100% - 13px) 100%, 0 100%);
+}
+
+@keyframes kb-blink {
+  0%, 100% {
+    opacity: 0;
+  }
+}
+
+@layer components {
+.kb-btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 40px;
+  padding: 0 24px;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: max(12px, 0.875rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 0;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 13px), calc(100% - 13px) 100%, 0 100%);
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 0.1s linear;
+}
+
+.kb-btn > * {
+  position: relative;
+  z-index: 2;
+}
+
+.kb-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: linear-gradient(45deg, #4f7fae 50%, transparent 50.5%);
+  background-size: 260% 260%;
+  background-position: 100% 0;
+  transition: background-position 0.13s linear;
+  pointer-events: none;
+}
+
+.kb-btn:not(:disabled):hover::before {
+  background-position: 0 100%;
+  transition: background-position 0.05s linear;
+}
+
+.kb-btn:not(:disabled):hover > span:first-child {
+  animation: kb-blink 17ms steps(1) 1;
+}
+
+.kb-btn-solid {
+  background-color: #151919;
+  color: #eceae7;
+}
+
+.kb-btn-solid:not(:disabled):hover {
+  color: #f4f3f1;
+}
+
+.kb-btn-light {
+  background-color: #eceae7;
+  color: #151919;
+}
+
+.kb-btn-light:not(:disabled):hover {
+  color: #f4f3f1;
+}
+
+.kb-btn-outline {
+  background-color: #151919;
+  color: #151919;
+  padding: 0 24px;
+}
+
+.kb-btn-outline::after {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  z-index: -2;
+  background-color: #eceae7;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+  pointer-events: none;
+}
+
+.kb-btn-outline:not(:disabled):hover {
+  color: #f4f3f1;
+}
+
+.kb-pill {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid #a9a7a3;
+  background-color: transparent;
+  color: #151919;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: max(12px, 0.875rem);
+  font-weight: 700;
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 0;
+}
+
+.kb-pill > * {
+  position: relative;
+  z-index: 2;
+}
+
+.kb-pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: linear-gradient(45deg, #4f7fae 50%, transparent 50.5%);
+  background-size: 260% 260%;
+  background-position: 100% 0;
+  transition: background-position 0.13s linear;
+  pointer-events: none;
+}
+
+.kb-pill:not(:disabled):hover::before {
+  background-position: 0 100%;
+  transition: background-position 0.05s linear;
+}
+
+.kb-pill:not(:disabled):hover {
+  color: #f4f3f1;
+  border-color: #151919;
+}
+
+.kb-pill.on {
+  background-color: #151919;
+  color: #eceae7;
+  border-color: #151919;
+}
+}
+
+/* Hide Google Translate top banner & popup tooltips so the site stays seamless */
+.goog-te-banner-frame,
+iframe.goog-te-banner-frame,
+iframe.skiptranslate,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+#goog-gt-tt,
+.goog-tooltip {
+  display: none !important;
+  visibility: hidden !important;
+}
+body {
+  top: 0 !important;
+  position: static !important;
+}
+.goog-text-highlight {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* ============================================================================
+   BUNTO° MINIMAL WARM EDITORIAL THEME (Scoped to non-home pages ONLY)
+   ============================================================================ */
+
+.bunto-page {
+  --b-bg: #eceae7;
+  --b-ghost: #e3e0dc;
+  --b-ink: #151919;
+  --b-muted: #565957;
+  --b-line: #d2cfca;
+  --b-dot: #b8b5b0;
+  --background: #eceae7;
+  --foreground: #151919;
+  --card: #eceae7;
+  --card-foreground: #151919;
+  --surface: #e3e0dc;
+  --muted: #e3e0dc;
+  --muted-foreground: #565957;
+  --border: #d2cfca;
+  --input: #d2cfca;
+  --primary: #151919;
+  --primary-foreground: #eceae7;
+  --brand: #151919;
+  background-color: #eceae7 !important;
+  color: #151919 !important;
+  font-family: "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.bunto-page h1,
+.bunto-page h2,
+.bunto-page h3,
+.bunto-page h4 {
+  font-family: "Inter", system-ui, sans-serif;
+  letter-spacing: -0.025em;
+  color: #151919;
+}
+
+.b-caps {
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: max(9px, 10px);
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  line-height: 1.6;
+  color: #565957;
+}
+
+.b-ghost-word {
+  font-family: "Inter", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+  color: #e3e0dc;
+  user-select: none;
+  pointer-events: none;
+}
+
+.b-floor-shadow {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(120, 96, 86, 0.16) 0%,
+    rgba(120, 96, 86, 0.07) 55%,
+    transparent 75%
+  );
+  filter: blur(4px);
+  border-radius: 9999px;
+}
+
+.b-round-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid #d2cfca;
+  background-color: rgba(249, 242, 233, 0.85);
+  color: #151919;
+  transition: border-color 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
+  cursor: pointer;
+}
+
+.b-round-btn:hover {
+  border-color: #151919;
+  background-color: #eceae7;
+}
+
+.b-cta-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #151919;
+  border-bottom: 1px solid #151919;
+  padding-bottom: 5px;
+  background: transparent;
+  cursor: pointer;
+  transition: opacity 0.2s ease, gap 0.25s ease;
+}
+
+.b-cta-link:hover {
+  opacity: 0.72;
+  gap: 14px;
+}
+
+.b-size-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 1px solid #d2cfca;
+  background: transparent;
+  color: #151919;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.b-size-pill:hover:not(:disabled) {
+  border-color: #151919;
+}
+
+.b-size-pill.active {
+  background-color: #151919;
+  border-color: #151919;
+  color: #eceae7;
+}
+
+.b-size-pill:disabled {
+  opacity: 0.35;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+/* Automatic soft warm restyling inside non-home BUNTO° pages */
+.bunto-page .bg-white,
+.bunto-page .bg-\[\#f4f3f1\] {
+  background-color: #eceae7;
+}
+
+.bunto-page .border-gray-200,
+.bunto-page .border-gray-300,
+.bunto-page .border-black\/10,
+.bunto-page .border-\[\#151919\]\/15 {
+  border-color: #d2cfca;
+}
+
+.bunto-page .bg-\[\#181818\],
+.bunto-page .bg-\[\#151919\],
+.bunto-page .bg-black {
+  background-color: #151919;
+  color: #eceae7;
+}
+
+.bunto-page .bg-\[\#dedad4\],
+.bunto-page .bg-gray-100,
+.bunto-page .bg-neutral-50 {
+  background-color: #e3e0dc;
+}
+
+.bunto-page .kb-clip {
+  clip-path: none;
+}
+
+.bunto-page input,
+.bunto-page select,
+.bunto-page textarea {
+  border-color: #d2cfca !important;
+  background-color: #fdf8f2;
+  color: #151919;
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+.bunto-page input:focus,
+.bunto-page select:focus,
+.bunto-page textarea:focus {
+  border-color: #151919 !important;
+  outline: none;
+}
+
+/* Subtle Festive Theme Accents (no background tint — original #eceae7 preserved) */
+html[data-festival] {
+  --kb-accent: var(--festival-accent);
+}
+
+@keyframes fest-sway {
+  0% { transform: rotate(0deg) scale(1); }
+  22% { transform: rotate(-6deg) scale(1.06); }
+  50% { transform: rotate(5deg) scale(1.04); }
+  75% { transform: rotate(-2deg) scale(1.01); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes fest-pop {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.14) rotate(-3deg); }
+  60% { transform: scale(0.96) rotate(2deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes fest-hop {
+  0% { transform: translateY(0) scale(1); }
+  28% { transform: translateY(-16px) scale(1.06); }
+  55% { transform: translateY(0) scale(0.96, 1.04); }
+  78% { transform: translateY(-6px) scale(1.02); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes fest-glow {
+  0% { transform: scale(1); filter: brightness(1); }
+  35% { transform: scale(1.08); filter: brightness(1.18); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+.fest-sway { animation: fest-sway 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+.fest-pop { animation: fest-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+.fest-hop { animation: fest-hop 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+.fest-glow { animation: fest-glow 0.75s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .b-cta-link,
+  .b-round-btn,
+  .b-size-pill {
+    transition: none !important;
+  }
+}
+
+
 

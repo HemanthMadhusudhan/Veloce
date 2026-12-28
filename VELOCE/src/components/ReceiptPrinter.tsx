@@ -18,6 +18,7 @@ import { cn } from "@/helpers/classname-helper";
 import { Link } from "@tanstack/react-router";
 import { type Order } from "@/lib/store";
 import { useCatalog } from "@/lib/catalog-store";
+import { formatFlatShippingINR, formatINR } from "@/lib/format";
 import { ArrowRight, Printer, PackageCheck } from "lucide-react";
 
 export type ReceiptPrinterStage = "processing" | "printing" | "complete";
@@ -86,7 +87,7 @@ const machineClassName =
   "relative isolate w-full overflow-hidden rounded-[var(--printer-radius)] border border-grayscale-12 bg-[color-mix(in_oklab,var(--color-grayscale-11)_30%,var(--color-grayscale-12))] p-[var(--printer-inset)] pb-8 shadow-[0_20px_36px_-20px_color-mix(in_oklab,var(--color-grayscale-12)_55%,transparent),0_6px_14px_-8px_color-mix(in_oklab,var(--color-grayscale-12)_24%,transparent),inset_0_1px_0_color-mix(in_oklab,var(--color-grayscale-1)_14%,transparent),inset_0_-1px_0_color-mix(in_oklab,var(--color-grayscale-12)_55%,transparent)] [--printer-inner-radius:calc(var(--printer-radius)_-_var(--printer-inset))] [--printer-inset:0.75rem] [--printer-radius:1.5rem] before:pointer-events-none before:absolute before:inset-0 before:z-0 before:rounded-[inherit] before:bg-[url('/textures/plastic-noise.svg')] before:bg-[length:180px_180px] before:bg-repeat before:opacity-30 before:mix-blend-multiply before:content-[''] dark:border-grayscale-3 dark:bg-grayscale-4 dark:shadow-[0_20px_36px_-20px_color-mix(in_oklab,var(--color-grayscale-3)_55%,transparent),0_6px_14px_-8px_color-mix(in_oklab,var(--color-grayscale-3)_24%,transparent),inset_0_1px_0_color-mix(in_oklab,var(--color-grayscale-12)_14%,transparent),inset_0_-1px_0_color-mix(in_oklab,var(--color-grayscale-3)_55%,transparent)]";
 
 /**
- * Authentic Thermal Receipt Printer Audio Synthesizer (Web Audio API)
+ * Thermal Receipt Printer Audio Synthesizer (Web Audio API)
  */
 export function playThermalPrintSound(durationMs = 3200) {
   try {
@@ -534,6 +535,10 @@ export function OrderReceiptPrinter({
       minute: "2-digit",
     },
   );
+  const rawCustomerPhone = order.customer?.phone || "";
+  const formattedCustomerPhone = rawCustomerPhone.trim().startsWith("+")
+    ? rawCustomerPhone
+    : `+91-${rawCustomerPhone}`;
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col items-center px-4 pt-2 pb-8 font-sans">
@@ -553,7 +558,7 @@ export function OrderReceiptPrinter({
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-grayscale-4">
                   {stage === "processing"
-                    ? "Securing Payment..."
+                    ? "Securing Order..."
                     : stage === "printing"
                       ? "Generating Bill..."
                       : "Confirmed"}
@@ -564,7 +569,11 @@ export function OrderReceiptPrinter({
               </div>
               <div className="text-right">
                 <p className="text-[10px] uppercase font-bold text-grayscale-5">
-                  {order.payment?.mode === "cod" ? "COD Mode" : "Online UPI/Card"}
+                  {order.payment?.mode === "cod"
+                    ? "COD Mode"
+                    : order.payment?.method === "crypto"
+                      ? `Crypto (${order.payment.vpa || "Verified"})`
+                      : "Online UPI/Card"}
                 </p>
                 <p className="font-mono text-[10px] text-green-400">
                   {order.items.reduce((sum, item) => sum + item.qty, 0)} Items
@@ -582,7 +591,7 @@ export function OrderReceiptPrinter({
                 VELOCE WEAR
               </h2>
               <p className="text-[9px] uppercase tracking-wider text-grayscale-9">
-                Authentic Matchwear & Streetwear
+                Match-Grade Kits &amp; Streetwear
               </p>
               <p className="mt-0.5 text-[8px] text-grayscale-8">
                 help@velocewear.shop
@@ -606,7 +615,9 @@ export function OrderReceiptPrinter({
                 <span className="font-bold uppercase text-grayscale-12 dark:text-grayscale-1">
                   {order.payment?.mode === "cod"
                     ? "Cash On Delivery (COD)"
-                    : "Prepaid Online (UPI/Card)"}
+                    : order.payment?.method === "crypto"
+                      ? `Crypto (${order.payment.vpa || "On-Chain"})`
+                      : "Prepaid Online (UPI/Card)"}
                 </span>
               </div>
             </div>
@@ -648,17 +659,23 @@ export function OrderReceiptPrinter({
             <div className="space-y-1 border-b border-dashed border-grayscale-6 py-2.5 text-[10px] text-grayscale-10 dark:border-grayscale-7">
               <div className="flex justify-between">
                 <span>Subtotal:</span>
-                <span>₹{order.subtotal.toLocaleString("en-IN")}</span>
+                <span>{formatINR(order.subtotal)}</span>
               </div>
               {order.discount > 0 && (
                 <div className="flex justify-between text-green-700 dark:text-green-400 font-semibold">
                   <span>Discount:</span>
-                  <span>-₹{order.discount.toLocaleString("en-IN")}</span>
+                  <span>-{formatINR(order.discount)}</span>
                 </div>
               )}
               <div className="flex justify-between">
                 <span>Shipping:</span>
-                <span className="font-bold text-green-700 dark:text-green-400">FREE</span>
+                {order.shipping > 0 ? (
+                  <span className="font-mono font-bold text-grayscale-12 dark:text-grayscale-1">
+                    {formatFlatShippingINR(order.shipping)}
+                  </span>
+                ) : (
+                  <span className="font-bold text-green-700 dark:text-green-400">FREE</span>
+                )}
               </div>
               <div className="flex justify-between border-t border-grayscale-5 pt-1.5 text-xs font-black text-grayscale-12 dark:text-grayscale-1">
                 <span>TOTAL AMOUNT:</span>
@@ -684,9 +701,11 @@ export function OrderReceiptPrinter({
               </p>
               <p>{order.customer.address}</p>
               <p>
-                {order.customer.city}, {order.customer.state} {order.customer.pincode}
+                {order.customer.city}
+                {order.customer.state ? `, ${order.customer.state}` : ""}
+                {order.customer.pincode ? ` ${order.customer.pincode}` : ""}
               </p>
-              <p>Ph: +91-{order.customer.phone}</p>
+              <p>Ph: {formattedCustomerPhone}</p>
             </div>
 
             {/* Barcode & Footer */}
@@ -706,7 +725,7 @@ export function OrderReceiptPrinter({
                 {order.id}
               </p>
               <p className="mt-1 text-[8px] font-bold uppercase tracking-wider text-grayscale-9">
-                100% Authentic Matchwear Guaranteed
+                Match-Grade Quality Guaranteed
               </p>
               <p className="text-[8px] text-grayscale-7">
                 Thank you for choosing Veloce Wear

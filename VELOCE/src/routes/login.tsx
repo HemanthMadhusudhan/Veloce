@@ -303,10 +303,10 @@ function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-black font-sans relative overflow-x-hidden">
+    <div className="min-h-screen bg-[#eceae7] text-[#151919] font-sans relative overflow-x-hidden">
       {/* Top Bar with Close Button */}
       <div className="absolute top-0 right-0 p-4 sm:p-6 z-10">
-        <button onClick={() => nav({ to: "/" })} className="text-black hover:opacity-70 transition p-2">
+        <button onClick={() => nav({ to: "/" })} className="text-[#151919] hover:opacity-70 transition p-2">
           <X className="h-8 w-8 stroke-[1.5]" />
         </button>
       </div>
@@ -337,7 +337,7 @@ function LoginPage() {
           <button 
             type="button" 
             onClick={() => oauth("google")}
-            className="flex h-12 w-16 items-center justify-center border border-black hover:bg-brand/10 transition"
+            className="flex h-12 w-16 items-center justify-center border border-[#151919] hover:bg-brand/10 transition"
           >
             <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]">
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
@@ -398,7 +398,7 @@ function LoginPage() {
             <div className="animate-in fade-in slide-in-from-right-4 duration-300">
               <div className="mb-6 flex items-center justify-between text-sm">
                 <span className="font-semibold">{email}</span>
-                <button type="button" onClick={handleEditEmail} className="underline font-semibold text-brand hover:text-black">Edit</button>
+                <button type="button" onClick={handleEditEmail} className="underline font-semibold text-brand hover:text-[#151919]">Edit</button>
               </div>
               <FloatingInput 
                 label="PASSWORD *" 
@@ -421,7 +421,7 @@ function LoginPage() {
             <div className="animate-in fade-in slide-in-from-right-4 duration-300">
               <div className="mb-6 flex items-center justify-between text-sm">
                 <span className="font-semibold">{email}</span>
-                <button type="button" onClick={handleEditEmail} className="underline font-semibold text-brand hover:text-black">Edit</button>
+                <button type="button" onClick={handleEditEmail} className="underline font-semibold text-brand hover:text-[#151919]">Edit</button>
               </div>
               
               <div className="space-y-4">
@@ -451,7 +451,7 @@ function LoginPage() {
                   onChange={setTermsChecked}
                   label={
                     <>
-                      I have read and accepted the <a href="#" className="underline font-semibold text-black">Terms & Conditions</a> and <a href="#" className="underline font-semibold text-black">Privacy Policy</a>. *
+                      I have read and accepted the <a href="#" className="underline font-semibold text-[#151919]">Terms & Conditions</a> and <a href="#" className="underline font-semibold text-[#151919]">Privacy Policy</a>. *
                     </>
                   }
                 />
@@ -468,7 +468,7 @@ function LoginPage() {
             <div className="animate-in fade-in slide-in-from-right-4 duration-300">
               <div className="mb-6 flex items-center justify-between text-sm">
                 <span className="font-semibold">{email}</span>
-                <button type="button" onClick={handleEditEmail} className="underline font-semibold text-brand hover:text-black">Edit</button>
+                <button type="button" onClick={handleEditEmail} className="underline font-semibold text-brand hover:text-[#151919]">Edit</button>
               </div>
               
               <div className="space-y-4">
@@ -503,7 +503,7 @@ function LoginPage() {
               <button
                 type="button"
                 onClick={handleMockGoogleLogin}
-                className="w-full bg-brand text-black py-3.5 text-sm font-bold uppercase tracking-widest hover:bg-brand/80 transition"
+                className="w-full bg-brand text-[#151919] py-3.5 text-sm font-bold uppercase tracking-widest hover:bg-brand/80 transition"
               >
                 Use Mock Account
               </button>
@@ -536,7 +536,7 @@ function FloatingInput({ label, type, value, onChange, error }: { label: string,
 
   return (
     <div className="w-full relative">
-      <div className={`relative border ${error ? 'border-red-600' : 'border-black'} bg-white flex items-center px-4 h-14 focus-within:border-brand transition-colors`}>
+      <div className={`relative border ${error ? 'border-red-600' : 'border-[#151919]'} bg-[#eceae7] flex items-center px-4 h-14 focus-within:border-brand transition-colors`}>
          <label 
            className={`absolute left-4 transition-all duration-200 pointer-events-none text-brand tracking-wide ${active ? 'text-[10px] top-1.5 font-semibold' : 'text-sm top-1/2 -translate-y-1/2'}`}
          >
@@ -548,11 +548,11 @@ function FloatingInput({ label, type, value, onChange, error }: { label: string,
            onChange={onChange}
            onFocus={() => setFocus(true)}
            onBlur={() => setFocus(false)}
-           className="w-full h-full pt-4 pb-1 outline-none bg-transparent text-[15px] text-black pr-16"
+           className="w-full h-full pt-4 pb-1 outline-none bg-transparent text-[15px] text-[#151919] pr-16"
          />
          <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-3">
            {isPassword && (
-             <button type="button" onClick={() => setShowPassword(!showPassword)} className="text-gray-500 hover:text-black transition-colors">
+             <button type="button" onClick={() => setShowPassword(!showPassword)} className="text-[#565957] hover:text-[#151919] transition-colors">
                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
              </button>
            )}
@@ -572,10 +572,10 @@ function Checkbox({ checked, onChange, label }: { checked: boolean, onChange: (v
   return (
     <label className="flex items-start gap-4 cursor-pointer group">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="sr-only" />
-      <div className={`flex-shrink-0 mt-0.5 w-6 h-6 border flex items-center justify-center transition-colors ${checked ? 'border-black bg-black' : 'border-black bg-white group-hover:border-black'}`}>
+      <div className={`flex-shrink-0 mt-0.5 w-6 h-6 border flex items-center justify-center transition-colors ${checked ? 'border-[#151919] bg-black' : 'border-[#151919] bg-[#eceae7] group-hover:border-[#151919]'}`}>
         {checked && <Check className="h-4 w-4 text-white stroke-[3]" />}
       </div>
-      <div className="text-[15px] leading-[1.6] text-black select-none">
+      <div className="text-[15px] leading-[1.6] text-[#151919] select-none">
         {label}
       </div>
     </label>
@@ -587,10 +587,10 @@ function Button({ children, loading, disabled }: { children: React.ReactNode, lo
     <button
       disabled={loading || disabled}
       type="submit"
-      className="group flex w-full items-center justify-between bg-black text-white px-5 py-4 font-bold uppercase tracking-widest hover:bg-gray-900 transition-colors disabled:opacity-70 disabled:cursor-not-allowed shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)] active:shadow-none active:translate-x-1 active:translate-y-1"
+      className="kb-btn kb-btn-solid group w-full h-[52px] px-6 justify-between disabled:opacity-70 disabled:cursor-not-allowed"
     >
       <span>{loading ? "Please wait..." : children}</span>
-      <ArrowRight className="h-6 w-6 transition-transform group-hover:translate-x-1" />
+      <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
     </button>
   );
 }

@@ -57,14 +57,17 @@ export type Order = {
     state?: string;
     pincode?: string;
     phone?: string;
+    coupon?: string | null;
   };
   payment?: {
-    method: "upi" | "razorpay" | "wallet" | "cod";
+    method: "upi" | "razorpay" | "wallet" | "cod" | "crypto";
     vpa: string;
     txnId: string;
     mode: "full" | "cod" | "wallet";
     paidNow: number;
     codDue: number;
+    coupon?: string | null;
+    couponDiscount?: number;
   };
 };
 
@@ -118,6 +121,62 @@ type ShopCtx = {
 };
 
 const Ctx = createContext<ShopCtx | null>(null);
+
+function flyToNavIcon(targetId: string, kind: "heart" | "bag") {
+  if (typeof window === "undefined") return;
+  const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const target = document.getElementById(targetId);
+  if (!target || prefersReduced) return;
+
+  const rect = target.getBoundingClientRect();
+  const endX = rect.left + rect.width / 2;
+  const endY = rect.top + rect.height / 2;
+  const lastX = (window as any).__lastClickX ?? window.innerWidth / 2;
+  const lastY = (window as any).__lastClickY ?? window.innerHeight / 2;
+
+  const flyer = document.createElement("div");
+  flyer.setAttribute("aria-hidden", "true");
+  flyer.style.cssText =
+    "position:fixed;left:0;top:0;width:24px;height:24px;z-index:1200;pointer-events:none;transform:translate(-50%,-50%);color:#151919;";
+  flyer.innerHTML =
+    kind === "heart"
+      ? '<svg viewBox="0 0 24 24" fill="currentColor" style="width:100%;height:100%;filter:drop-shadow(0 5px 12px rgba(0,0,0,0.2));"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:100%;height:100%;filter:drop-shadow(0 5px 12px rgba(0,0,0,0.2));background:#eceae7;border-radius:9999px;padding:3px;"><path d="M9 8.5V6.5a3 3 0 0 1 6 0v2"/><path d="M5.5 8.5h13a1 1 0 0 1 1 1v8.5a3 3 0 0 1-3 3H7.5a3 3 0 0 1-3-3V9.5a1 1 0 0 1 1-1z"/></svg>';
+  document.body.appendChild(flyer);
+
+  const ctrlX = lastX + (endX - lastX) * 0.5;
+  const ctrlY = Math.max(24, Math.min(lastY, endY) - 110);
+  const frames: Keyframe[] = [];
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24;
+    const inv = 1 - t;
+    const x = inv * inv * lastX + 2 * inv * t * ctrlX + t * t * endX;
+    const y = inv * inv * lastY + 2 * inv * t * ctrlY + t * t * endY;
+    const scale = t < 0.2 ? 1 + t * 1.4 : 1.28 - (t - 0.2) * 0.78;
+    const opacity = t > 0.88 ? (1 - t) / 0.12 : 1;
+    frames.push({
+      transform: `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${scale.toFixed(2)})`,
+      opacity,
+    });
+  }
+
+  const anim = flyer.animate(frames, {
+    duration: 1050,
+    easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+  });
+  anim.onfinish = () => {
+    flyer.remove();
+    target.animate(
+      [
+        { transform: "scale(1)" },
+        { transform: "scale(1.38)" },
+        { transform: "scale(0.9)" },
+        { transform: "scale(1)" },
+      ],
+      { duration: 520, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" },
+    );
+  };
+}
 
 export function ShopProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = usePersistedState<CartItem[]>("veloce wear.cart", []);
@@ -414,7 +473,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
         }
         return [...prev, { ...i, qty: itemQty }];
       });
-      setCartPopupItem(i);
+      flyToNavIcon("nav-bag-btn", "bag");
     },
     [setCart],
   );
@@ -467,13 +526,23 @@ export function ShopProvider({ children }: { children: ReactNode }) {
         if (prev.includes(id)) {
           return prev.filter((x) => x !== id);
         } else {
-          setWishlistPopupItem({ id });
+          flyToNavIcon("nav-wishlist-btn", "heart");
           return [...prev, id];
         }
       });
     },
     [setWishlist],
   );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const track = (e: PointerEvent) => {
+      (window as any).__lastClickX = e.clientX;
+      (window as any).__lastClickY = e.clientY;
+    };
+    window.addEventListener("pointerdown", track, { passive: true, capture: true });
+    return () => window.removeEventListener("pointerdown", track, { capture: true });
+  }, []);
 
   const pushRecent = useCallback(
     (q: string) => {
@@ -524,12 +593,29 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       };
 
       try {
-        const { data: record, error } = await supabase
+        let record: any = null;
+        const { data: insertedRecord, error } = await supabase
           .from("orders")
           .insert(dbData)
           .select("*")
           .single();
-        if (error) throw error;
+
+        if (error) {
+          // If RLS allows INSERT but blocks returning the row via SELECT, retry insert without SELECT
+          if (error.code === "42501" || error.code === "PGRST116") {
+            const { error: retryErr } = await supabase.from("orders").insert(dbData);
+            if (retryErr) throw retryErr;
+            record = {
+              id: `VEL-${Date.now().toString(36).toUpperCase()}`,
+              created_at: new Date().toISOString(),
+              ...dbData,
+            };
+          } else {
+            throw error;
+          }
+        } else {
+          record = insertedRecord;
+        }
         // Deduct stock for each ordered item in Supabase via SECURITY DEFINER RPC
         if (o.items && Array.isArray(o.items)) {
           const rpcItems = o.items.map((it) => ({
@@ -538,19 +624,22 @@ export function ShopProvider({ children }: { children: ReactNode }) {
             qty: it.qty || 1,
           }));
 
+          let rpcSucceeded = false;
           try {
             const { error: rpcErr } = await supabase.rpc("deduct_product_stock", {
               p_items: rpcItems,
             });
-            if (rpcErr) {
+            if (!rpcErr) {
+              rpcSucceeded = true;
+            } else {
               console.log("RPC stock deduct note:", rpcErr.message);
             }
           } catch (e) {
             console.log("RPC stock deduct exception:", e);
           }
 
-          // Fallback direct update for admin sessions
-          for (const it of o.items) {
+          // Fallback direct update ONLY if RPC failed
+          if (!rpcSucceeded) for (const it of o.items) {
             try {
               const prodId = it.id;
               const size = it.size;

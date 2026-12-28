@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Package,
   Boxes,
@@ -24,7 +24,13 @@ import {
   Video,
   GripVertical,
   Sparkles,
+  Tag,
+  Flame,
+  Loader2,
+  AlertTriangle,
 } from "lucide-react";
+import { SalesOffersTab } from "@/components/admin/SalesOffersTab";
+import { FestivalThemesTab } from "@/components/admin/FestivalThemesTab";
 import { SiteChrome } from "@/components/chrome";
 import { useCatalog } from "@/lib/catalog-store";
 import { CATEGORY_LABEL, type Category, type Product } from "@/lib/catalog";
@@ -98,29 +104,52 @@ type Tab =
   | "drops"
   | "teams"
   | "newKits"
-  | "playerVersions";
+  | "playerVersions"
+  | "salesOffers"
+  | "festivals";
 
 function Admin() {
   const [tab, setTab] = useState<Tab>("products");
   const { products } = useCatalog();
 
   return (
-    <div className="mx-auto max-w-7xl px-6 pt-4">
-      <div className="flex flex-col gap-2">
-        <div className="text-[10px] uppercase tracking-[0.28em] text-brand">Atelier control</div>
-        <h1 className="font-display text-4xl font-bold tracking-tight sm:text-6xl">Admin Panel</h1>
-        <p className="text-xs text-muted-foreground">
-          {products.length} products live. Changes apply globally.
-        </p>
+    <div className="mx-auto max-w-[1440px] px-3.5 sm:px-6 lg:px-10 pt-3 sm:pt-5 pb-16">
+      <div className="flex flex-col gap-1 sm:gap-1.5 pb-3">
+        <div className="kb-label">
+          <span className="kb-square" />
+          <span>Atelier Control</span>
+        </div>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h1 className="bk text-[26px] sm:text-[40px] lg:text-[46px] tracking-[-0.03em] leading-none text-[#151919]">
+            Admin Panel
+          </h1>
+          <span className="font-mono text-[11px] sm:text-xs font-bold uppercase text-[#565957]">
+            {products.length} Products Live
+          </span>
+        </div>
       </div>
 
-      <div className="mt-8 flex flex-wrap gap-2 border-b border-gray-300 pb-2">
+      <div className="sticky top-14 sm:top-[70px] z-30 -mx-3.5 px-3.5 sm:mx-0 sm:px-0 bg-[#eceae7] border-y border-[#d2cfca] py-2 flex items-center gap-1.5 sm:gap-2 overflow-x-auto flex-nowrap sm:flex-wrap no-scrollbar">
         <TabBtn
           active={tab === "products"}
           onClick={() => setTab("products")}
           icon={<Package className="h-3.5 w-3.5" />}
         >
           Products
+        </TabBtn>
+        <TabBtn
+          active={tab === "salesOffers"}
+          onClick={() => setTab("salesOffers")}
+          icon={<Tag className="h-3.5 w-3.5 text-red-500" />}
+        >
+          Sales & Offers
+        </TabBtn>
+        <TabBtn
+          active={tab === "festivals"}
+          onClick={() => setTab("festivals")}
+          icon={<Sparkles className="h-3.5 w-3.5 text-amber-600" />}
+        >
+          Festivals & Themes
         </TabBtn>
         <TabBtn
           active={tab === "featuredSections"}
@@ -176,7 +205,7 @@ function Admin() {
           onClick={() => setTab("newKits")}
           icon={<Package className="h-3.5 w-3.5" />}
         >
-          New Kits
+          26/27
         </TabBtn>
         <TabBtn
           active={tab === "playerVersions"}
@@ -187,8 +216,10 @@ function Admin() {
         </TabBtn>
       </div>
 
-      <div className="mt-8">
+      <div className="mt-5 sm:mt-6">
         {tab === "products" && <ProductsTab />}
+        {tab === "salesOffers" && <SalesOffersTab />}
+        {tab === "festivals" && <FestivalThemesTab />}
         {tab === "featuredSections" && <FeaturedSectionsTab />}
         {tab === "inventory" && <InventoryTab />}
         {tab === "orders" && <OrdersTab />}
@@ -217,11 +248,105 @@ function TabBtn({
   return (
     <button
       onClick={onClick}
-      className={`inline-flex items-center gap-2 rounded-none px-6 py-3 text-[13px] font-bold uppercase tracking-widest transition ${active ? "bg-black text-white" : "border border-gray-300 text-black hover:border-black hover:bg-gray-50"}`}
+      className={`inline-flex items-center gap-1.5 sm:gap-2 rounded-none px-3.5 py-2 sm:px-4 sm:py-2.5 text-[11px] sm:text-[12px] font-extrabold uppercase tracking-[0.06em] whitespace-nowrap shrink-0 transition cursor-pointer ${active ? "bg-[#151919] text-[#eceae7]" : "border border-[#d2cfca] bg-[#eceae7] text-[#151919] hover:border-[#151919]"}`}
     >
       {icon}
       {children}
     </button>
+  );
+}
+
+type ImageFilter = "all" | "none" | "invalid" | "broken" | "one" | "two" | "three" | "fourPlus";
+type ProductSort = "default" | "img-asc" | "img-desc" | "issues-first" | "price-asc" | "price-desc" | "name-asc";
+
+function isValidImageUrl(raw: unknown): boolean {
+  if (typeof raw !== "string") return false;
+  const u = raw.trim();
+  if (!u || u.length < 4) return false;
+  if (u === "/logo.png" || u.endsWith("/logo.png")) return false;
+  if (/\s/.test(u)) return false;
+  if (u.startsWith("data:image/")) return true;
+  if (u.startsWith("/")) return true;
+  try {
+    const parsed = new URL(u);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+function getProductImageStats(p: Product, brokenMap: Record<string, string[]>) {
+  const rawList = Array.isArray(p.images) ? p.images : [];
+  const validUrls: string[] = [];
+  const invalidUrls: string[] = [];
+  for (const item of rawList) {
+    if (typeof item === "string" && item.trim() === "") continue;
+    if (isValidImageUrl(item)) {
+      validUrls.push(String(item).trim());
+    } else {
+      invalidUrls.push(String(item || "(empty)"));
+    }
+  }
+  const brokenUrls = (brokenMap[p.id] || []).filter((u) => validUrls.includes(u));
+  const count = validUrls.length;
+  const hasInvalid = invalidUrls.length > 0;
+  const hasBroken = brokenUrls.length > 0;
+  const issueScore = (hasBroken ? 100 : 0) + (hasInvalid ? 50 : 0) + (count === 0 ? 40 : count === 1 ? 10 : 0);
+  return { count, validUrls, invalidUrls, brokenUrls, hasInvalid, hasBroken, issueScore };
+}
+
+function ImageHealthBadge({
+  stats,
+}: {
+  stats: ReturnType<typeof getProductImageStats>;
+}) {
+  if (stats.hasBroken) {
+    return (
+      <span
+        title={`Broken image(s):\n${stats.brokenUrls.join("\n")}`}
+        className="inline-flex items-center gap-1 border border-red-300 bg-red-50 text-[#b42318] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] whitespace-nowrap"
+      >
+        <AlertTriangle className="h-3 w-3 shrink-0" />
+        Broken ({stats.brokenUrls.length}) · {stats.count} img
+      </span>
+    );
+  }
+  if (stats.hasInvalid) {
+    return (
+      <span
+        title={`Invalid image URL(s):\n${stats.invalidUrls.join("\n")}`}
+        className="inline-flex items-center gap-1 border border-red-300 bg-red-50 text-[#b42318] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] whitespace-nowrap"
+      >
+        <AlertTriangle className="h-3 w-3 shrink-0" />
+        Invalid ({stats.invalidUrls.length}) · {stats.count} img
+      </span>
+    );
+  }
+  if (stats.count === 0) {
+    return (
+      <span className="inline-flex items-center gap-1 border border-red-300 bg-red-50 text-[#b42318] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] whitespace-nowrap">
+        0 Images
+      </span>
+    );
+  }
+  if (stats.count === 1) {
+    return (
+      <span className="inline-flex items-center gap-1 border border-amber-300 bg-amber-50 text-amber-800 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] whitespace-nowrap">
+        1 Image
+      </span>
+    );
+  }
+  if (stats.count === 2) {
+    return (
+      <span className="inline-flex items-center gap-1 border border-[#b8b5b0] bg-[#e3e0dc] text-[#151919] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] whitespace-nowrap">
+        2 Images
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 border border-[#b8cfc4] bg-[#e2ece7] text-[#0fa958] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] whitespace-nowrap">
+      {stats.count} Images
+    </span>
   );
 }
 
@@ -230,9 +355,103 @@ function ProductsTab() {
   const { combinedFootball, combinedWC, combinedF1, combinedB, combinedCricketIPL, combinedCricketInt } = useTeams();
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<Category | "all">("all");
+  const [imgFilter, setImgFilter] = useState<ImageFilter>("all");
+  const [sortBy, setSortBy] = useState<ProductSort>("default");
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
+
+  // Live broken-image tracking (updated by active scan + inline <img> onError)
+  const [brokenMap, setBrokenMap] = useState<Record<string, string[]>>({});
+  const [scanning, setScanning] = useState(false);
+  const [scanProgress, setScanProgress] = useState<{ done: number; total: number }>({ done: 0, total: 0 });
+  const [hasScanned, setHasScanned] = useState(false);
+  const cancelScanRef = useRef(false);
+
+  const markBroken = (productId: string, url: string) => {
+    setBrokenMap((prev) => {
+      const existing = prev[productId] || [];
+      if (existing.includes(url)) return prev;
+      return { ...prev, [productId]: [...existing, url] };
+    });
+  };
+
+  const scanAllImages = async () => {
+    if (scanning) {
+      cancelScanRef.current = true;
+      return;
+    }
+    cancelScanRef.current = false;
+    setScanning(true);
+
+    // Build deduplicated list of valid URLs -> product IDs
+    const urlToIds = new Map<string, string[]>();
+    for (const p of products) {
+      const stats = getProductImageStats(p, {});
+      for (const u of stats.validUrls) {
+        const arr = urlToIds.get(u) || [];
+        arr.push(p.id);
+        urlToIds.set(u, arr);
+      }
+    }
+
+    const entries = Array.from(urlToIds.entries());
+    setScanProgress({ done: 0, total: entries.length });
+    const nextBroken: Record<string, string[]> = {};
+
+    const probeUrl = (url: string) =>
+      new Promise<boolean>((resolve) => {
+        const img = new window.Image();
+        let settled = false;
+        const done = (ok: boolean) => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timer);
+          img.onload = null;
+          img.onerror = null;
+          resolve(ok);
+        };
+        const timer = window.setTimeout(() => done(false), 8000);
+        img.onload = () => done(img.naturalWidth > 0);
+        img.onerror = () => done(false);
+        img.src = url;
+      });
+
+    const BATCH = 12;
+    let completed = 0;
+    for (let i = 0; i < entries.length; i += BATCH) {
+      if (cancelScanRef.current) break;
+      const chunk = entries.slice(i, i + BATCH);
+      await Promise.all(
+        chunk.map(async ([url, ids]) => {
+          const ok = await probeUrl(url);
+          if (!ok) {
+            for (const id of ids) {
+              const arr = nextBroken[id] || [];
+              if (!arr.includes(url)) arr.push(url);
+              nextBroken[id] = arr;
+            }
+          }
+          completed += 1;
+        }),
+      );
+      setScanProgress({ done: completed, total: entries.length });
+    }
+
+    setBrokenMap(nextBroken);
+    setHasScanned(true);
+    setScanning(false);
+    const affectedCount = Object.keys(nextBroken).length;
+    if (cancelScanRef.current) {
+      toast.info(`Scan stopped at ${completed}/${entries.length} images.`);
+    } else if (affectedCount > 0) {
+      toast.error(`Scan complete: ${affectedCount} product(s) have broken images.`);
+      setImgFilter("broken");
+      setSortBy("issues-first");
+    } else {
+      toast.success(`All ${entries.length} product image URLs loaded cleanly.`);
+    }
+  };
 
   const searchOptions = useMemo(() => {
     let list: [string, string][] = [
@@ -253,30 +472,120 @@ function ProductsTab() {
     return list.filter(([t]) => t.toLowerCase().includes(q.toLowerCase()));
   }, [cat, q, combinedFootball, combinedWC, combinedF1, combinedB, combinedCricketIPL, combinedCricketInt]);
 
-  const list = useMemo(() => {
+  // Base filtered by category & search (for accurate image audit counts)
+  const baseList = useMemo(() => {
+    const query = q.trim().toLowerCase();
     return products.filter((p) => {
       if (cat !== "all" && p.category !== cat) return false;
       if (
-        q &&
+        query &&
         !(
-          p.name.toLowerCase().includes(q.toLowerCase()) ||
-          p.team.toLowerCase().includes(q.toLowerCase())
+          p.name.toLowerCase().includes(query) ||
+          (p.team || "").toLowerCase().includes(query)
         )
-      )
+      ) {
         return false;
+      }
       return true;
     });
   }, [products, q, cat]);
 
+  const statsMap = useMemo(() => {
+    const m = new Map<string, ReturnType<typeof getProductImageStats>>();
+    for (const p of baseList) {
+      m.set(p.id, getProductImageStats(p, brokenMap));
+    }
+    return m;
+  }, [baseList, brokenMap]);
+
+  const counts = useMemo(() => {
+    const c = { all: baseList.length, none: 0, invalid: 0, broken: 0, one: 0, two: 0, three: 0, fourPlus: 0 };
+    for (const p of baseList) {
+      const s = statsMap.get(p.id)!;
+      if (s.count === 0) c.none += 1;
+      if (s.hasInvalid) c.invalid += 1;
+      if (s.hasBroken) c.broken += 1;
+      if (s.count === 1) c.one += 1;
+      else if (s.count === 2) c.two += 1;
+      else if (s.count === 3) c.three += 1;
+      else if (s.count >= 4) c.fourPlus += 1;
+    }
+    return c;
+  }, [baseList, statsMap]);
+
+  const list = useMemo(() => {
+    const filtered = baseList.filter((p) => {
+      const s = statsMap.get(p.id)!;
+      if (imgFilter === "none") return s.count === 0;
+      if (imgFilter === "invalid") return s.hasInvalid;
+      if (imgFilter === "broken") return s.hasBroken;
+      if (imgFilter === "one") return s.count === 1;
+      if (imgFilter === "two") return s.count === 2;
+      if (imgFilter === "three") return s.count === 3;
+      if (imgFilter === "fourPlus") return s.count >= 4;
+      return true;
+    });
+
+    if (sortBy === "default") return filtered;
+    const out = filtered.slice();
+    out.sort((a, b) => {
+      const sa = statsMap.get(a.id)!;
+      const sb = statsMap.get(b.id)!;
+      if (sortBy === "img-asc") return sa.count - sb.count || a.name.localeCompare(b.name);
+      if (sortBy === "img-desc") return sb.count - sa.count || a.name.localeCompare(b.name);
+      if (sortBy === "issues-first") return sb.issueScore - sa.issueScore || sa.count - sb.count;
+      if (sortBy === "price-asc") return a.price - b.price;
+      if (sortBy === "price-desc") return b.price - a.price;
+      if (sortBy === "name-asc") return a.name.localeCompare(b.name);
+      return 0;
+    });
+    return out;
+  }, [baseList, statsMap, imgFilter, sortBy]);
+
+  const filterChips: { id: ImageFilter; label: string; count: number; alert?: boolean }[] = [
+    { id: "all", label: "All", count: counts.all },
+    { id: "broken", label: hasScanned ? "Broken" : "Broken (scan)", count: counts.broken, alert: counts.broken > 0 },
+    { id: "invalid", label: "Invalid URL", count: counts.invalid, alert: counts.invalid > 0 },
+    { id: "none", label: "0 Images", count: counts.none, alert: counts.none > 0 },
+    { id: "one", label: "1 Image", count: counts.one },
+    { id: "two", label: "2 Images", count: counts.two },
+    { id: "three", label: "3 Images", count: counts.three },
+    { id: "fourPlus", label: "4+ Images", count: counts.fourPlus },
+  ];
+
   return (
     <>
-      <div className="flex justify-end mb-4">
-        <button
-          onClick={() => setAdding(true)}
-          className="inline-flex items-center gap-2 rounded-none bg-black px-6 py-3 text-[13px] font-bold uppercase tracking-widest text-white hover:bg-gray-900 transition-colors"
-        >
-          <Plus className="h-4 w-4" /> New
-        </button>
+      {/* Top Action Bar (Mobile-friendly 2-button row) */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 mb-4">
+        <div className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.08em] text-[#565957]">
+          Showing <span className="text-[#151919] font-mono">{list.length}</span> of {baseList.length} products
+        </div>
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={scanAllImages}
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-none border border-[#151919] bg-[#eceae7] px-3.5 sm:px-4 py-2.5 text-[11px] sm:text-[12px] font-extrabold uppercase tracking-[0.06em] text-[#151919] hover:bg-[#151919] hover:text-[#eceae7] transition-colors cursor-pointer whitespace-nowrap"
+          >
+            {scanning ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />
+                <span>Stop ({scanProgress.done}/{scanProgress.total})</span>
+              </>
+            ) : (
+              <>
+                <ImageIcon className="h-3.5 w-3.5 shrink-0" />
+                <span>Scan Images</span>
+              </>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => setAdding(true)}
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-none bg-[#151919] px-4 sm:px-5 py-2.5 text-[11px] sm:text-[12px] font-extrabold uppercase tracking-[0.06em] text-[#eceae7] hover:bg-[#4f7fae] transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="h-4 w-4 shrink-0" /> New
+          </button>
+        </div>
       </div>
 
       {adding && (
@@ -290,9 +599,10 @@ function ProductsTab() {
         />
       )}
 
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <div className="relative w-80">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-500" />
+      {/* Search + Category + Sort Controls */}
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
+        <div className="relative col-span-2 sm:w-80">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#565957]" />
           <input
             value={q}
             onChange={(e) => {
@@ -302,98 +612,235 @@ function ProductsTab() {
             onFocus={() => { if (q) setSearchOpen(true); }}
             onBlur={() => setTimeout(() => setSearchOpen(false), 200)}
             placeholder="Search name or team"
-            className="w-full rounded-none border border-gray-300 bg-white py-3 pl-12 pr-4 text-[14px] text-black outline-none focus:border-black transition-colors"
+            className="w-full rounded-none border border-[#b8b5b0] bg-[#eceae7] py-2.5 pl-10 pr-4 text-[13px] text-[#151919] placeholder:text-[#7a7c7b] outline-none focus:border-[#151919] transition-colors"
           />
           {searchOpen && searchOptions.length > 0 && (
-            <div className="absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-none border border-gray-300 bg-white shadow-lg">
+            <div className="absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-none border border-[#d2cfca] bg-[#eceae7] shadow-lg">
               {searchOptions.map(([t, logo]) => (
                 <div
                   key={t}
                   onMouseDown={(e) => { e.preventDefault(); setQ(t); setSearchOpen(false); }}
-                  className="flex cursor-pointer items-center gap-3 px-4 py-3 text-[14px] hover:bg-gray-50 border-b border-gray-100 last:border-0"
+                  className="flex cursor-pointer items-center gap-3 px-4 py-2.5 text-[13px] hover:bg-[#e3e0dc] border-b border-[#d2cfca] last:border-0"
                 >
-                  <img src={logo} alt="" className="h-6 w-6 object-contain" />
+                  <img src={logo} alt="" className="h-5 w-5 object-contain" />
                   <span>{t}</span>
                 </div>
               ))}
             </div>
           )}
         </div>
+
         <select
           value={cat}
           onChange={(e) => setCat(e.target.value as Category | "all")}
-          className="rounded-none border border-gray-300 bg-white px-4 py-3 text-[14px] text-black outline-none focus:border-black transition-colors"
+          className="rounded-none border border-[#b8b5b0] bg-[#eceae7] px-3 py-2.5 text-[12px] sm:text-[13px] font-semibold text-[#151919] outline-none focus:border-[#151919] transition-colors"
         >
-          <option value="all">All categories</option>
+          <option value="all">All Categories</option>
           <option value="football">Football</option>
-          <option value="f1">Formula 1</option>
           <option value="worldcup">World Cup</option>
-          <option value="basketball">Basketball</option>
           <option value="cricket">Cricket</option>
-          <option value="accessories">Accessories</option>
+        </select>
+
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value as ProductSort)}
+          aria-label="Sort products"
+          className="rounded-none border border-[#b8b5b0] bg-[#eceae7] px-3 py-2.5 text-[12px] sm:text-[13px] font-semibold text-[#151919] outline-none focus:border-[#151919] transition-colors"
+        >
+          <option value="default">Sort: Default</option>
+          <option value="img-asc">Images: Low → High</option>
+          <option value="img-desc">Images: High → Low</option>
+          <option value="issues-first">Broken / Invalid First</option>
+          <option value="price-asc">Price: Low → High</option>
+          <option value="price-desc">Price: High → Low</option>
+          <option value="name-asc">Name: A → Z</option>
         </select>
       </div>
 
-      <div className="mt-6 rounded-none border border-gray-300">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-            <tr>
-              <th className="px-4 py-3 text-left">Product</th>
-              <th className="px-4 py-3 text-left">Category</th>
-              <th className="px-4 py-3 text-right">Price</th>
-              <th className="px-4 py-3 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {list.map((p) => (
-              <tr key={p.id} className="border-t border-border/40">
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-3">
-                    <img src={p.images[0]} alt="" className="h-10 w-8 rounded object-cover" />
-                    <div className="min-w-0">
-                      <div className="truncate font-medium">{p.name}</div>
-                      <div className="text-[10px] text-muted-foreground">{p.team}</div>
-                    </div>
+      {/* Image Audit Filter Chips (Scrollable strip on mobile) */}
+      <div className="mt-3 flex items-center gap-1.5 sm:gap-2 overflow-x-auto flex-nowrap sm:flex-wrap pb-1 no-scrollbar">
+        {filterChips.map((chip) => {
+          const active = imgFilter === chip.id;
+          return (
+            <button
+              key={chip.id}
+              type="button"
+              onClick={() => setImgFilter(chip.id)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 border text-[11px] font-bold uppercase tracking-[0.06em] whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                active
+                  ? "border-[#151919] bg-[#151919] text-[#eceae7]"
+                  : chip.alert
+                    ? "border-red-300 bg-red-50 text-[#b42318] hover:border-[#b42318]"
+                    : "border-[#d2cfca] bg-[#eceae7] text-[#151919] hover:border-[#151919]"
+              }`}
+            >
+              <span>{chip.label}</span>
+              <span
+                className={`font-mono text-[10px] px-1 ${
+                  active ? "text-[#eceae7]/80" : chip.alert ? "text-[#b42318]" : "text-[#565957]"
+                }`}
+              >
+                {chip.count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* MOBILE CARD LIST (< md) — Clean touch-friendly layout */}
+      <div className="mt-4 md:hidden space-y-2.5">
+        {list.map((p) => {
+          const stats = statsMap.get(p.id)!;
+          const thumb = stats.validUrls[0];
+          const isBrokenThumb = thumb ? stats.brokenUrls.includes(thumb) : false;
+          return (
+            <div key={p.id} className="border border-[#d2cfca] bg-[#eceae7] p-3 space-y-3">
+              <div className="flex gap-3">
+                <div className="h-16 w-14 shrink-0 bg-[#e3e0dc] border border-[#d2cfca] flex items-center justify-center overflow-hidden">
+                  {thumb && !isBrokenThumb ? (
+                    <img
+                      src={thumb}
+                      alt=""
+                      loading="lazy"
+                      onError={() => markBroken(p.id, thumb)}
+                      className="h-full w-full object-contain p-1"
+                    />
+                  ) : (
+                    <AlertTriangle className="h-5 w-5 text-[#b42318]" />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="text-[13px] font-bold text-[#151919] leading-snug line-clamp-2">
+                    {p.name}
                   </div>
-                </td>
-                <td className="px-4 py-3 text-xs text-muted-foreground">
-                  {CATEGORY_LABEL[p.category]}
-                  
-                  {p.series ? ` · Legends` : ""}
-                </td>
-                <td className="px-4 py-3 text-right">
+                  <div className="text-[11px] font-medium text-[#565957] truncate">
+                    {p.team} · {CATEGORY_LABEL[p.category]}
+                  </div>
+                  <div className="pt-0.5">
+                    <ImageHealthBadge stats={stats} />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#d2cfca]">
+                <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-[#565957]">
+                  <span>₹</span>
                   <input
                     type="number"
                     value={p.price}
                     onChange={(e) => updateProduct(p.id, { price: Number(e.target.value) })}
-                    className="w-24 rounded border border-gray-300 bg-transparent px-2 py-1 text-right font-mono text-xs"
+                    className="w-24 rounded-none border border-[#b8b5b0] bg-white px-2.5 py-1.5 text-left font-mono text-[13px] font-bold text-[#151919]"
                   />
-                </td>
+                </label>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditing(p.id)}
+                    className="inline-flex items-center gap-1 border border-[#151919] px-3 py-1.5 text-[11px] font-bold uppercase text-[#151919] hover:bg-[#151919] hover:text-[#eceae7] transition-colors cursor-pointer"
+                  >
+                    <Pencil className="h-3.5 w-3.5" /> Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => confirm(`Remove ${p.name}?`) && removeProduct(p.id)}
+                    className="inline-flex items-center gap-1 border border-[#d2cfca] px-3 py-1.5 text-[11px] font-bold uppercase text-[#b42318] hover:border-[#b42318] transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+        {list.length === 0 && (
+          <div className="border border-[#d2cfca] p-8 text-center text-xs text-[#565957] font-medium">
+            No products match this filter.
+          </div>
+        )}
+      </div>
 
-                <td className="px-4 py-3 text-right">
-                  <div className="flex justify-end gap-2">
-                    <button
-                      onClick={() => setEditing(p.id)}
-                      className="text-muted-foreground hover:text-black flex items-center gap-1 text-xs font-semibold"
-                      aria-label="Edit"
-                    >
-                      <Pencil className="h-4 w-4" /> Edit
-                    </button>
-                    <button
-                      onClick={() => confirm(`Remove ${p.name}?`) && removeProduct(p.id)}
-                      className="text-muted-foreground hover:text-brand flex items-center gap-1 text-xs font-semibold"
-                      aria-label="Delete"
-                    >
-                      <Trash2 className="h-4 w-4" /> Delete
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
+      {/* DESKTOP TABLE (>= md) */}
+      <div className="mt-4 hidden md:block rounded-none border border-[#d2cfca] overflow-x-auto bg-[#eceae7]">
+        <table className="w-full text-sm">
+          <thead className="bg-[#e3e0dc] border-b border-[#d2cfca] text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-[#565957]">
+            <tr>
+              <th className="px-4 py-3 text-left">Product</th>
+              <th className="px-4 py-3 text-left">Category</th>
+              <th className="px-4 py-3 text-left">Images</th>
+              <th className="px-4 py-3 text-right">Price</th>
+              <th className="px-4 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#d2cfca]">
+            {list.map((p) => {
+              const stats = statsMap.get(p.id)!;
+              const thumb = stats.validUrls[0];
+              const isBrokenThumb = thumb ? stats.brokenUrls.includes(thumb) : false;
+              return (
+                <tr key={p.id} className="hover:bg-[#e3e0dc]/40 transition-colors">
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <div className="h-11 w-9 shrink-0 bg-[#e3e0dc] border border-[#d2cfca] flex items-center justify-center overflow-hidden">
+                        {thumb && !isBrokenThumb ? (
+                          <img
+                            src={thumb}
+                            alt=""
+                            loading="lazy"
+                            onError={() => markBroken(p.id, thumb)}
+                            className="h-full w-full object-contain p-0.5"
+                          />
+                        ) : (
+                          <AlertTriangle className="h-4 w-4 text-[#b42318]" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="truncate font-semibold text-[#151919] max-w-[340px]">{p.name}</div>
+                        <div className="text-[11px] text-[#565957]">{p.team}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 text-xs font-medium text-[#565957] whitespace-nowrap">
+                    {CATEGORY_LABEL[p.category]}
+                    {p.series ? " · Legends" : ""}
+                  </td>
+                  <td className="px-4 py-3">
+                    <ImageHealthBadge stats={stats} />
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <input
+                      type="number"
+                      value={p.price}
+                      onChange={(e) => updateProduct(p.id, { price: Number(e.target.value) })}
+                      className="w-24 rounded-none border border-[#b8b5b0] bg-white px-2.5 py-1 text-right font-mono text-xs font-bold text-[#151919]"
+                    />
+                  </td>
+                  <td className="px-4 py-3 text-right whitespace-nowrap">
+                    <div className="flex justify-end gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setEditing(p.id)}
+                        className="text-[#565957] hover:text-[#151919] flex items-center gap-1 text-xs font-bold cursor-pointer"
+                        aria-label="Edit"
+                      >
+                        <Pencil className="h-3.5 w-3.5" /> Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => confirm(`Remove ${p.name}?`) && removeProduct(p.id)}
+                        className="text-[#565957] hover:text-[#b42318] flex items-center gap-1 text-xs font-bold cursor-pointer"
+                        aria-label="Delete"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" /> Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
             {list.length === 0 && (
               <tr>
-                <td colSpan={4} className="p-8 text-center text-xs text-muted-foreground">
-                  No products match.
+                <td colSpan={5} className="p-8 text-center text-xs text-[#565957]">
+                  No products match this filter.
                 </td>
               </tr>
             )}
@@ -480,7 +927,7 @@ function EditProductDrawer({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="h-full w-full max-w-lg overflow-y-auto border-l border-gray-300 bg-background p-6 shadow-2xl"
+        className="h-full w-full max-w-lg overflow-y-auto border-l border-[#d2cfca] bg-[#eceae7] p-4 sm:p-6 shadow-2xl"
       >
         <div className="flex items-center justify-between">
           <div>
@@ -507,11 +954,8 @@ function EditProductDrawer({
                 className={inputCls}
               >
                 <option value="football">Football</option>
-                <option value="f1">Formula 1</option>
                 <option value="worldcup">World Cup</option>
-                <option value="basketball">Basketball</option>
                 <option value="cricket">Cricket</option>
-                <option value="accessories">Accessories</option>
               </select>
             </Field>
             {f.category !== "accessories" && (
@@ -1090,15 +1534,22 @@ function OrdersTab() {
   const [q, setQ] = useState("");
   const [liveOrders, setLiveOrders] = useState<typeof storeOrders | null>(null);
   const [loading, setLoading] = useState(false);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
   const fetchLiveOrders = async () => {
     setLoading(true);
+    setFetchError(null);
     try {
       const { data, error } = await supabase
         .from("orders")
         .select("*")
         .order("created_at", { ascending: false });
-      if (!error && data) {
+      if (error) {
+        console.error("Failed to load live orders:", error);
+        setFetchError(error.message || "Could not load orders from database.");
+        return;
+      }
+      if (data) {
         setLiveOrders(
           data.map((r: any) => ({
             id: r.id,
@@ -1115,8 +1566,9 @@ function OrdersTab() {
           }))
         );
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error("Failed to load live orders:", e);
+      setFetchError(e?.message || "Could not load orders from database.");
     } finally {
       setLoading(false);
     }
@@ -1172,13 +1624,13 @@ function OrdersTab() {
   return (
     <>
       <div className="flex flex-wrap items-center gap-3 mb-4">
-        <div className="relative">
+        <div className="relative flex-1 min-w-[200px] sm:flex-none">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search order ID, name, email, phone, city"
-            className="w-72 sm:w-80 rounded-none border border-gray-300 bg-transparent py-2 pl-9 pr-4 text-xs outline-none focus:border-black"
+            className="w-full sm:w-80 rounded-none border border-[#b8b5b0] bg-[#eceae7] py-2.5 pl-9 pr-4 text-xs outline-none focus:border-[#151919]"
           />
         </div>
         <button
@@ -1190,12 +1642,18 @@ function OrdersTab() {
         </button>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      {fetchError && (
+        <div className="mb-4 rounded-none border border-red-300 bg-red-50 px-4 py-2.5 text-xs font-semibold text-[#b42318]">
+          Failed to sync orders from Supabase: {fetchError}
+        </div>
+      )}
+
+      <div className="flex gap-1.5 sm:gap-2 overflow-x-auto flex-nowrap sm:flex-wrap pb-1 no-scrollbar">
         {statuses.map((s) => (
           <button
             key={s}
             onClick={() => setFilter(s)}
-            className={`rounded-none border px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] ${filter === s ? "border-black bg-black text-white" : "border-gray-300 text-muted-foreground hover:border-black"}`}
+            className={`rounded-none border px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] whitespace-nowrap shrink-0 cursor-pointer ${filter === s ? "border-[#151919] bg-[#151919] text-[#eceae7]" : "border-[#d2cfca] text-[#565957] hover:border-[#151919]"}`}
           >
             {s.replace("_", " ")} · {stats[s]}
           </button>
@@ -1213,7 +1671,7 @@ function OrdersTab() {
           <div key={o.id} className="rounded-none border border-gray-300 p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-xs">{formatOrderId(o.id)}</span>
                   <span
                     className={`rounded-none border px-2 py-0.5 text-[9px] uppercase tracking-[0.22em] ${STATUS_STYLE[o.status as OrderStatus] || ""}`}
@@ -1271,7 +1729,7 @@ function OrdersTab() {
                     </div>
                     <div className="text-muted-foreground">× {it.qty}</div>
                     <div className="w-20 text-right font-mono">
-                      {formatINR((p?.price ?? 0) * it.qty)}
+                      {formatINR(((p?.price ?? it.price ?? 0) + (it.customName ? 100 : 0)) * it.qty)}
                     </div>
                   </div>
                 );
@@ -1284,7 +1742,8 @@ function OrdersTab() {
               </div>
               {o.discount > 0 && (
                 <div className="text-brand">
-                  <span>B2G1</span> <span className="font-mono">−{formatINR(o.discount)}</span>
+                  <span>{o.payment?.coupon || o.customer?.coupon || "Discount"}</span>{" "}
+                  <span className="font-mono">−{formatINR(o.discount)}</span>
                 </div>
               )}
               <div>
@@ -1321,8 +1780,8 @@ function OrdersTab() {
                     <span className="font-mono">{formatINR(o.payment.paidNow ?? o.total)}</span>
                   </span>
                   {(o.payment.codDue ?? 0) > 0 && (
-                    <span className="text-amber-300">
-                      <span className="text-muted-foreground">COD due</span>{" "}
+                    <span className="text-amber-800 font-semibold">
+                      <span className="text-muted-foreground font-normal">COD due</span>{" "}
                       <span className="font-mono">{formatINR(o.payment.codDue)}</span>
                     </span>
                   )}
@@ -1523,11 +1982,8 @@ function NewProductRow({
             className={inputCls}
           >
             <option value="football">Football</option>
-            <option value="f1">Formula 1</option>
             <option value="worldcup">World Cup</option>
-            <option value="basketball">Basketball</option>
             <option value="cricket">Cricket</option>
-            <option value="accessories">Accessories</option>
           </select>
         </Field>
         
@@ -1944,7 +2400,7 @@ function CategoriesTab() {
                 </div>
               </div>
             </div>
-            <div className="mt-4 grid grid-cols-3 gap-3 border-t border-border/40 pt-4 text-xs">
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-border/40 pt-4 text-xs">
               <div>
                 <div className="text-muted-foreground">Units in stock</div>
                 <div className="mt-1 font-mono">{stock}</div>
@@ -2223,8 +2679,8 @@ function UsersTab() {
       )}
 
       {users !== null && (
-        <div className="mt-6 rounded-none border border-gray-300">
-          <table className="w-full text-sm">
+        <div className="mt-5 rounded-none border border-[#d2cfca] overflow-x-auto bg-[#eceae7]">
+          <table className="w-full min-w-[640px] text-sm">
             <thead className="bg-gray-50 text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
               <tr>
                 <th className="px-4 py-3 text-left">User</th>
@@ -2582,7 +3038,7 @@ function NewKitsTab() {
   return (
     <div className="grid gap-6 md:grid-cols-2">
       <div className="rounded-none border border-gray-300 p-6">
-        <h2 className="font-display text-xl font-bold">Current New 2026/27 Kits</h2>
+        <h2 className="font-display text-xl font-bold">Current 26/27</h2>
         <p className="mt-1 text-xs text-muted-foreground">
           These appear in the mobile hamburger menu (maximum 100).
         </p>
@@ -2919,8 +3375,8 @@ function FeaturedSectionsTab() {
   }, [products, currentIds, selectedSport, search]);
 
   const handleAdd = (id: string) => {
-    if (currentIds.length >= 8) {
-      toast.error("Maximum 8 featured products allowed per category section.");
+    if (currentIds.length >= 15) {
+      toast.error("Maximum 15 featured products allowed per category section.");
       return;
     }
     updateCategoryFeatured(selectedSport, [...currentIds, id]);
@@ -2947,13 +3403,13 @@ function FeaturedSectionsTab() {
       <div>
         <h2 className="font-display text-xl font-bold">Homepage Category Sections</h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          Curate the 4–6 featured kits that appear immediately under each sport's full-width campaign banner on the homepage.
+          Curate up to 15 featured kits per sport for the homepage Runway and Drop 01 sections.
         </p>
       </div>
 
       {/* Category selector pills */}
       <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-3">
-        {(["football", "cricket", "f1", "basketball"] as const).map((sport) => {
+        {(["football", "cricket"] as const).map((sport) => {
           const count = (featured[sport] || []).length;
           const isActive = selectedSport === sport;
           return (
@@ -2988,7 +3444,7 @@ function FeaturedSectionsTab() {
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="font-display text-base font-bold">
-                Featured {sportLabels[selectedSport]} ({selectedProducts.length}/8)
+                Featured {sportLabels[selectedSport]} ({selectedProducts.length}/15)
               </h3>
               <p className="text-[11px] text-muted-foreground mt-0.5">
                 {selectedProducts.length === 0

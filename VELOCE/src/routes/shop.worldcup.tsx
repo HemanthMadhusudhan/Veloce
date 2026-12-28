@@ -8,10 +8,13 @@ export const Route = createFileRoute("/shop/worldcup")({
     meta: [
       { title: categorySeo.worldcup.title },
       { name: "description", content: categorySeo.worldcup.description },
-      { name: "keywords", content: "world cup jerseys india, buy fifa world cup jersey india, argentina 3 star jersey, portugal world cup jersey, brazil world cup kit, messi world cup jersey india" },
       { property: "og:title", content: categorySeo.worldcup.title },
       { property: "og:description", content: categorySeo.worldcup.description },
+      { property: "og:image", content: "https://velocewear.shop/og-image.jpg" },
       { property: "og:url", content: "https://velocewear.shop/shop/worldcup" },
+      { name: "twitter:title", content: categorySeo.worldcup.title },
+      { name: "twitter:description", content: categorySeo.worldcup.description },
+      { name: "twitter:image", content: "https://velocewear.shop/og-image.jpg" },
     ],
   }),
   component: () => (

@@ -16,8 +16,11 @@ import { ShopProvider } from "@/lib/store";
 import { CatalogProvider } from "@/lib/catalog-store";
 import { SiteImagesProvider } from "@/lib/site-images";
 import { TeamsProvider } from "@/lib/teams";
+import { RegionProvider, useRegion } from "@/lib/region";
+import { RegionSwitcherModal } from "@/components/RegionSwitcherModal";
+import { FestivalProvider } from "@/components/FestivalProvider";
+import { FestivalAmbientCanvas } from "@/components/FestivalLayer";
 
-import { SupportBot } from "@/components/SupportBot";
 import { Toaster } from "@/components/ui/sonner";
 import { NotFoundPage } from "@/components/NotFoundPage";
 
@@ -116,41 +119,51 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1" },
-      { title: "Buy Football Jerseys Online India | 1:1 Authentic Player & Fan Kits — Veloce Wear" },
+      { title: "Veloce Wear: Buy Football Jerseys Online from ₹499" },
       {
         name: "description",
         content:
-          "Buy 1:1 authentic football jerseys online in India at Veloce Wear. Official club kits (Real Madrid, Barcelona, Arsenal, Man Utd, Man City, Liverpool, Bayern), retro jerseys, F1 tees & cricket gear. Cash on Delivery & Free Express Shipping PAN India.",
-      },
-      {
-        name: "keywords",
-        content:
-          "football jerseys india, buy football jersey online india, authentic football jerseys india, cheap football jerseys india, real madrid jersey india, barcelona jersey india, arsenal jersey india, manchester united jersey, retro football jerseys india, world cup jerseys india, player version jerseys india, custom football jersey printing india, f1 t shirts india, cricket jerseys india",
+          "Shop 26/27 club, World Cup & retro football jerseys from ₹499 at Veloce Wear. Player version kits, custom printing & free shipping across India.",
       },
       { name: "author", content: "Veloce Wear" },
       { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
-      { name: "theme-color", content: "#ffffff" },
+      { name: "theme-color", content: "#ECEAE7" },
       { property: "og:site_name", content: "Veloce Wear" },
       { property: "og:locale", content: "en_IN" },
-      { property: "og:title", content: "Buy Football Jerseys Online India | 1:1 Authentic Player & Fan Kits — Veloce Wear" },
+      { property: "og:locale:alternate", content: "en_US" },
+      { property: "og:locale:alternate", content: "en_GB" },
+      { property: "og:locale:alternate", content: "en_AU" },
+      { property: "og:locale:alternate", content: "en_CA" },
+      { property: "og:locale:alternate", content: "es_ES" },
+      { property: "og:locale:alternate", content: "fr_FR" },
+      { property: "og:locale:alternate", content: "de_DE" },
+      { property: "og:locale:alternate", content: "pt_BR" },
+      { property: "og:locale:alternate", content: "it_IT" },
+      { property: "og:locale:alternate", content: "ar_AE" },
+      { property: "og:locale:alternate", content: "hi_IN" },
+      { property: "og:title", content: "Veloce Wear: Buy Football Jerseys Online from ₹499" },
       {
         property: "og:description",
         content:
-          "India's #1 destination for 1:1 authentic football jerseys, vintage retro kits, Formula 1 merchandise, and cricket apparel. Free Express Shipping & COD available across India.",
+          "Shop 26/27 club, World Cup & retro football jerseys from ₹499. Player version kits, custom printing, COD & free shipping across India.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://velocewear.shop/logo.png" },
+      { property: "og:image", content: "https://velocewear.shop/og-image.jpg" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
       { property: "og:url", content: "https://velocewear.shop" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@velocewear" },
-      { name: "twitter:image", content: "https://velocewear.shop/logo.png" },
-      { name: "twitter:title", content: "Buy Football Jerseys Online India | 1:1 Authentic Player & Fan Kits — Veloce Wear" },
+      { name: "twitter:image", content: "https://velocewear.shop/og-image.jpg" },
+      { name: "twitter:title", content: "Veloce Wear: Buy Football Jerseys Online from ₹499" },
       {
         name: "twitter:description",
         content:
-          "Shop 1:1 authentic football jerseys, retro kits, F1 tees, and cricket apparel online in India. Cash on Delivery & Free express delivery across all pin codes.",
+          "Shop 26/27 club, World Cup & retro football jerseys from ₹499 with free shipping across India.",
       },
       { name: "google-site-verification", content: "oPzpm4BDpj02pakSqCyZa4EDEF5TlkRyLNyesRTQUI4" },
+      { name: "yandex-verification", content: "1860ac5e8938743b" },
+      { name: "naver-site-verification", content: "3250b2c46f0f48439860f0771adfba6524743201" },
     ],
     links: [
       {
@@ -167,11 +180,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         rel: "preload",
         as: "style",
-        href: "https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@100..900&family=Bodoni+Moda:ital,opsz,wght@1,6..96,400..900&family=Inter:wght@200..700&family=JetBrains+Mono:wght@400;500;700&display=swap",
       },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@100..900&family=Bodoni+Moda:ital,opsz,wght@1,6..96,400..900&family=Inter:wght@200..700&family=JetBrains+Mono:wght@400;500;700&display=swap",
       },
     ],
   }),
@@ -194,19 +207,20 @@ function RootShell({ children }: { children: ReactNode }) {
     }
   }, []);
   
+  const isProductIdRoute = rawPath.startsWith("/product/");
+
   const organizationData = {
     "@context": "https://schema.org",
     "@type": ["Organization", "OnlineStore", "ClothingStore"],
     "name": "Veloce Wear",
-    "legalName": "Veloce Wear Sportswear India",
+    "legalName": "Veloce Wear",
     "url": "https://velocewear.shop",
     "logo": "https://velocewear.shop/logo.png",
-    "image": "https://velocewear.shop/logo.png",
-    "description": "India's premier online sports apparel store for 1:1 authentic football jerseys, retro classics, Formula 1 teamwear, and cricket jerseys with Cash on Delivery & Free express delivery across India.",
-    "priceRange": "₹₹",
-    "currenciesAccepted": "INR",
-    "paymentAccepted": "Cash on Delivery, UPI, Google Pay, PhonePe, Paytm, Credit Card, Debit Card, Net Banking, Veloce Wallet",
-    "telephone": "+91-8000000000",
+    "image": "https://velocewear.shop/og-image.jpg",
+    "description": "Worldwide online sportswear store for match-grade football jerseys, soccer kits, retro classics, World Cup shirts, and custom name & number printing with tracked international delivery.",
+    "priceRange": "₹499–₹1299",
+    "currenciesAccepted": "USD, EUR, GBP, INR, AUD, CAD, AED, USDT, BTC, ETH",
+    "paymentAccepted": "Cryptocurrency (USDT TRC-20, Bitcoin, Ethereum), UPI, Credit Card, Debit Card, Net Banking, Cash on Delivery (India)",
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "MG Road",
@@ -230,24 +244,42 @@ function RootShell({ children }: { children: ReactNode }) {
       "closes": "23:59"
     },
     "areaServed": {
-      "@type": "Country",
-      "name": "India"
+      "@type": "AdministrativeArea",
+      "name": "Worldwide"
     },
     "knowsAbout": [
-      "Football Jerseys India",
+      "Football Jerseys",
+      "Soccer Jerseys",
+      "Football Shirts",
       "Club Football Kits",
       "Retro Football Jerseys",
+      "World Cup Jerseys",
       "Player Version Matchday Jerseys",
       "Custom Name and Number Printing",
-      "Formula 1 Merchandise India",
-      "Cricket Jerseys India"
+      "Cricket Jerseys"
     ],
     "contactPoint": {
       "@type": "ContactPoint",
       "contactType": "Customer Support",
       "email": "help@velocewear.shop",
-      "telephone": "+91-8000000000",
-      "availableLanguage": ["English", "Hindi"]
+      "areaServed": "Worldwide",
+      "availableLanguage": [
+        "English",
+        "Spanish",
+        "French",
+        "German",
+        "Portuguese",
+        "Italian",
+        "Arabic",
+        "Hindi",
+        "Kannada",
+        "Tamil",
+        "Telugu",
+        "Malayalam",
+        "Dutch",
+        "Japanese",
+        "Korean"
+      ]
     },
     "sameAs": [
       "https://t.me/Velocewear",
@@ -259,15 +291,26 @@ function RootShell({ children }: { children: ReactNode }) {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": "Veloce Wear",
-    "alternateName": ["Veloce Wear India", "Veloce Football Jerseys", "Veloce Sportswear"],
+    "alternateName": ["Veloce Football Jerseys", "Veloce Soccer Kits", "Veloce Sportswear"],
     "url": "https://velocewear.shop",
-    "description": "Buy 1:1 authentic football jerseys, retro kits, F1 shirts, and sports apparel online in India.",
+    "inLanguage": "en",
+    "description": "Buy match-grade football jerseys, soccer kits, retro shirts, and World Cup apparel online with worldwide tracked shipping.",
     "potentialAction": {
       "@type": "SearchAction",
       "target": "https://velocewear.shop/search?q={search_term_string}",
       "query-input": "required name=search_term_string"
     }
   };
+
+  const hasRouteBreadcrumb =
+    isProductIdRoute ||
+    rawPath.startsWith("/football/") ||
+    rawPath.startsWith("/worldcup/") ||
+    rawPath.startsWith("/retro/") ||
+    rawPath.startsWith("/cricket/") ||
+    rawPath.startsWith("/badminton/") ||
+    rawPath.startsWith("/teams") ||
+    rawPath === "/under-699";
 
   const breadcrumbData = {
     "@context": "https://schema.org",
@@ -282,12 +325,33 @@ function RootShell({ children }: { children: ReactNode }) {
     ]
   };
 
-  if (location.pathname.startsWith('/shop')) {
+  if (rawPath.startsWith('/shop')) {
     breadcrumbData.itemListElement.push({
       "@type": "ListItem",
       "position": 2,
       "name": "Shop",
       "item": "https://velocewear.shop/shop"
+    });
+  } else if (rawPath === '/new-kits') {
+    breadcrumbData.itemListElement.push({
+      "@type": "ListItem",
+      "position": 2,
+      "name": "26/27 Kits",
+      "item": "https://velocewear.shop/new-kits"
+    });
+  } else if (rawPath === '/player-version') {
+    breadcrumbData.itemListElement.push({
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Player Version",
+      "item": "https://velocewear.shop/player-version"
+    });
+  } else if (rawPath === '/customised') {
+    breadcrumbData.itemListElement.push({
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Customised Jerseys",
+      "item": "https://velocewear.shop/customised"
     });
   }
 
@@ -295,10 +359,17 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
-        <link rel="canonical" href={currentUrl} />
+        {!isProductIdRoute && (
+          <>
+            <link rel="canonical" href={currentUrl} />
+            <link rel="alternate" hrefLang="x-default" href={currentUrl} />
+          </>
+        )}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationData) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteData) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbData) }} />
+        {!hasRouteBreadcrumb && (
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbData) }} />
+        )}
       </head>
       <body>
         {children}
@@ -318,11 +389,12 @@ function ScrollToTop() {
 
 function AnimatedRouteContent() {
   const location = useLocation();
+  const { regionCode, lang } = useRegion();
 
   return (
     <AnimatePresence mode="wait" initial={false}>
       <motion.div
-        key={location.pathname}
+        key={`${location.pathname}-${regionCode}-${lang}`}
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -4 }}
@@ -340,18 +412,23 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <CatalogProvider>
-        <ShopProvider>
-          <SiteImagesProvider>
-            <TeamsProvider>
-              <ScrollToTop />
-              <AnimatedRouteContent />
-              <SupportBot />
-              <Toaster duration={1500} />
-            </TeamsProvider>
-          </SiteImagesProvider>
-        </ShopProvider>
-      </CatalogProvider>
+      <RegionProvider>
+        <FestivalProvider>
+          <CatalogProvider>
+            <ShopProvider>
+              <SiteImagesProvider>
+                <TeamsProvider>
+                  <ScrollToTop />
+                  <AnimatedRouteContent />
+                  <FestivalAmbientCanvas />
+                  <RegionSwitcherModal />
+                  <Toaster duration={1500} />
+                </TeamsProvider>
+              </SiteImagesProvider>
+            </ShopProvider>
+          </CatalogProvider>
+        </FestivalProvider>
+      </RegionProvider>
     </QueryClientProvider>
   );
 }

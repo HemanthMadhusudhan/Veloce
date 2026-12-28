@@ -36,7 +36,7 @@ export function PromoPopup() {
         <Link to="/shop" onClick={close} className="block relative w-full aspect-[3/4]">
           <img
             src={promoImgUrl}
-            alt="Buy 2 Get 1 Free - End of Season Sale"
+            alt="Veloce Wear — Shop Football & Cricket Jerseys"
             className="absolute inset-0 h-full w-full object-cover"
           />
         </Link>

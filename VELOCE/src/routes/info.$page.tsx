@@ -15,7 +15,67 @@ import {
   FileText,
 } from "lucide-react";
 
+const INFO_META: Record<string, { title: string; description: string }> = {
+  about: {
+    title: "About Veloce Wear — Worldwide Football Jersey Store",
+    description: "Learn about Veloce Wear and our mission to deliver match-grade football jerseys and soccer kits to fans worldwide.",
+  },
+  journal: {
+    title: "The Journal — Veloce Wear",
+    description: "Stories, kit drops, and football shirt culture from Veloce Wear.",
+  },
+  sustainability: {
+    title: "Sustainability — Veloce Wear",
+    description: "How Veloce Wear approaches durable sportswear fabrics and responsible packaging.",
+  },
+  careers: {
+    title: "Careers — Veloce Wear",
+    description: "Join the Veloce Wear team building modern football culture worldwide.",
+  },
+  contact: {
+    title: "Contact Veloce Wear — Worldwide Order Support",
+    description: "Get in touch with Veloce Wear customer support for international shipping, sizing, and order enquiries.",
+  },
+  shipping: {
+    title: "Shipping Policy — Worldwide Tracked Delivery | Veloce Wear",
+    description: "Worldwide tracked football jersey delivery in 9–15 days ($2 flat fee) and free 4–5 day express shipping across India.",
+  },
+  returns: {
+    title: "Returns & Exchange Policy — Veloce Wear",
+    description: "4-day easy exchange policy on unworn, unwashed football jerseys with tags attached.",
+  },
+  faq: {
+    title: "Frequently Asked Questions — Veloce Wear",
+    description: "Answers on worldwide shipping, crypto & UPI payments, sizing, custom printing, and exchanges.",
+  },
+  "privacy-policy": {
+    title: "Privacy Policy — Veloce Wear",
+    description: "How Veloce Wear collects, uses, and protects customer information.",
+  },
+  "terms-and-conditions": {
+    title: "Terms & Conditions — Veloce Wear",
+    description: "Terms of service for ordering football jerseys and apparel from Veloce Wear.",
+  },
+  cookies: {
+    title: "Cookie Policy — Veloce Wear",
+    description: "How Veloce Wear uses cookies for language preferences, cart state, and site performance.",
+  },
+};
+
 export const Route = createFileRoute("/info/$page")({
+  head: ({ params }) => {
+    const meta = INFO_META[params.page];
+    return {
+      meta: [
+        { title: meta?.title || "Information — Veloce Wear" },
+        {
+          name: "description",
+          content: meta?.description || "Veloce Wear policies, shipping details, and customer support information.",
+        },
+        { property: "og:url", content: `https://velocewear.shop/info/${params.page}` },
+      ],
+    };
+  },
   component: InfoPage,
 });
 
@@ -31,24 +91,24 @@ const PAGES: Record<
       <div className="space-y-6">
         <p className="text-muted-foreground leading-relaxed">
           Veloce Wear was born from a simple belief — every jersey tells a story. Founded in 2024, we set
-          out to bring premium, authentic football jerseys and Formula 1 merchandise to fans across
+          out to bring premium match-grade football and cricket jerseys to fans across
           India, at prices that don't break the bank.
         </p>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">Our Mission</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
             To make world-class sports merchandise accessible to every passionate fan. We believe
             you shouldn't have to choose between quality and affordability.
           </p>
         </div>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">What Sets Us Apart</h3>
           <ul className="space-y-3 text-sm text-muted-foreground">
             <li className="flex items-start gap-3">
               <span className="mt-1 h-1.5 w-1.5 rounded-full bg-brand shrink-0" />
               <span>
-                <strong className="text-foreground">100% Authentic:</strong> Every jersey is sourced
-                through verified channels and comes with an authenticity guarantee.
+                <strong className="text-foreground">Match-Grade:</strong> Every jersey is crafted
+                through verified channels with consistent matchday quality standards.
               </span>
             </li>
             <li className="flex items-start gap-3">
@@ -75,7 +135,7 @@ const PAGES: Record<
             </li>
           </ul>
         </div>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">Our Team</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
             We're a small, passionate team of sports fans, designers, and logistics experts based in
@@ -92,7 +152,7 @@ const PAGES: Record<
     icon: BookOpen,
     content: () => (
       <div className="space-y-6">
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-3">
+        <div className="kh-glass-panel p-6 space-y-3">
           <div className="text-[10px] uppercase tracking-[0.24em] text-brand">July 2026</div>
           <h3 className="font-display text-lg font-semibold">
             FIFA World Cup 2026 Collection is Here!
@@ -104,7 +164,7 @@ const PAGES: Record<
             pride.
           </p>
         </div>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-3">
+        <div className="kh-glass-panel p-6 space-y-3">
           <div className="text-[10px] uppercase tracking-[0.24em] text-brand">June 2026</div>
           <h3 className="font-display text-lg font-semibold">New Retro Collection Drop</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
@@ -113,22 +173,13 @@ const PAGES: Record<
             premium quality reproductions.
           </p>
         </div>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-3">
+        <div className="kh-glass-panel p-6 space-y-3">
           <div className="text-[10px] uppercase tracking-[0.24em] text-brand">May 2026</div>
           <h3 className="font-display text-lg font-semibold">F1 Season Update: New Team Merch</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
             The 2026 F1 season is heating up! We've added the latest team merchandise from Scuderia
             Ferrari, McLaren, Red Bull Racing, Mercedes-AMG, and Aston Martin. Rep your constructor
             from the grandstand or your living room.
-          </p>
-        </div>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-3">
-          <div className="text-[10px] uppercase tracking-[0.24em] text-brand">April 2026</div>
-          <h3 className="font-display text-lg font-semibold">Buy 2 Get 1 Free — Now Live!</h3>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            Our most-requested deal is finally here. Add 3 jerseys to your cart and the cheapest one
-            is automatically free. Use code B2G1 or just add 3 items — the discount applies
-            automatically. No catch, no fine print.
           </p>
         </div>
       </div>
@@ -145,14 +196,14 @@ const PAGES: Record<
           hand. Here's how we're working to reduce our footprint while delivering the best jerseys
           to you.
         </p>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">🌿 Eco-Friendly Packaging</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
             All our orders are shipped in 100% recyclable packaging. We've eliminated single-use
             plastics from our supply chain and use biodegradable mailers made from cornstarch.
           </p>
         </div>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">♻️ Responsible Sourcing</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
             We partner with manufacturers who prioritise ethical labour practices and sustainable
@@ -160,14 +211,14 @@ const PAGES: Record<
             without compromising on quality.
           </p>
         </div>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">📦 Reduced Carbon Shipping</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
             We consolidate shipments and work with logistics partners who offer carbon-neutral
             delivery options. Our goal is to offset 100% of our shipping emissions by 2027.
           </p>
         </div>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">🤝 Community Giveback</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
             For every 100 jerseys sold, we donate a jersey to underprivileged young athletes through
@@ -188,7 +239,7 @@ const PAGES: Record<
           extraordinary. At Veloce Wear, you won't just work — you'll be part of a team that's changing
           how fans experience merchandise.
         </p>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">Why Veloce Wear?</h3>
           <ul className="space-y-2 text-sm text-muted-foreground">
             <li className="flex items-start gap-3">
@@ -209,7 +260,7 @@ const PAGES: Record<
             </li>
           </ul>
         </div>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">Current Openings</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
             We don't have any specific openings right now, but we're always excited to hear from
@@ -236,24 +287,24 @@ const PAGES: Record<
           support team typically responds within 4–6 hours.
         </p>
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-border/50 bg-card/40 p-6 text-center space-y-3">
+          <div className="kh-glass-panel p-6 text-center space-y-3">
             <Mail className="h-6 w-6 mx-auto text-brand" />
             <h3 className="font-display text-sm font-semibold">Email</h3>
             <p className="text-sm text-muted-foreground">velocewears@gmail.com</p>
           </div>
-          <div className="rounded-2xl border border-border/50 bg-card/40 p-6 text-center space-y-3">
+          <div className="kh-glass-panel p-6 text-center space-y-3">
             <Phone className="h-6 w-6 mx-auto text-brand" />
             <h3 className="font-display text-sm font-semibold">Phone</h3>
             <p className="text-sm text-muted-foreground">+91 98765 43210</p>
             <p className="text-[11px] text-muted-foreground">Mon–Sat, 10am–7pm IST</p>
           </div>
-          <div className="rounded-2xl border border-border/50 bg-card/40 p-6 text-center space-y-3">
+          <div className="kh-glass-panel p-6 text-center space-y-3">
             <MapPin className="h-6 w-6 mx-auto text-brand" />
             <h3 className="font-display text-sm font-semibold">Address</h3>
             <p className="text-sm text-muted-foreground">Veloce Wear HQ, Mumbai, Maharashtra, India</p>
           </div>
         </div>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">Quick Help</h3>
           <ul className="space-y-2 text-sm text-muted-foreground">
             <li>
@@ -283,7 +334,7 @@ const PAGES: Record<
     icon: Truck,
     content: () => (
       <div className="space-y-6">
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">Shipping Rates</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -309,21 +360,21 @@ const PAGES: Record<
             </table>
           </div>
         </div>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">Delivery Areas</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
             We deliver across all of India including metros, tier-2, and tier-3 cities. Remote areas
             may take 1–2 extra business days.
           </p>
         </div>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">COD Available</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
             Pay a small ₹80 prepaid charge online at checkout to confirm your order, and pay the
             remaining balance in cash when your order is delivered.
           </p>
         </div>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">Order Tracking</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
             Once your order ships, you'll receive an email and SMS with a tracking link. You can
@@ -339,7 +390,7 @@ const PAGES: Record<
     icon: RotateCcw,
     content: () => (
       <div className="space-y-6">
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">4-Day Easy Exchange</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
             Not the right size? No worries! You can exchange your jersey within 4 days of delivery.
@@ -347,7 +398,7 @@ const PAGES: Record<
             attached.
           </p>
         </div>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">How to Exchange</h3>
           <ol className="space-y-3 text-sm text-muted-foreground list-decimal list-inside">
             <li>
@@ -364,7 +415,7 @@ const PAGES: Record<
             </li>
           </ol>
         </div>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">Non-Exchangeable Items</h3>
           <ul className="space-y-2 text-sm text-muted-foreground">
             <li className="flex items-start gap-3">
@@ -381,7 +432,7 @@ const PAGES: Record<
             </li>
           </ul>
         </div>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">Refund Policy</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
             We currently offer exchanges only (no direct refunds). If the same product isn't
@@ -399,16 +450,12 @@ const PAGES: Record<
       <div className="space-y-4">
         {[
           {
-            q: "Are your jerseys authentic?",
-            a: "Yes! All our jerseys are 100% authentic player-version quality. We source directly from verified manufacturers and each piece comes with an authenticity guarantee.",
+            q: "What quality are your jerseys?",
+            a: "All our jerseys are match-grade quality with breathable athletic fabric, clean stitching, and heat-pressed or embroidered crests.",
           },
           {
             q: "What does 'Player Version' mean?",
             a: "Player-version jerseys are made with the same premium fabric and fit used by professional athletes. They feature tighter fits, better moisture-wicking technology, and higher quality printing compared to fan versions.",
-          },
-          {
-            q: "How does 'Buy 2 Get 1 Free' work?",
-            a: "Simply add 3 or more jerseys to your cart. The cheapest one will automatically be free — no coupon code needed (though B2G1 auto-applies). The discount shows at checkout.",
           },
           {
             q: "Can I customise my jersey with a name and number?",
@@ -439,7 +486,7 @@ const PAGES: Record<
             a: "Once your order ships, you'll receive an email and SMS with a tracking link. You can track it in real-time through our delivery partner's website.",
           },
         ].map((item, i) => (
-          <div key={i} className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-2">
+          <div key={i} className="kh-glass-panel p-6 space-y-2">
             <h3 className="font-display text-sm font-semibold">{item.q}</h3>
             <p className="text-sm text-muted-foreground leading-relaxed">{item.a}</p>
           </div>
@@ -456,13 +503,13 @@ const PAGES: Record<
         <p className="text-muted-foreground leading-relaxed">
           At Veloce Wear, we are committed to protecting your privacy and ensuring that your personal data is handled safely and responsibly.
         </p>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">Information Collection</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
             We collect information when you register, place an order, subscribe to our newsletter, or fill out a form. This may include your name, email address, phone number, and shipping address.
           </p>
         </div>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">Data Protection</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
             We implement a variety of security measures to maintain the safety of your personal information when you place an order or enter, submit, or access your personal information.
@@ -480,13 +527,13 @@ const PAGES: Record<
         <p className="text-muted-foreground leading-relaxed">
           By accessing and using Veloce Wear, you accept and agree to be bound by the terms and provision of this agreement.
         </p>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">Use of the Site</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
             You may use the site for personal and lawful purposes only. You must not use the site in any way that causes, or may cause, damage to the site or impairment of the availability or accessibility of the site.
           </p>
         </div>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">Product Information</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
             We make every effort to display as accurately as possible the colors and images of our products. However, we cannot guarantee that your computer monitor's display of any color will be accurate.
@@ -504,13 +551,13 @@ const PAGES: Record<
         <p className="text-muted-foreground leading-relaxed">
           Our website uses cookies to enhance your browsing experience and provide personalized content.
         </p>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">What are Cookies?</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
             Cookies are small files that a site or its service provider transfers to your computer's hard drive through your Web browser (if you allow) that enables the site's or service provider's systems to recognize your browser and capture and remember certain information.
           </p>
         </div>
-        <div className="rounded-2xl border border-border/50 bg-card/40 p-6 space-y-4">
+        <div className="kh-glass-panel p-6 space-y-4">
           <h3 className="font-display text-lg font-semibold">Managing Cookies</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
             You can choose to have your computer warn you each time a cookie is being sent, or you can choose to turn off all cookies. You do this through your browser settings.

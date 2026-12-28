@@ -1,18 +1,28 @@
 import { createFileRoute, Link, useNavigate, useLocation } from "@tanstack/react-router";
-import { 
-  ShoppingBag, Trash2, ArrowLeft, Plus, Minus, Check, 
+import {
+  ShoppingBag, Trash2, ArrowLeft, Plus, Minus, Check,
   MapPin, CreditCard, ShieldCheck, ChevronDown, ChevronRight,
   Truck, Ticket, AlertCircle, Loader2, Sparkles, Wallet,
   Banknote, Heart, Percent, Info, Lock, RefreshCw, CheckCircle2,
   ShieldAlert
 } from "lucide-react";
 import { useState, useMemo, useEffect, useRef } from "react";
+import { scrollToSection } from "@/lib/scroll";
 import { useShop, type Order } from "@/lib/store";
 import { useCatalog } from "@/lib/catalog-store";
 import { computeCart } from "@/lib/pricing";
-import { ProductCard } from "@/components/ProductCard";
+import { useRegion } from "@/lib/region";
+import { pickRelatedProducts, useRecommendationSeed } from "@/lib/recommendations";
+import { formatFlatShippingINR, formatINR, formatOrderTotal } from "@/lib/format";
+import { POSTAL_RULES, validatePostalCode, lookupPostalCode } from "@/lib/postal";
+import { ProductCard, ProductCardMedia } from "@/components/ProductCard";
 import { OrderReceiptPrinter } from "@/components/ReceiptPrinter";
 import { createRazorpayOrder, verifyRazorpayPayment } from "@/lib/razorpay";
+import { CryptoGateway } from "@/components/CryptoGateway";
+import { verifyCryptoTx, type CryptoCoin } from "@/lib/crypto";
+import { INTL_SHIPPING_INR_BASE } from "@/lib/format";
+import { useSalesOffers, type SaleOfferItem } from "@/lib/sales-offers";
+import { useFestival } from "@/components/FestivalProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { SiteChrome } from "@/components/chrome";
@@ -45,19 +55,21 @@ export const Route = createFileRoute("/checkout")({
 });
 
 function CheckoutPage() {
-  const { 
-    cart, clearCart, placeOrder, userEmail, userId, updateProfile, profile, 
-    orders, updateQty, removeFromCart, addToCart, wishlist, toggleWishlist, addWalletBalance 
+  const {
+    cart, clearCart, placeOrder, userEmail, userId, updateProfile, profile,
+    orders, updateQty, removeFromCart, addToCart, wishlist, toggleWishlist, addWalletBalance
   } = useShop();
   const { getById, products, deductStock } = useCatalog();
+  const { region, regionCode, isIndia, showCricket } = useRegion();
+  const postalRule = POSTAL_RULES[regionCode] || POSTAL_RULES.WORLD;
   const nav = useNavigate();
   const search = Route.useSearch() as { step?: string };
 
   // 4 steps synced with URL: "cart" | "select_address" | "address" | "payment"
-  const step: "cart" | "select_address" | "address" | "payment" = 
+  const step: "cart" | "select_address" | "address" | "payment" =
     search.step === "payment" ? "payment" :
-    search.step === "select_address" ? "select_address" :
-    search.step === "address" ? "address" : "cart";
+      search.step === "select_address" ? "select_address" :
+        search.step === "address" ? "address" : "cart";
 
   const setStep = (newStep: "cart" | "select_address" | "address" | "payment") => {
     nav({
@@ -70,7 +82,7 @@ function CheckoutPage() {
     if (step === "payment") {
       setStep("select_address");
     } else if (step === "address") {
-      setStep("select_address");
+      setStep(hasStoredAddress ? "select_address" : "cart");
     } else if (step === "select_address") {
       setStep("cart");
     } else {
@@ -80,24 +92,37 @@ function CheckoutPage() {
 
   // Scroll to top whenever step changes
   useEffect(() => {
-    window.scrollTo(0, 0);
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
   }, [step]);
 
   // Dual-Button Sync: Track in-page actual buttons across all checkout steps
   const [showStickyCart, setShowStickyCart] = useState(false);
   const [showStickyAddress, setShowStickyAddress] = useState(false);
   const [showStickyPayment, setShowStickyPayment] = useState(false);
+  const [shippingInfoOpen, setShippingInfoOpen] = useState(false);
 
-  // Dynamic estimated delivery date (4 days ahead of current date)
+  // Dynamic estimated delivery date range (India: 4–5 days, International: 9–15 days)
   const estimatedDeliveryDate = useMemo(() => {
-    const d = new Date();
-    d.setDate(d.getDate() + 4);
-    return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
-  }, []);
+    const minDays = isIndia ? 4 : 9;
+    const maxDays = isIndia ? 5 : 15;
+    const start = new Date();
+    start.setDate(start.getDate() + minDays);
+    const end = new Date();
+    end.setDate(end.getDate() + maxDays);
+    const fmt = (d: Date) =>
+      d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+    return `${fmt(start)} – ${fmt(end)}`;
+  }, [isIndia]);
 
   const inlineProceedRef = useRef<HTMLButtonElement>(null);
   const inlineAddressProceedRef = useRef<HTMLButtonElement>(null);
   const inlinePaymentPayRef = useRef<HTMLButtonElement>(null);
+  const cryptoSectionRef = useRef<HTMLDivElement>(null);
+  const offersSectionRef = useRef<HTMLDivElement>(null);
+  const promoMobileRef = useRef<HTMLDivElement>(null);
+  const promoDesktopRef = useRef<HTMLDivElement>(null);
+  const shippingInfoRef = useRef<HTMLDivElement>(null);
 
   // Cart Step Sync
   useEffect(() => {
@@ -176,19 +201,38 @@ function CheckoutPage() {
   const [isDetectingPincode, setIsDetectingPincode] = useState(false);
   const [pincodeStatus, setPincodeStatus] = useState<"idle" | "detecting" | "valid" | "invalid">("idle");
 
-  // Payment method: "prepaid" (UPI/Cards) | "wallet" | "cod"
-  const [paymentOption, setPaymentOption] = useState<"prepaid" | "wallet" | "cod">("prepaid");
+  // Payment method: "prepaid" (UPI/Cards) | "wallet" | "cod" (India only) | "crypto"
+  const [paymentOption, setPaymentOption] = useState<"prepaid" | "wallet" | "cod" | "crypto">("prepaid");
+  const [cryptoCoin, setCryptoCoin] = useState<CryptoCoin>("USDT");
+  const [cryptoTxid, setCryptoTxid] = useState("");
+  const [cryptoVerifiedMsg, setCryptoVerifiedMsg] = useState<string | null>(null);
+  const [cryptoErrorMsg, setCryptoErrorMsg] = useState<string | null>(null);
+  const [cryptoVerifiedTxid, setCryptoVerifiedTxid] = useState<string | null>(null);
+
+  // Address hydration guard so saved addresses aren't bounced to "address" before loading
+  const [addressHydrated, setAddressHydrated] = useState(false);
+
+  // Guard: International checkout is crypto-only (Razorpay international cards require IEC)
+  useEffect(() => {
+    if (!isIndia && paymentOption !== "crypto") {
+      setPaymentOption("crypto");
+    }
+  }, [isIndia, paymentOption]);
 
   // Accordion states
   const [offersExpanded, setOffersExpanded] = useState(false);
   const [priceExpanded, setPriceExpanded] = useState(true);
   const [promoExpanded, setPromoExpanded] = useState(false);
 
+  // Sales offers & coupons
+  const { findCoupon } = useSalesOffers();
+  const { activeFestival, checkFestivalCoupon } = useFestival();
+  const [appliedCustomOffer, setAppliedCustomOffer] = useState<SaleOfferItem | null>(null);
   // Promo code
   const [appliedCoupon, setAppliedCoupon] = useState("");
   const [couponInput, setCouponInput] = useState("");
 
-  const hasStoredAddress = Boolean(contactName?.trim() && contactPhone?.trim() && pincode?.trim() && (houseNo?.trim() || roadName?.trim()));
+  const hasStoredAddress = Boolean(contactName?.trim() && contactPhone?.trim() && (postalRule.optional || pincode?.trim()) && (houseNo?.trim() || roadName?.trim()));
 
   const handleProceedFromCart = () => {
     if (!userId) {
@@ -209,60 +253,258 @@ function CheckoutPage() {
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
 
   const isFirstOrder = useMemo(() => orders.length === 0, [orders]);
+  const customOfferForPricing = useMemo(() => {
+    if (!appliedCustomOffer || (appliedCustomOffer.prepaidOnly && paymentOption === "cod")) return null;
+    return {
+      code: appliedCustomOffer.couponCode || "",
+      discountType: appliedCustomOffer.discountType || "percentage",
+      discountValue: appliedCustomOffer.discountValue || 0,
+      maxDiscount: appliedCustomOffer.maxDiscount,
+    };
+  }, [appliedCustomOffer, paymentOption]);
+
   const totals = useMemo(
-    () => computeCart(cart, getById, appliedCoupon, isFirstOrder),
-    [cart, getById, appliedCoupon, isFirstOrder]
+    () =>
+      computeCart(
+        cart,
+        getById,
+        appliedCoupon,
+        isFirstOrder,
+        customOfferForPricing,
+        isIndia,
+      ),
+    [cart, getById, appliedCoupon, isFirstOrder, customOfferForPricing, isIndia],
   );
 
-  const { lines, subtotal, discount, total } = totals;
+  const { lines, subtotal, discount, shipping, total } = totals;
 
   // Wallet balance
   const walletBalance = profile?.walletBalance ?? 0;
 
-  // Prepaid 10% discount
-  const prepaidDiscount = paymentOption === "prepaid" ? Math.round((subtotal - discount) * 0.10) : 0;
-  
+  // Prepaid 10% discount (applied when prepaid is chosen and no custom percentage coupon is active)
+  const prepaidDiscount = paymentOption === "prepaid" && !appliedCustomOffer ? Math.round((subtotal - discount) * 0.10) : 0;
+
   // Wallet deduction
   const basePayable = Math.max(0, total - prepaidDiscount);
   const walletUsed = paymentOption === "wallet" ? Math.min(walletBalance, basePayable) : 0;
-  
+
   // Final amount to pay
   const finalPayable = Math.max(0, basePayable - walletUsed);
 
-  // Related products generated dynamically when cart changes
+  // Full price & savings breakdown for all Order Summary panels
+  const mrpTotal = useMemo(
+    () =>
+      lines.reduce((sum, { item, product: p }) => {
+        const customFee = item.customName ? 100 : 0;
+        const unitMrp = (p.compareAt && p.compareAt > p.price ? p.compareAt : p.price) + customFee;
+        return sum + unitMrp * item.qty;
+      }, 0),
+    [lines],
+  );
+  const productDiscount = Math.max(0, mrpTotal - subtotal);
+  const itemCount = useMemo(() => lines.reduce((sum, l) => sum + l.item.qty, 0), [lines]);
+
+  const renderOrderSummaryBreakdown = ({
+    includePayment = false,
+    totalLabel = "Total Payable",
+  }: {
+    includePayment?: boolean;
+    totalLabel?: string;
+  } = {}) => {
+    const appliedPrepaid = includePayment && paymentOption === "prepaid" ? prepaidDiscount : 0;
+    const appliedWallet = includePayment && paymentOption === "wallet" ? walletUsed : 0;
+    const totalSavings = productDiscount + discount + appliedPrepaid;
+    const payableAmount = includePayment ? finalPayable : total;
+
+    return (
+      <div className={`${includePayment ? "space-y-3 text-[14.5px]" : "space-y-2.5 text-[14px]"} font-semibold text-gray-700`}>
+        {productDiscount > 0 && (
+          <>
+            <div className="flex justify-between">
+              <span>Total MRP ({itemCount} {itemCount === 1 ? "item" : "items"})</span>
+              <span className="font-mono text-[#565957] line-through">{formatINR(mrpTotal)}</span>
+            </div>
+            <div className="flex justify-between text-[#0fa958]">
+              <span>Product Discount</span>
+              <span className="font-mono font-bold">- {formatINR(productDiscount)}</span>
+            </div>
+          </>
+        )}
+
+        <div className="flex justify-between">
+          <span>Bag Total ({itemCount} {itemCount === 1 ? "item" : "items"})</span>
+          <span className="font-bold font-mono text-[#151919]">{formatINR(subtotal)}</span>
+        </div>
+
+        {(appliedCoupon || discount > 0) && (
+          <div className="flex justify-between items-center gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span>Coupon</span>
+              {appliedCoupon && (
+                <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 bg-[#e2ece7] border border-[#b8cfc4] text-[#0fa958] truncate">
+                  {appliedCoupon}
+                </span>
+              )}
+            </div>
+            <span className="font-mono font-bold text-[#0fa958] shrink-0">
+              {discount > 0 ? `- ${formatINR(discount)}` : "Applied"}
+            </span>
+          </div>
+        )}
+
+        {appliedPrepaid > 0 && (
+          <div className="flex justify-between text-[#0fa958] font-bold">
+            <span>10% Prepaid Offer</span>
+            <span className="font-mono">- {formatINR(appliedPrepaid)}</span>
+          </div>
+        )}
+
+        {appliedWallet > 0 && (
+          <div className="flex justify-between text-[#0fa958] font-bold">
+            <span>Wallet Balance Applied</span>
+            <span className="font-mono">- {formatINR(appliedWallet)}</span>
+          </div>
+        )}
+
+        <div>
+          <div className="flex justify-between">
+            <div className="flex items-center gap-1.5">
+              <span>Shipping Charges</span>
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !shippingInfoOpen;
+                  setShippingInfoOpen(next);
+                  if (next) scrollToSection(shippingInfoRef.current, { offset: 96, delayMs: 50 });
+                }}
+                aria-label="Shipping charges details"
+                aria-expanded={shippingInfoOpen}
+                className="text-[#7a7c7b] hover:text-[#151919] transition-colors cursor-pointer p-0.5 -m-0.5"
+              >
+                <Info className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <div className="flex items-center gap-1.5">
+              {isIndia ? (
+                <>
+                  <span className="text-[#7a7c7b] line-through font-mono text-[13px]">₹99</span>
+                  <span className="text-[#0fa958] font-bold">FREE</span>
+                </>
+              ) : (
+                <span className="text-[#151919] font-mono font-bold">
+                  {formatFlatShippingINR(region.shippingINR)}
+                </span>
+              )}
+            </div>
+          </div>
+          {shippingInfoOpen && (
+            <div ref={shippingInfoRef} className="mt-2 border border-[#d2cfca] bg-[#eceae7] p-3 text-[12px] font-medium text-[#565957] leading-relaxed">
+              {isIndia ? (
+                <>
+                  <div className="font-bold text-[#151919] mb-0.5">Free Pan-India Express Shipping</div>
+                  <p>The standard ₹99 delivery fee is waived on all India orders. Estimated delivery by {estimatedDeliveryDate}.</p>
+                </>
+              ) : (
+                <>
+                  <div className="font-bold text-[#151919] mb-0.5">Flat International Shipping ($2 USD)</div>
+                  <p>{region.shippingNote}. Free shipping is available in India only.</p>
+                </>
+              )}
+              <Link
+                to="/info/$page"
+                params={{ page: "shipping" }}
+                className="inline-block mt-1.5 font-bold text-[#151919] underline hover:text-[#4f7fae]"
+              >
+                View Shipping Policy
+              </Link>
+            </div>
+          )}
+        </div>
+
+        {includePayment && paymentOption === "cod" ? (
+          <>
+            <div className="border-t border-[#d2cfca] pt-2.5 flex justify-between items-center font-bold text-[15px] text-[#151919]">
+              <span>COD Advance (Pay Now)</span>
+              <span className="font-mono text-[#4f7fae]">₹80</span>
+            </div>
+            <div className="flex justify-between font-medium text-[#565957] text-[12.5px]">
+              <span>Balance Due on Delivery</span>
+              <span className="font-mono font-bold text-[#151919]">
+                {formatINR(Math.max(0, subtotal - discount - 80))}
+              </span>
+            </div>
+          </>
+        ) : includePayment && paymentOption === "wallet" && finalPayable > 0 ? (
+          <div className="border-t border-[#d2cfca] pt-2.5 flex justify-between items-center font-bold text-[16px] text-[#151919]">
+            <span>Remaining via Razorpay</span>
+            <span className="font-mono text-[#4f7fae]">{formatOrderTotal(finalPayable, shipping)}</span>
+          </div>
+        ) : (
+          <div className="border-t border-[#d2cfca] pt-2.5 flex justify-between items-center font-bold text-[16px] text-[#151919]">
+            <span>{totalLabel}</span>
+            <span className="font-mono">
+              {includePayment && paymentOption === "wallet" && finalPayable === 0
+                ? `${formatFlatShippingINR(0)} (Wallet Paid)`
+                : formatOrderTotal(payableAmount, shipping)}
+            </span>
+          </div>
+        )}
+
+        {totalSavings > 0 && (
+          <div className="bg-[#e2ece7] border border-[#b8cfc4] px-3 py-1.5 text-[11.5px] font-bold text-[#0fa958] text-center">
+            You save {formatINR(totalSavings)} on this order
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // Diverse, fresh recommendations per visitor & cart state (never repeating the same club)
+  const cartRecKey = useMemo(() => cart.map((c) => c.id).sort().join("|") || "empty-cart", [cart]);
+  const recSeed = useRecommendationSeed(cartRecKey);
   const relatedProducts = useMemo(() => {
     const inCartIds = new Set(cart.map((c) => c.id));
-    const available = products.filter((p) => !inCartIds.has(p.id));
-    return available.slice(0, 4);
-  }, [products, cart]);
+    const cartTeams = lines.map((l) => l.product.team || "").filter(Boolean);
+    const cartCats = lines.map((l) => l.product.category).filter(Boolean);
+    return pickRelatedProducts(products, {
+      count: 4,
+      excludeIds: inCartIds,
+      preferCategories: cartCats,
+      excludeTeams: cartTeams,
+      showCricket,
+      seed: recSeed,
+      mixCategories: true,
+    });
+  }, [products, cart, lines, showCricket, recSeed]);
 
-  // Load address from profile or localStorage on mount
+  // Load address from profile or localStorage on mount without overwriting user edits
   useEffect(() => {
     if (profile) {
-      if (profile.fullName && !contactName) setContactName(profile.fullName);
-      if (profile.phone && !contactPhone) setContactPhone(profile.phone);
-      if (profile.addressLine1 && !houseNo) setHouseNo(profile.addressLine1);
-      if (profile.addressLine2 && !roadName) setRoadName(profile.addressLine2);
-      if (profile.city && !cityName) setCityName(profile.city);
-      if (profile.state && !stateName) setStateName(profile.state);
-      if (profile.postalCode && !pincode) setPincode(profile.postalCode);
+      if (profile.fullName) setContactName((prev) => prev || profile.fullName || "");
+      if (profile.phone) setContactPhone((prev) => prev || profile.phone || "");
+      if (profile.addressLine1) setHouseNo((prev) => prev || profile.addressLine1 || "");
+      if (profile.addressLine2) setRoadName((prev) => prev || profile.addressLine2 || "");
+      if (profile.city) setCityName((prev) => prev || profile.city || "");
+      if (profile.state) setStateName((prev) => prev || profile.state || "");
+      if (profile.postalCode) setPincode((prev) => prev || profile.postalCode || "");
     } else {
       try {
         const saved = localStorage.getItem("veloce_shipping_address");
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (parsed.pincode) setPincode(parsed.pincode);
-          if (parsed.houseNo) setHouseNo(parsed.houseNo);
-          if (parsed.roadName) setRoadName(parsed.roadName);
-          if (parsed.cityName) setCityName(parsed.cityName);
-          if (parsed.stateName) setStateName(parsed.stateName);
-          if (parsed.contactName) setContactName(parsed.contactName);
-          if (parsed.contactPhone) setContactPhone(parsed.contactPhone);
+          if (parsed.pincode) setPincode((prev) => prev || parsed.pincode);
+          if (parsed.houseNo) setHouseNo((prev) => prev || parsed.houseNo);
+          if (parsed.roadName) setRoadName((prev) => prev || parsed.roadName);
+          if (parsed.cityName) setCityName((prev) => prev || parsed.cityName);
+          if (parsed.stateName) setStateName((prev) => prev || parsed.stateName);
+          if (parsed.contactName) setContactName((prev) => prev || parsed.contactName);
+          if (parsed.contactPhone) setContactPhone((prev) => prev || parsed.contactPhone);
         }
-      } catch (e) {
+      } catch {
         // ignore
       }
     }
+    setAddressHydrated(true);
   }, [profile]);
 
   // Synchronize and clamp existing cart item quantities against current live stock
@@ -284,53 +526,173 @@ function CheckoutPage() {
     });
   }, [cart, getById, updateQty]);
 
-  // If user is on select_address but has no stored address, show address adding form first
+  // Auto-remove prepaid-only coupon if user switches to COD
   useEffect(() => {
-    if (step === "select_address" && !hasStoredAddress) {
+    if (paymentOption === "cod" && appliedCustomOffer?.prepaidOnly) {
+      toast.warning(`Coupon "${appliedCoupon}" was removed because it is only valid on Prepaid orders.`);
+      setAppliedCoupon("");
+      setAppliedCustomOffer(null);
+    }
+  }, [paymentOption, appliedCustomOffer, appliedCoupon]);
+
+  // If user is on select_address after hydration with no stored address, show address form first
+  useEffect(() => {
+    if (addressHydrated && step === "select_address" && !hasStoredAddress) {
       setStep("address");
     }
-  }, [step, hasStoredAddress]);
+  }, [addressHydrated, step, hasStoredAddress]);
 
-  // Handle Indian Postal Pincode Auto-detection (6 digits)
+  // Region-aware Postal / PIN / ZIP Code Auto-verification & City/State lookup
   useEffect(() => {
     const cleanPin = pincode.trim();
-    if (cleanPin.length === 6 && /^[1-9][0-9]{5}$/.test(cleanPin)) {
-      setIsDetectingPincode(true);
-      setPincodeStatus("detecting");
-      fetch(`https://api.postalpincode.in/pincode/${cleanPin}`)
-        .then((res) => res.json())
-        .then((data) => {
-          if (Array.isArray(data) && data[0]?.Status === "Success" && data[0]?.PostOffice?.length > 0) {
-            const po = data[0].PostOffice[0];
-            setCityName(po.District || po.Block || po.Circle || "");
-            setStateName(po.State || "");
-            setPincodeStatus("valid");
-            setAddressErrors((prev) => {
-              const copy = { ...prev };
-              delete copy.pincode;
-              return copy;
-            });
-          } else {
-            setPincodeStatus("invalid");
-          }
-        })
-        .catch(() => {
-          setPincodeStatus("idle");
-        })
-        .finally(() => {
-          setIsDetectingPincode(false);
-        });
-    } else if (cleanPin.length > 0 && cleanPin.length < 6) {
+    if (!cleanPin) {
       setPincodeStatus("idle");
+      return;
     }
-  }, [pincode]);
+    const validationErr = validatePostalCode(cleanPin, regionCode);
+    if (validationErr) {
+      setPincodeStatus("idle");
+      return;
+    }
 
-  const handleApplyCoupon = (e: React.FormEvent) => {
+    let cancelled = false;
+    setIsDetectingPincode(true);
+    setPincodeStatus("detecting");
+    lookupPostalCode(cleanPin, regionCode)
+      .then((res) => {
+        if (cancelled || !res) return;
+        if (res.valid) {
+          if (res.city) setCityName(res.city);
+          if (res.state) setStateName(res.state);
+          setPincodeStatus("valid");
+          setAddressErrors((prev) => {
+            const copy = { ...prev };
+            delete copy.pincode;
+            return copy;
+          });
+        } else {
+          setPincodeStatus("invalid");
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setPincodeStatus("idle");
+      })
+      .finally(() => {
+        if (!cancelled) setIsDetectingPincode(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [pincode, regionCode]);
+
+  const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
     const code = couponInput.trim().toUpperCase();
     if (!code) return;
-    if (code === "B2G1" || code === "SAVE10" || code === "VELOCE500" || code === "FIRST10" || code === "MATCHDAY") {
+
+    // 1. Check custom admin-configured sales & combo coupons
+    const customOffer = findCoupon(code);
+    if (customOffer) {
+      // Rule A: Prepaid only restriction
+      if (customOffer.prepaidOnly && paymentOption === "cod") {
+        toast.error(`Coupon "${code}" is only valid on Prepaid (UPI / Cards) orders. Select UPI / Cards to use this coupon.`);
+        return;
+      }
+
+      // Rule B: Once per account restriction
+      if (customOffer.oncePerAccount) {
+        if (!userId) {
+          toast.error(`Coupon "${code}" is exclusive to registered accounts. Please sign in to apply.`, {
+            action: {
+              label: "Sign In",
+              onClick: () => nav({ to: "/login", search: { redirect: "/checkout" } as any }),
+            },
+          });
+          return;
+        }
+
+        // Check already loaded user orders
+        const usedInLoadedOrders = (orders || []).some((o) => {
+          if (o.status === "cancelled") return false;
+          const ordCoupon = ((o.payment as any)?.coupon || (o.customer as any)?.coupon || "").trim().toUpperCase();
+          return ordCoupon === code;
+        });
+
+        if (usedInLoadedOrders) {
+          toast.error(`Coupon "${code}" has already been used on your account. Each account can only redeem this offer once.`);
+          return;
+        }
+
+        // Live check against Supabase orders database table
+        try {
+          const { data: dbOrders } = await supabase
+            .from("orders")
+            .select("id, payment, customer, status")
+            .eq("user_id", userId)
+            .neq("status", "cancelled");
+
+          const usedInDb = (dbOrders || []).some((o: any) => {
+            const ordCoupon = (o.payment?.coupon || o.customer?.coupon || "").trim().toUpperCase();
+            return ordCoupon === code;
+          });
+
+          if (usedInDb) {
+            toast.error(`Coupon "${code}" has already been used on your account. Each account can only redeem this offer once.`);
+            return;
+          }
+        } catch (dbErr) {
+          console.warn("Coupon redemption check error:", dbErr);
+        }
+      }
+
+      // Rule C: Minimum order subtotal check
+      if (customOffer.minOrderValue && subtotal < customOffer.minOrderValue) {
+        toast.error(`Minimum order amount for coupon "${code}" is ₹${customOffer.minOrderValue.toLocaleString("en-IN")}. Current bag total is ₹${subtotal.toLocaleString("en-IN")}.`);
+        return;
+      }
+
       setAppliedCoupon(code);
+      setAppliedCustomOffer(customOffer);
+      setCouponInput("");
+      toast.success(`Coupon "${code}" applied: ${customOffer.discountType === "percentage" ? `${customOffer.discountValue}% OFF` : `₹${customOffer.discountValue} OFF`}!`);
+      return;
+    }
+
+    // 2. Check automatic / admin-activated 7-day Festival coupon
+    const festCheck = checkFestivalCoupon(code);
+    if (festCheck.valid && festCheck.festival && festCheck.discountPercent) {
+      const festOffer: SaleOfferItem = {
+        id: `festival-${festCheck.festival.id}`,
+        title: festCheck.festival.name,
+        bannerText: festCheck.festival.headline,
+        enabled: true,
+        showInBanner: true,
+        hasCoupon: true,
+        couponCode: festCheck.festival.promoCode,
+        discountType: "percentage",
+        discountValue: festCheck.discountPercent,
+        prepaidOnly: false,
+        oncePerAccount: false,
+        startsAt: Date.now(),
+        endsAt: festCheck.endsAt ?? null,
+        createdAt: Date.now(),
+      };
+      setAppliedCoupon(code);
+      setAppliedCustomOffer(festOffer);
+      setCouponInput("");
+      toast.success(`${festCheck.festival.shortName} coupon "${code}" applied: Flat ${festCheck.discountPercent}% OFF!`);
+      return;
+    }
+    if (festCheck.expiredOrInactive && festCheck.festival) {
+      toast.error(`Festival coupon "${code}" is only valid during ${festCheck.festival.name} (7-day event).`);
+      return;
+    }
+
+    // 3. Built-in legacy coupons
+    if (code === "SAVE10" || code === "VELOCE500" || code === "FIRST10" || code === "MATCHDAY") {
+      setAppliedCoupon(code);
+      setAppliedCustomOffer(null);
       toast.success(`Coupon "${code}" applied successfully!`);
       setCouponInput("");
     } else {
@@ -341,11 +703,19 @@ function CheckoutPage() {
   const handleSaveAddress = (e: React.FormEvent) => {
     e.preventDefault();
     const errors: Record<string, string> = {};
-    if (!pincode || pincode.length !== 6) errors.pincode = "Enter a valid 6-digit postal pincode";
-    if (!houseNo.trim()) errors.houseNo = "House / Flat / Building is required";
-    if (!roadName.trim()) errors.roadName = "Road / Area / Colony is required";
+    const pinErr = validatePostalCode(pincode, regionCode);
+    if (pinErr) errors.pincode = pinErr;
+    else if (pincodeStatus === "invalid") errors.pincode = `Could not verify this ${postalRule.label} for ${region.label}`;
+    if (!houseNo.trim()) errors.houseNo = isIndia ? "House / Flat / Building is required" : "Street address is required";
+    if (isIndia && !roadName.trim()) errors.roadName = "Road / Area / Colony is required";
+    if (!isIndia && !cityName.trim()) errors.cityName = "City is required";
     if (!contactName.trim()) errors.contactName = "Contact Name is required";
-    if (!contactPhone || contactPhone.length < 10) errors.contactPhone = "Enter a valid 10-digit mobile number";
+    const phoneDigits = contactPhone.replace(/\D/g, "");
+    if (isIndia ? phoneDigits.length !== 10 : phoneDigits.length < 7 || phoneDigits.length > 15) {
+      errors.contactPhone = isIndia
+        ? "Enter a valid 10-digit mobile number"
+        : "Enter a valid international phone number (7–15 digits)";
+    }
 
     if (Object.keys(errors).length > 0) {
       setAddressErrors(errors);
@@ -377,13 +747,208 @@ function CheckoutPage() {
     setStep("select_address");
   };
 
+  // Shared order item builder & post-creation cleanup
+  const buildRichOrderItems = () =>
+    lines.map((l) => ({
+      id: l.item.id,
+      name: l.product?.name || "Veloce Matchday Kit",
+      image: l.product?.images?.[0] || "https://velocewear.shop/logo.png",
+      price: l.product?.price || 999,
+      compareAt: l.product?.compareAt || l.product?.price || 999,
+      qty: l.item.qty,
+      size: l.item.size,
+      color: l.item.color,
+      customName: l.item.customName,
+      customNumber: l.item.customNumber,
+    }));
+
+  const buildBaseCustomer = () => ({
+    email: userEmail || "customer@velocewear.shop",
+    name: contactName,
+    phone: contactPhone,
+    address: [houseNo, roadName].map((s) => s.trim()).filter(Boolean).join(", "),
+    city: cityName,
+    state: stateName,
+    pincode: pincode,
+    coupon: appliedCoupon || null,
+  });
+
+  const finalizeCreatedOrder = async (created: Order, successMessage: string) => {
+    // Sync in-memory catalog stock immediately (Supabase was already updated inside placeOrder)
+    try {
+      await deductStock(
+        lines.map((l) => ({
+          id: l.product.id,
+          size: l.item.size,
+          qty: l.item.qty,
+        })),
+        { skipRemote: true },
+      );
+    } catch (stockDeductErr) {
+      console.error("Failed to sync local stock:", stockDeductErr);
+    }
+
+    clearCart();
+    setCompletedOrder(created);
+    setIsProcessing(false);
+    toast.success(successMessage);
+  };
+
+  // Domestic India Cash on Delivery (₹80 Razorpay advance, no extra form)
+  const finishDomesticCodOrder = async (razorpayPaymentId: string) => {
+    if (!razorpayPaymentId) {
+      setIsProcessing(false);
+      toast.error("Payment verification is required before creating an order.");
+      return;
+    }
+    try {
+      const created = await placeOrder({
+        items: buildRichOrderItems(),
+        subtotal,
+        discount,
+        shipping: 0,
+        tax: 0,
+        total: 80,
+        customer: buildBaseCustomer(),
+        payment: {
+          method: "razorpay",
+          vpa: "",
+          txnId: razorpayPaymentId,
+          mode: "cod",
+          paidNow: 80,
+          codDue: Math.max(0, subtotal - discount - 80),
+          coupon: appliedCoupon || null,
+          couponDiscount: discount,
+        },
+        status: "pending",
+      });
+
+      await finalizeCreatedOrder(created, "Order Placed Successfully!");
+    } catch {
+      setIsProcessing(false);
+      toast.error("Failed to save order. Please check your connection.");
+    }
+  };
+
+  const handlePlaceDomesticCodOrder = async () => {
+    if (isProcessing) return;
+    if (lines.length === 0) {
+      toast.error("Your shopping bag is empty");
+      return;
+    }
+    if (!contactName || !contactPhone || !pincode) {
+      toast.error("Please provide your delivery address first");
+      setStep("address");
+      return;
+    }
+    if (!isIndia) {
+      toast.error("Domestic COD is available within India only.");
+      return;
+    }
+
+    setIsProcessing(true);
+    try {
+      const isLoaded = await loadRazorpayScript();
+      if (!isLoaded) {
+        toast.error("Payment gateway failed to load. Please check your internet connection.");
+        setIsProcessing(false);
+        return;
+      }
+
+      const advanceAmount = 80;
+      const orderRes = await createRazorpayOrder({
+        data: {
+          amount: advanceAmount * 100,
+          currency: "INR",
+          receipt: `rcpt_cod_${Date.now().toString(36)}`,
+        },
+      });
+      if (!orderRes?.order_id) {
+        throw new Error("Server did not return a payment order ID");
+      }
+
+      const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID;
+      if (!razorpayKey) {
+        toast.error("Payment configuration missing. Please contact support.");
+        setIsProcessing(false);
+        return;
+      }
+
+      const razorpayInstance = new (window as any).Razorpay({
+        key: razorpayKey,
+        amount: advanceAmount * 100,
+        currency: "INR",
+        name: "Veloce Wear",
+        description: "COD Advance Deposit (₹80)",
+        image: "/logo.png",
+        order_id: orderRes.order_id,
+        handler: async function (response: any) {
+          try {
+            if (
+              !response?.razorpay_order_id ||
+              !response?.razorpay_payment_id ||
+              !response?.razorpay_signature
+            ) {
+              throw new Error("Missing payment verification signature from Razorpay");
+            }
+            await verifyRazorpayPayment({
+              data: {
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                expectedAmountPaise: advanceAmount * 100,
+              },
+            });
+            await finishDomesticCodOrder(response.razorpay_payment_id);
+          } catch (verifyErr) {
+            console.error("Payment verification failed:", verifyErr);
+            setIsProcessing(false);
+            toast.error("Payment verification failed. If your money was deducted, please contact support.");
+          }
+        },
+        prefill: {
+          name: contactName,
+          email: userEmail || "customer@velocewear.shop",
+          contact: contactPhone,
+        },
+        theme: { color: "#151919" },
+        modal: {
+          ondismiss: function () {
+            setIsProcessing(false);
+            toast.error("Payment was cancelled");
+          },
+        },
+      });
+
+      razorpayInstance.on("payment.failed", function (response: any) {
+        setIsProcessing(false);
+        toast.error(response.error.description || "Payment failed. Please try again.");
+      });
+      razorpayInstance.open();
+    } catch (e) {
+      console.error("Domestic COD init failed:", e);
+      setIsProcessing(false);
+      toast.error("Could not initialize secure COD advance payment. Please try again.");
+    }
+  };
+
+  // ================================================================
+  // PREPAID / WALLET / CRYPTO ORDER HANDLER
+  // ================================================================
   const handlePlaceOrder = async () => {
+    if (paymentOption === "cod") {
+      await handlePlaceDomesticCodOrder();
+      return;
+    }
+
+    if (isProcessing) return;
+
     if (lines.length === 0) {
       toast.error("Your shopping bag is empty");
       return;
     }
 
-    if (!contactName || !contactPhone || !pincode) {
+    if (!contactName || !contactPhone || (!postalRule.optional && !pincode)) {
       toast.error("Please provide your delivery address first");
       setStep("address");
       return;
@@ -391,24 +956,71 @@ function CheckoutPage() {
 
     // Check if wallet option was chosen with 0 balance
     if (paymentOption === "wallet" && walletBalance <= 0) {
-      toast.error("Your wallet balance is ₹0. Please select UPI, Cards or COD.");
+      toast.error("Your wallet balance is ₹0. Please select UPI, Cards, Crypto or COD.");
       setPaymentOption("prepaid");
+      return;
+    }
+
+    // SECURITY: Block crypto checkout completely unless TXID is verified on-chain
+    if (paymentOption === "crypto") {
+      const txidCandidate = (cryptoVerifiedTxid || cryptoTxid || "").trim();
+      if (!cryptoVerifiedTxid || !txidCandidate) {
+        const msg = `Please send ${cryptoCoin} and click "Verify TXID" to confirm your payment on-chain before placing the order.`;
+        setCryptoErrorMsg(msg);
+        toast.error(msg);
+        return;
+      }
+
+      setIsProcessing(true);
+      try {
+        const expectedUsdNow = isIndia
+          ? finalPayable * 0.012
+          : Math.max(0, finalPayable - shipping) * 2 * 0.012 +
+          INTL_SHIPPING_INR_BASE * 0.012;
+        const serverItems = lines.map((l) => ({
+          id: l.product.id,
+          qty: l.item.qty,
+          customName: l.item.customName,
+        }));
+        const recheck = await verifyCryptoTx({
+          data: {
+            coin: cryptoCoin,
+            txid: txidCandidate,
+            expectedUsd: expectedUsdNow,
+            isIndia,
+            items: serverItems,
+          },
+        });
+        if (!recheck.verified || !recheck.txid) {
+          setCryptoVerifiedTxid(null);
+          setCryptoVerifiedMsg(null);
+          setCryptoErrorMsg(recheck.message || "On-chain verification failed.");
+          toast.error(recheck.message || "Payment verification failed. Order was NOT placed.");
+          setIsProcessing(false);
+          return;
+        }
+        await finishOrder(recheck.txid, true);
+      } catch (err: any) {
+        setIsProcessing(false);
+        toast.error(err?.message || "Could not verify crypto payment. Order was NOT placed.");
+      }
       return;
     }
 
     setIsProcessing(true);
 
     try {
-      // Razorpay is required if:
-      // 1. Prepaid (Cards/UPI) -> full finalPayable
-      // 2. COD -> ₹80 advance deposit
-      // 3. Wallet with remaining balance (finalPayable > 0) -> pay remaining finalPayable via Razorpay
-      const requiresRazorpay = 
-        paymentOption === "prepaid" || 
-        paymentOption === "cod" || 
-        (paymentOption === "wallet" && finalPayable > 0);
+      const requiresRazorpay =
+        paymentOption === "prepaid" || (paymentOption === "wallet" && finalPayable > 0);
 
       if (requiresRazorpay) {
+        if (!isIndia) {
+          toast.error("Card payments are temporarily unavailable outside India. Please pay via Cryptocurrency.");
+          setPaymentOption("crypto");
+          setIsProcessing(false);
+          return;
+        }
+
         const isLoaded = await loadRazorpayScript();
         if (!isLoaded) {
           toast.error("Payment gateway failed to load. Please check your internet connection.");
@@ -416,22 +1028,32 @@ function CheckoutPage() {
           return;
         }
 
-        const amountToPay = paymentOption === "cod" ? 80 : finalPayable;
+        const amountToPay = finalPayable;
+        if (!Number.isFinite(amountToPay) || amountToPay < 1) {
+          toast.error("Invalid payable amount. Order cancelled.");
+          setIsProcessing(false);
+          return;
+        }
 
-        let razorpayOrderId: string | undefined = undefined;
+        // FAIL-CLOSED: MUST obtain server-created Razorpay order_id before opening checkout
+        let razorpayOrderId = "";
         try {
           const orderRes = await createRazorpayOrder({
             data: {
-              amount: amountToPay * 100,
+              amount: Math.round(amountToPay * 100),
               currency: "INR",
               receipt: `rcpt_${Date.now().toString(36)}`,
             },
           });
-          if (orderRes?.order_id) {
-            razorpayOrderId = orderRes.order_id;
+          if (!orderRes?.order_id) {
+            throw new Error("Server did not return a payment order ID");
           }
-        } catch (e) {
-          console.log("Server order init notice:", e);
+          razorpayOrderId = orderRes.order_id;
+        } catch (e: any) {
+          console.error("Server order init failed:", e);
+          toast.error("Could not initialize secure payment order. Please try again.");
+          setIsProcessing(false);
+          return;
         }
 
         const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID;
@@ -441,16 +1063,14 @@ function CheckoutPage() {
           return;
         }
 
-        const paymentDescription = 
-          paymentOption === "cod" 
-            ? "COD Advance Deposit (₹80)" 
-            : paymentOption === "wallet"
-              ? `Remaining Balance (₹${amountToPay}) [₹${walletUsed} Wallet Applied]`
-              : "Jersey Order Payment";
+        const paymentDescription =
+          paymentOption === "wallet"
+            ? `Remaining Balance (₹${amountToPay}) [₹${walletUsed} Wallet Applied]`
+            : "Jersey Order Payment";
 
         const options = {
           key: razorpayKey,
-          amount: amountToPay * 100,
+          amount: Math.round(amountToPay * 100),
           currency: "INR",
           name: "Veloce Wear",
           description: paymentDescription,
@@ -458,16 +1078,23 @@ function CheckoutPage() {
           order_id: razorpayOrderId,
           handler: async function (response: any) {
             try {
-              if (response.razorpay_signature && razorpayOrderId) {
-                await verifyRazorpayPayment({
-                  data: {
-                    razorpay_order_id: response.razorpay_order_id || razorpayOrderId,
-                    razorpay_payment_id: response.razorpay_payment_id,
-                    razorpay_signature: response.razorpay_signature,
-                  },
-                });
+              // FAIL-CLOSED: ALWAYS require & verify order_id, payment_id, AND HMAC signature
+              if (
+                !response?.razorpay_order_id ||
+                !response?.razorpay_payment_id ||
+                !response?.razorpay_signature
+              ) {
+                throw new Error("Missing payment verification signature from Razorpay");
               }
-              await finishOrder(response.razorpay_payment_id || `PAY_${Date.now()}`);
+              await verifyRazorpayPayment({
+                data: {
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_signature: response.razorpay_signature,
+                  expectedAmountPaise: Math.round(amountToPay * 100),
+                },
+              });
+              await finishOrder(response.razorpay_payment_id, false);
             } catch (verifyErr) {
               console.error("Payment verification failed:", verifyErr);
               setIsProcessing(false);
@@ -480,7 +1107,7 @@ function CheckoutPage() {
             contact: contactPhone
           },
           theme: {
-            color: "#000000"
+            color: "#151919"
           },
           modal: {
             ondismiss: function () {
@@ -495,7 +1122,7 @@ function CheckoutPage() {
           setIsProcessing(false);
           toast.error(response.error.description || "Payment failed. Please try again.");
         });
-        
+
         try {
           razorpayInstance.open();
         } catch (err) {
@@ -503,8 +1130,13 @@ function CheckoutPage() {
           toast.error("Failed to open Razorpay payment window. Please try again.");
         }
       } else {
-        // 100% Pure Wallet payment (finalPayable === 0 and walletUsed >= basePayable)
-        await finishOrder(`WALLET_${Date.now()}`);
+        // 100% Pure Wallet payment (ONLY allowed when walletBalance >= basePayable AND isIndia)
+        if (!isIndia || walletUsed < basePayable || finalPayable > 0) {
+          setIsProcessing(false);
+          toast.error("Insufficient wallet balance. Please complete payment first.");
+          return;
+        }
+        await finishOrder(`WALLET_${Date.now()}`, false);
       }
     } catch (err) {
       setIsProcessing(false);
@@ -512,48 +1144,39 @@ function CheckoutPage() {
     }
   };
 
-  const finishOrder = async (paymentId: string) => {
+  const finishOrder = async (paymentId: string, cryptoServerVerified = false) => {
+    // Defense-in-depth: never create an order without a verified payment ID
+    if (!paymentId || (paymentOption === "crypto" && !cryptoServerVerified)) {
+      setIsProcessing(false);
+      toast.error("Payment verification is required before creating an order.");
+      return;
+    }
     try {
-      const richItems = lines.map((l) => ({
-        id: l.item.id,
-        name: l.product?.name || "Official Veloce Matchwear",
-        image: l.product?.images?.[0] || "https://velocewear.shop/logo.png",
-        price: l.product?.price || 999,
-        compareAt: l.product?.compareAt || l.product?.price || 999,
-        qty: l.item.qty,
-        size: l.item.size,
-        color: l.item.color,
-        customName: l.item.customName,
-        customNumber: l.item.customNumber,
-      }));
-
-      const totalOrderAmount = paymentOption === "cod" ? 80 : basePayable;
-
       const created = await placeOrder({
-        items: richItems,
+        items: buildRichOrderItems(),
         subtotal,
         discount: discount + prepaidDiscount,
-        shipping: 0,
+        shipping: isIndia ? 0 : shipping,
         tax: 0,
-        total: totalOrderAmount,
-        customer: {
-          email: userEmail || "customer@velocewear.shop",
-          name: contactName,
-          phone: contactPhone,
-          address: `${houseNo}, ${roadName}`,
-          city: cityName,
-          state: stateName,
-          pincode: pincode
-        },
+        total: basePayable,
+        customer: buildBaseCustomer(),
         payment: {
-          method: paymentOption === "wallet" ? "wallet" : "razorpay",
-          vpa: "",
+          method:
+            paymentOption === "crypto"
+              ? "crypto"
+              : paymentOption === "wallet"
+                ? "wallet"
+                : "razorpay",
+          vpa: paymentOption === "crypto" ? cryptoCoin : "",
           txnId: paymentId,
-          mode: paymentOption === "cod" ? "cod" : paymentOption === "wallet" ? "wallet" : "full",
-          paidNow: paymentOption === "cod" ? 80 : (paymentOption === "wallet" && finalPayable === 0 ? walletUsed : finalPayable),
-          codDue: paymentOption === "cod" ? Math.max(0, (subtotal - discount) - 80) : 0,
+          mode: paymentOption === "wallet" ? "wallet" : "full",
+          paidNow:
+            paymentOption === "wallet" && finalPayable === 0 ? walletUsed : finalPayable,
+          codDue: 0,
+          coupon: appliedCoupon || null,
+          couponDiscount: discount,
         },
-        status: "pending"
+        status: "pending",
       });
 
       // Deduct wallet balance if wallet was used
@@ -573,24 +1196,13 @@ function CheckoutPage() {
         }
       }
 
-      // Deduct stock for all ordered items immediately and sync across app
-      try {
-        await deductStock(
-          lines.map((l) => ({
-            id: l.product.id,
-            size: l.item.size,
-            qty: l.item.qty,
-          }))
-        );
-      } catch (stockDeductErr) {
-        console.error("Failed to deduct stock:", stockDeductErr);
-      }
-
-      clearCart();
-      setCompletedOrder(created);
-      setIsProcessing(false);
-      toast.success("Order Placed Successfully!");
-    } catch (e) {
+      await finalizeCreatedOrder(
+        created,
+        paymentOption === "crypto"
+          ? `Order confirmed! ${cryptoCoin} payment verified on-chain.`
+          : "Order Placed Successfully!",
+      );
+    } catch {
       setIsProcessing(false);
       toast.error("Failed to save order. Please check your connection.");
     }
@@ -621,7 +1233,7 @@ function CheckoutPage() {
   // Order Confirmed State - Animated Thermal Receipt Printer
   if (completedOrder) {
     return (
-      <div className="bg-neutral-50/50 min-h-[70vh] pt-2 pb-8 sm:pt-4 sm:pb-12 flex flex-col items-center justify-start animate-in fade-in duration-300">
+      <div className="bg-[#e3e0dc]/55 min-h-[70vh] pt-2 pb-8 sm:pt-4 sm:pb-12 flex flex-col items-center justify-start animate-in fade-in duration-300">
         <OrderReceiptPrinter
           order={completedOrder}
           onContinueShopping={() => {
@@ -636,35 +1248,35 @@ function CheckoutPage() {
   // Empty Bag State
   if (lines.length === 0) {
     return (
-      <div className="mx-auto max-w-2xl px-4 sm:px-6 py-16 text-center font-sans bg-white min-h-[50vh] flex flex-col items-center justify-center animate-in fade-in duration-300">
-        <div className="w-20 h-20 bg-neutral-100 rounded-full flex items-center justify-center text-neutral-400 mb-6">
-          <ShoppingBag className="h-10 w-10 stroke-[1.5]" />
+      <div className="mx-auto max-w-2xl px-4 sm:px-6 py-16 text-center font-sans bg-[#eceae7] min-h-[50vh] flex flex-col items-center justify-center animate-in fade-in duration-300">
+        <div className="w-20 h-20 bg-[#e3e0dc] border border-[#d2cfca] flex items-center justify-center text-[#7a7c7b] mb-6">
+          <ShoppingBag className="h-9 w-9 stroke-[1.5]" />
         </div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 tracking-tight">Your Bag is Empty</h1>
-        <p className="text-xs sm:text-sm font-medium text-neutral-600 mt-2 mb-8 max-w-md">
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#151919] tracking-tight">Your Bag is Empty</h1>
+        <p className="text-[14px] font-medium text-[#565957] mt-2 mb-8 max-w-md">
           Looks like you haven't added any jerseys or apparel to your bag yet. Explore our latest kits, F1 gear, and World Cup collection!
         </p>
         <Link
           to="/shop"
-          className="bg-black text-white px-10 py-4 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-[#d32f2f] transition-all shadow-md active:scale-95"
+          className="kb-btn kb-btn-solid px-10 h-[50px] justify-center"
         >
-          Explore Kits
+          <span>Explore Kits</span>
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-2 sm:pt-3 pb-8 sm:pb-10 text-neutral-900 font-sans bg-white">
+    <div className={`mx-auto ${step === "payment" ? "max-w-[1440px] px-4 sm:px-6 lg:px-10 pt-2 sm:pt-3 pb-4 lg:pb-5" : "max-w-7xl px-4 sm:px-6 lg:px-8 pt-2 sm:pt-4 pb-8 sm:pb-12"} text-[#151919] font-sans bg-[#eceae7]`}>
       {/* ---------------------------------------------------- */}
       {/* STEP INDICATOR HEADER */}
       {/* ---------------------------------------------------- */}
-      <div className="flex items-center justify-center gap-3 sm:gap-6 mb-5 sm:mb-7 text-xs sm:text-sm font-bold uppercase tracking-wider select-none border-b border-neutral-100 pb-3.5">
-        <button 
-          onClick={() => setStep("cart")} 
-          className={`flex items-center gap-2 transition-colors cursor-pointer ${step === "cart" ? "text-[#d32f2f]" : "text-neutral-500 hover:text-black"}`}
+      <div className={`flex items-center justify-center gap-3 sm:gap-6 ${step === "payment" ? "mb-3 pb-2.5" : "mb-5 sm:mb-7 pb-3.5"} text-xs sm:text-sm font-bold uppercase tracking-wider select-none border-b border-[#d2cfca]`}>
+        <button
+          onClick={() => setStep("cart")}
+          className={`flex items-center gap-2 transition-colors cursor-pointer ${step === "cart" ? "text-[#4f7fae]" : "text-[#565957] hover:text-[#151919]"}`}
         >
-          <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-bold ${step === "cart" ? "bg-[#d32f2f] text-white shadow-xs" : "bg-neutral-100 text-neutral-800"}`}>
+          <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-bold ${step === "cart" ? "bg-[#4f7fae] text-white shadow-xs" : "bg-[#e3e0dc] text-neutral-800"}`}>
             1
           </span>
           <span className={step === "cart" ? "font-bold" : "font-semibold"}>Bag</span>
@@ -672,11 +1284,11 @@ function CheckoutPage() {
 
         <span className="text-neutral-300 font-bold">/</span>
 
-        <button 
-          onClick={() => lines.length > 0 && setStep("select_address")} 
-          className={`flex items-center gap-2 transition-colors cursor-pointer ${step === "select_address" || step === "address" ? "text-[#d32f2f]" : "text-neutral-500 hover:text-black"}`}
+        <button
+          onClick={() => lines.length > 0 && setStep("select_address")}
+          className={`flex items-center gap-2 transition-colors cursor-pointer ${step === "select_address" || step === "address" ? "text-[#4f7fae]" : "text-[#565957] hover:text-[#151919]"}`}
         >
-          <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-bold ${step === "select_address" || step === "address" ? "bg-[#d32f2f] text-white shadow-xs" : "bg-neutral-100 text-neutral-800"}`}>
+          <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-bold ${step === "select_address" || step === "address" ? "bg-[#4f7fae] text-white shadow-xs" : "bg-[#e3e0dc] text-neutral-800"}`}>
             2
           </span>
           <span className={step === "select_address" || step === "address" ? "font-bold" : "font-semibold"}>Address</span>
@@ -684,11 +1296,17 @@ function CheckoutPage() {
 
         <span className="text-neutral-300 font-bold">/</span>
 
-        <button 
-          onClick={() => lines.length > 0 && contactName && pincode && setStep("payment")} 
-          className={`flex items-center gap-2 transition-colors cursor-pointer ${step === "payment" ? "text-[#d32f2f]" : "text-neutral-400"}`}
+        <button
+          onClick={() =>
+            lines.length > 0 &&
+            contactName &&
+            contactPhone &&
+            (postalRule.optional || pincode) &&
+            setStep("payment")
+          }
+          className={`flex items-center gap-2 transition-colors cursor-pointer ${step === "payment" ? "text-[#4f7fae]" : "text-neutral-400"}`}
         >
-          <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-bold ${step === "payment" ? "bg-[#d32f2f] text-white shadow-xs" : "bg-neutral-100 text-neutral-700"}`}>
+          <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-bold ${step === "payment" ? "bg-[#4f7fae] text-white shadow-xs" : "bg-[#e3e0dc] text-neutral-700"}`}>
             3
           </span>
           <span className={step === "payment" ? "font-bold" : "font-semibold"}>Payment</span>
@@ -699,61 +1317,84 @@ function CheckoutPage() {
       {/* PAGE 1: BAG SCREEN (Responsive 2-Column Desktop Grid) */}
       {/* ---------------------------------------------------- */}
       {step === "cart" && (
-        <div className="animate-in fade-in duration-200">
+        <div className="animate-in fade-in duration-200 pb-24 lg:pb-0">
           <div className="lg:grid lg:grid-cols-12 lg:gap-10 xl:gap-14 lg:items-start">
             {/* Left Column: Items List & Details */}
             <div className="lg:col-span-7 xl:col-span-8 flex flex-col gap-5">
               {/* Header Title */}
-              <div className="flex items-center justify-between border-b border-neutral-200 pb-3.5">
+              <div className="flex items-center justify-between border-b border-[#d2cfca] pb-3.5">
                 <div>
-                  <h1 className="font-display text-2xl sm:text-3xl font-bold text-neutral-900 tracking-tight">Shopping Bag</h1>
-                  <p className="text-xs sm:text-sm text-neutral-600 mt-0.5 font-semibold">
-                    {cart.length} {cart.length === 1 ? "item" : "items"} <span className="mx-1 text-neutral-300">|</span> ₹{total.toLocaleString("en-IN")}
+                  <h1 className="text-2xl sm:text-3xl font-bold text-[#151919] tracking-tight">Shopping Bag</h1>
+                  <p className="text-[13px] sm:text-[14px] text-[#565957] mt-0.5 font-semibold">
+                    {cart.length} {cart.length === 1 ? "item" : "items"} <span className="mx-1.5 text-gray-300">|</span> {formatOrderTotal(total, shipping)}
                   </p>
                 </div>
-                <Link to="/shop" className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#d32f2f] hover:underline">
-                  + Add more items
+                <Link to="/shop" className="text-[12px] sm:text-[13px] font-bold uppercase tracking-wider text-[#151919] border border-[#b8b5b0] px-3 py-2 hover:border-[#151919] transition-colors">
+                  + Add more
                 </Link>
               </div>
 
               {/* Cart Items List */}
-              <div className="flex flex-col divide-y divide-neutral-100">
+              <div className="flex flex-col divide-y divide-gray-200">
                 {lines.map((line, idx) => {
                   const { item, product: p } = line;
                   const isWished = wishlist.includes(p.id);
 
                   return (
-                    <div 
+                    <div
                       key={`${item.id}-${item.size}-${idx}`}
-                      className="py-4 sm:py-6 first:pt-1 flex gap-3.5 sm:gap-6 group"
+                      className="py-4 sm:py-5 first:pt-1 flex gap-4 sm:gap-5 group"
                     >
                       {/* Image Thumbnail */}
-                      <div className="w-24 h-28 sm:w-32 sm:h-36 shrink-0 bg-[#f8f8f8] border border-neutral-200/80 rounded-2xl overflow-hidden flex items-center justify-center p-2 self-start shadow-2xs">
-                        <img 
-                          src={p.images[0]} 
-                          alt={p.name} 
-                          className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                      <div className="w-[96px] h-[112px] sm:w-[116px] sm:h-[132px] shrink-0 bg-[#e3e0dc] border border-[#d2cfca] overflow-hidden self-start">
+                        <ProductCardMedia
+                          product={p}
+                          sizes="120px"
+                          loading="eager"
+                          fetchPriority="high"
+                          hoverBackdropClass="bg-[#e3e0dc]"
                         />
                       </div>
 
                       {/* Details & Controls */}
                       <div className="flex flex-col flex-1 justify-between min-w-0">
-                        <div className="space-y-1">
-                          <div className="flex justify-between items-start gap-2.5">
-                            <h3 className="font-bold text-sm sm:text-base text-neutral-900 leading-snug">
+                        <div className="space-y-1.5">
+                          <div className="flex justify-between items-start gap-3">
+                            <h3 className="font-bold text-[14px] sm:text-[15px] text-[#151919] leading-snug">
                               {p.name}
                             </h3>
-                            <span className="font-bold text-sm sm:text-base text-neutral-900 shrink-0 font-sans">
-                              ₹{(p.price * item.qty).toLocaleString("en-IN")}
-                            </span>
+                            <div className="text-right shrink-0 font-sans">
+                              <div className="font-bold text-[14px] sm:text-[15px] text-[#151919]">
+                                {formatINR((p.price + (item.customName ? 100 : 0)) * item.qty)}
+                              </div>
+                              {p.compareAt && p.compareAt > p.price && (
+                                <div className="flex items-center justify-end gap-1.5 mt-0.5">
+                                  <span className="text-[12px] text-[#7a7c7b] line-through">
+                                    {formatINR((p.compareAt + (item.customName ? 100 : 0)) * item.qty)}
+                                  </span>
+                                  <span className="text-[11px] font-bold text-[#4f7fae]">
+                                    Save {Math.round((1 - p.price / p.compareAt) * 100)}%
+                                  </span>
+                                </div>
+                              )}
+                            </div>
                           </div>
 
-                          <div className="flex items-center gap-2 text-xs text-neutral-500 capitalize pt-0.5 font-semibold flex-wrap">
-                            <span className="bg-neutral-100 text-neutral-800 px-2 py-0.5 rounded text-[11px] font-bold">
+                          <div className="flex items-center gap-2 text-[12px] text-[#565957] capitalize pt-0.5 font-semibold flex-wrap">
+                            <span className="bg-[#e3e0dc] border border-[#d2cfca] text-[#151919] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider">
                               {p.category || p.tag || "Kit"}
                             </span>
-                            <span>·</span>
-                            <span className="font-bold text-neutral-900">Size: {item.size}</span>
+                            <span className="font-bold text-[#151919]">Size: {item.size}</span>
+                            {(item.customName || item.customNumber) && (
+                              <span className="inline-flex items-center gap-1.5 bg-[#151919] text-[#eceae7] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.06em]">
+                                <span>Print:</span>
+                                <span>{item.customName || "PLAYER"}</span>
+                                {item.customNumber && <span>#{item.customNumber}</span>}
+                                {item.customName && (
+                                  <span className="text-[#eceae7]/75 font-mono">(+{formatINR(100)})</span>
+                                )}
+                              </span>
+                            )}
                             {(() => {
                               const prod = getById(item.id);
                               const availableStock =
@@ -762,8 +1403,8 @@ function CheckoutPage() {
                                   : (prod?.stock ?? (p?.stock || 10));
                               if (availableStock <= 5) {
                                 return (
-                                  <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.2 rounded-md">
-                                    Only {availableStock} left!
+                                  <span className="text-[11px] font-bold text-[#4f7fae] border border-[#4f7fae]/40 bg-[#4f7fae]/5 px-1.5 py-0.5">
+                                    Hurry! Only {availableStock} left
                                   </span>
                                 );
                               }
@@ -771,20 +1412,20 @@ function CheckoutPage() {
                             })()}
                           </div>
 
-                          <div className="text-[11px] sm:text-xs text-neutral-600 flex flex-wrap items-center gap-2 pt-0.5 font-medium">
+                          <div className="text-[12px] text-[#565957] flex flex-wrap items-center gap-2 pt-0.5 font-medium">
                             <span className="flex items-center gap-1 text-[#0fa958] font-semibold">
                               <Truck className="h-3.5 w-3.5" /> Delivery by {estimatedDeliveryDate}
                             </span>
-                            <span className="text-neutral-300">·</span>
+                            <span className="text-gray-300">·</span>
                             <span>4-Day Return</span>
                           </div>
                         </div>
 
                         {/* Quantity Stepper & Action Controls */}
-                        <div className="flex items-center justify-between pt-3 mt-1.5 border-t border-neutral-100">
-                          <div className="flex items-center gap-2.5">
-                            {/* Quantity Pill */}
-                            <div className="flex items-center gap-2.5 border border-neutral-300 rounded-full px-2.5 py-1 text-xs font-semibold text-neutral-900 bg-white shadow-2xs">
+                        <div className="flex items-center justify-between pt-3 mt-2 border-t border-gray-100">
+                          <div className="flex items-center gap-2">
+                            {/* Quantity Box */}
+                            <div className="flex items-center border border-[#b8b5b0] bg-[#eceae7] text-[13px] font-bold text-[#151919]">
                               <button
                                 onClick={() => {
                                   if (item.qty > 1) {
@@ -793,12 +1434,12 @@ function CheckoutPage() {
                                     removeFromCart(item.id, item.size, item.color);
                                   }
                                 }}
-                                className="text-neutral-500 hover:text-black transition-colors cursor-pointer p-0.5"
+                                className="h-8 w-8 flex items-center justify-center text-[#565957] hover:bg-[#e3e0dc] hover:text-[#151919] transition-colors cursor-pointer"
                                 aria-label="Decrease quantity"
                               >
                                 {item.qty === 1 ? <Trash2 className="h-3.5 w-3.5" /> : <Minus className="h-3 w-3 stroke-[2.5]" />}
                               </button>
-                              <span className="w-4 text-center font-bold text-xs">{item.qty}</span>
+                              <span className="w-8 text-center font-bold text-[13px] border-x border-[#d2cfca] h-8 flex items-center justify-center">{item.qty}</span>
                               <button
                                 onClick={() => {
                                   const prod = getById(item.id);
@@ -821,7 +1462,7 @@ function CheckoutPage() {
                                       : (prod?.stock ?? (p?.stock || 10));
                                   return item.qty >= availableStock;
                                 })()}
-                                className="text-neutral-500 hover:text-black transition-colors cursor-pointer p-0.5 disabled:opacity-30 disabled:cursor-not-allowed"
+                                className="h-8 w-8 flex items-center justify-center text-[#565957] hover:bg-[#e3e0dc] hover:text-[#151919] transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
                                 aria-label="Increase quantity"
                               >
                                 <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
@@ -833,12 +1474,11 @@ function CheckoutPage() {
                               onClick={() => {
                                 toggleWishlist(p.id);
                               }}
-                              className={`h-8 px-2.5 rounded-full border flex items-center gap-1.5 text-[11px] font-semibold transition-all cursor-pointer ${
-                                isWished ? "border-[#d32f2f] text-[#d32f2f] bg-[#d32f2f]/5" : "border-neutral-300 bg-white text-neutral-700 hover:border-black"
-                              }`}
+                              className={`h-8 px-2.5 sm:px-3 border flex items-center gap-1.5 text-[11px] sm:text-[12px] font-semibold transition-colors cursor-pointer ${isWished ? "border-[#4f7fae] text-[#4f7fae] bg-[#4f7fae]/5" : "border-[#b8b5b0] bg-[#eceae7] text-gray-700 hover:border-[#151919] hover:text-[#151919]"
+                                }`}
                             >
-                              <Heart className={`h-3.5 w-3.5 ${isWished ? "fill-[#d32f2f]" : ""}`} />
-                              <span className="hidden sm:inline">{isWished ? "Saved" : "Save for later"}</span>
+                              <Heart className={`h-3.5 w-3.5 ${isWished ? "fill-[#4f7fae]" : ""}`} />
+                              <span>{isWished ? "Saved" : "Save"}</span>
                             </button>
                           </div>
 
@@ -846,10 +1486,10 @@ function CheckoutPage() {
                             onClick={() => {
                               removeFromCart(item.id, item.size, item.color);
                             }}
-                            className="text-xs text-neutral-500 hover:text-[#d32f2f] transition-colors flex items-center gap-1 cursor-pointer font-semibold"
+                            className="text-[11px] sm:text-[12px] text-[#565957] hover:text-[#4f7fae] transition-colors flex items-center gap-1 cursor-pointer font-semibold"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
-                            <span className="hidden sm:inline">Remove</span>
+                            <span>Remove</span>
                           </button>
                         </div>
                       </div>
@@ -858,90 +1498,93 @@ function CheckoutPage() {
                 })}
               </div>
 
-              {/* Mobile 1-Line Running Perks Banner */}
-              <div className="sm:hidden w-full overflow-hidden bg-neutral-50/90 border border-neutral-200/80 rounded-xl py-2 my-0.5 select-none">
-                <div className="flex w-max animate-marquee hover:[animation-play-state:paused]">
-                  {[0, 1].map((copyIdx) => (
-                    <div key={copyIdx} className="flex shrink-0 items-center gap-6 pr-6 text-[11px] font-bold text-neutral-800" aria-hidden={copyIdx > 0}>
-                      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                        <Truck className="h-3.5 w-3.5 text-[#d32f2f]" />
-                        <span>Free Pan-India Delivery</span>
-                      </span>
-                      <span className="text-neutral-300">•</span>
-                      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                        <RefreshCw className="h-3.5 w-3.5 text-[#d32f2f]" />
-                        <span>4-Day Easy Exchange</span>
-                      </span>
-                      <span className="text-neutral-300">•</span>
-                      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                        <ShieldCheck className="h-3.5 w-3.5 text-[#d32f2f]" />
-                        <span>100% Authentic Matchwear</span>
-                      </span>
-                      <span className="text-neutral-300">•</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
 
-              {/* Desktop Perks Strip */}
-              <div className="hidden sm:grid sm:grid-cols-3 gap-3 p-3.5 rounded-2xl bg-neutral-50/80 border border-neutral-200/60 text-xs sm:text-sm mt-1">
-                <div className="flex items-center gap-2 text-neutral-800 font-bold">
-                  <Truck className="h-4 w-4 text-[#d32f2f] shrink-0" />
-                  <span>Free Pan-India Delivery</span>
-                </div>
-                <div className="flex items-center gap-2 text-neutral-800 font-bold">
-                  <RefreshCw className="h-4 w-4 text-[#d32f2f] shrink-0" />
-                  <span>4-Day Easy Exchange</span>
-                </div>
-                <div className="flex items-center gap-2 text-neutral-800 font-bold">
-                  <ShieldCheck className="h-4 w-4 text-[#d32f2f] shrink-0" />
-                  <span>100% Authentic Matchwear</span>
-                </div>
-              </div>
 
-              {/* MOBILE ONLY: Promo Code & Order Summary (Above Related Products) */}
-              <div className="lg:hidden flex flex-col gap-3 mt-1">
+              {/* MOBILE ONLY: Promo Code & Order Summary (Exact PC Card Design) */}
+              <div className="lg:hidden flex flex-col gap-4 mt-2">
                 {/* Promo Code Box */}
-                <div className="border border-neutral-200/80 bg-white rounded-xl p-3.5 shadow-xs">
-                  <div 
-                    onClick={() => setPromoExpanded(!promoExpanded)}
+                <div ref={promoMobileRef} className="border border-[#d2cfca] bg-[#eceae7] p-5">
+                  <div
+                    onClick={() => {
+                      const next = !promoExpanded;
+                      setPromoExpanded(next);
+                      if (next) scrollToSection(promoMobileRef.current, { offset: 86, delayMs: 60 });
+                    }}
                     className="flex items-center justify-between cursor-pointer"
                   >
-                    <div className="flex items-center gap-2.5">
-                      <div className="text-neutral-800 bg-neutral-100 p-2 rounded-full">
+                    <div className="flex items-center gap-3">
+                      <div className="text-[#151919] bg-[#e3e0dc] border border-[#d2cfca] p-2">
                         <Ticket className="h-4 w-4 stroke-[2]" />
                       </div>
                       <div>
-                        <h4 className="text-xs sm:text-sm font-bold text-neutral-900">Have a promo code?</h4>
-                        <p className="text-[11px] text-neutral-500 font-medium">Apply now to get instant savings</p>
+                        <h4 className="text-[14px] font-bold text-[#151919]">Have a promo code?</h4>
+                        <p className="text-[12px] text-[#565957] font-medium">Apply now to get instant savings</p>
                       </div>
                     </div>
-                    <ChevronDown className={`h-4 w-4 text-neutral-500 transition-transform duration-200 ${promoExpanded ? "rotate-180" : ""}`} />
+                    <ChevronDown className={`h-4 w-4 text-[#565957] transition-transform duration-200 ${promoExpanded ? "rotate-180" : ""}`} />
                   </div>
 
+                  {promoExpanded && activeFestival && !activeFestival.isPreview && !appliedCoupon && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const code = activeFestival.promoCode;
+                        setAppliedCoupon(code);
+                        setAppliedCustomOffer({
+                          id: `festival-${activeFestival.id}`,
+                          title: activeFestival.name,
+                          bannerText: activeFestival.headline,
+                          enabled: true,
+                          showInBanner: true,
+                          hasCoupon: true,
+                          couponCode: code,
+                          discountType: "percentage",
+                          discountValue: activeFestival.discountPercent,
+                          prepaidOnly: false,
+                          oncePerAccount: false,
+                          startsAt: activeFestival.startsAt,
+                          endsAt: activeFestival.endsAt,
+                          createdAt: Date.now(),
+                        });
+                        setCouponInput("");
+                        toast.success(`${activeFestival.shortName} coupon "${code}" applied: Flat ${activeFestival.discountPercent}% OFF!`);
+                      }}
+                      className="mt-3 w-full flex items-center justify-between px-3 py-2 text-[11px] font-bold uppercase tracking-wider cursor-pointer transition-opacity hover:opacity-90"
+                      style={{
+                        backgroundColor: activeFestival.theme.bannerBg,
+                        color: activeFestival.theme.bannerFg,
+                      }}
+                    >
+                      <span>{activeFestival.shortName} · Flat {activeFestival.discountPercent}% OFF</span>
+                      <span className="font-mono px-1.5 py-0.5 text-[10px]" style={{ backgroundColor: activeFestival.theme.badgeBg, color: activeFestival.theme.badgeFg }}>
+                        APPLY {activeFestival.promoCode}
+                      </span>
+                    </button>
+                  )}
+
                   {promoExpanded && (
-                    <form onSubmit={handleApplyCoupon} className="mt-3 pt-3 border-t border-neutral-100 flex gap-2">
+                    <form onSubmit={handleApplyCoupon} className="mt-3.5 pt-3.5 border-t border-[#d2cfca] flex gap-2">
                       <input
                         type="text"
                         value={couponInput}
                         onChange={(e) => setCouponInput(e.target.value)}
-                        placeholder="e.g. B2G1, SAVE10"
-                        className="flex-1 border border-neutral-300 bg-white px-3.5 py-2 text-xs font-bold rounded-xl outline-none focus:border-black uppercase"
+                        placeholder="Enter coupon code"
+                        className="flex-1 border border-[#b8b5b0] bg-[#eceae7] px-3.5 py-2.5 text-[13px] font-bold outline-none focus:border-[#151919] uppercase"
                       />
                       <button
                         type="submit"
-                        className="bg-black text-white px-5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-neutral-800 transition-colors cursor-pointer"
+                        className="kb-btn kb-btn-solid px-5 h-[42px] text-[12px] justify-center"
                       >
-                        Apply
+                        <span>Apply</span>
                       </button>
                     </form>
                   )}
 
                   {appliedCoupon && (
-                    <div className="mt-2.5 bg-[#e6f7ef] border border-[#a3e4c4] p-2.5 rounded-xl flex items-center justify-between text-xs font-bold">
+                    <div className="mt-3 bg-[#e2ece7] border border-[#b8cfc4] p-3 flex items-center justify-between text-[13px] font-bold">
                       <span className="text-[#0fa958]">Applied: {appliedCoupon}</span>
-                      <button 
-                        onClick={() => { setAppliedCoupon(""); toast.success("Coupon removed", { duration: 1500 }); }}
+                      <button
+                        onClick={() => { setAppliedCoupon(""); setAppliedCustomOffer(null); toast.success("Coupon removed", { duration: 1500 }); }}
                         className="text-[#0fa958] font-bold hover:underline cursor-pointer"
                       >
                         Remove
@@ -950,68 +1593,34 @@ function CheckoutPage() {
                   )}
                 </div>
 
-                {/* Order Summary Box (Mobile) */}
-                <div className="border border-neutral-200/80 bg-neutral-50/60 rounded-xl p-4 shadow-xs space-y-3">
-                  <h3 className="font-bold text-base text-neutral-900">Order Summary</h3>
-
-                  <div className="space-y-2 text-xs sm:text-sm font-semibold text-neutral-700">
-                    <div className="flex justify-between">
-                      <span>Bag Total ({cart.length} {cart.length === 1 ? "item" : "items"})</span>
-                      <span className="font-bold text-neutral-900">₹{subtotal.toLocaleString("en-IN")}</span>
-                    </div>
-
-                    {discount > 0 && (
-                      <div className="flex justify-between text-[#0fa958] font-bold">
-                        <span>Coupon Discount</span>
-                        <span>- ₹{discount.toLocaleString("en-IN")}</span>
-                      </div>
-                    )}
-
-                    <div className="flex justify-between">
-                      <div className="flex items-center gap-1">
-                        <span>Shipping Charges</span>
-                        <Info className="h-3.5 w-3.5 text-neutral-400" />
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-neutral-400 line-through">₹99</span>
-                        <span className="text-[#0fa958] font-bold">FREE</span>
-                      </div>
-                    </div>
-
-                    <div className="border-t border-neutral-200 pt-2.5 flex justify-between items-center font-bold text-base text-neutral-900">
-                      <span>You Pay</span>
-                      <span>₹{total.toLocaleString("en-IN")}</span>
-                    </div>
-                  </div>
+                {/* Order Summary Box (Mobile — exact PC styling) */}
+                <div className="border border-[#d2cfca] bg-[#e3e0dc]/55 p-5 sm:p-6 space-y-4">
+                  <h3 className="font-bold text-[19px] text-[#151919] border-b border-[#d2cfca] pb-3">Order Summary</h3>
+                  {renderOrderSummaryBreakdown({ totalLabel: "Total Payable" })}
 
                   {/* Inline Actual Proceed to Buy Button */}
                   <button
                     ref={inlineProceedRef}
                     onClick={handleProceedFromCart}
-                    className="w-full bg-black text-white h-12 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-neutral-800 transition-all shadow-md active:scale-98 cursor-pointer flex items-center justify-center gap-1.5"
+                    className="kb-btn kb-btn-solid w-full h-[50px] justify-center"
                   >
                     <span>Proceed to Buy</span>
                     <ChevronRight className="h-4 w-4 stroke-[2.5]" />
                   </button>
-
-                  <div className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-neutral-500 pt-0.5">
-                    <Lock className="h-3 w-3" />
-                    <span>256-Bit SSL Encrypted & Secure Checkout</span>
-                  </div>
                 </div>
               </div>
 
               {/* Related Products Section */}
               {relatedProducts.length > 0 && (
-                <div className="pt-6 border-t border-neutral-200">
-                  <div className="flex items-center justify-between mb-3.5">
+                <div className="pt-6 border-t border-[#d2cfca]">
+                  <div className="flex items-end justify-between mb-5">
                     <div>
-                      <h3 className="font-bold text-base sm:text-lg text-neutral-900">You Might Also Like</h3>
-                      <p className="text-xs text-neutral-500 font-medium">Popular matchwear & curated trending kits</p>
+                      <div className="kb-label mb-1">
+                        <span className="kb-square" />
+                        <span>Trending</span>
+                      </div>
+                      <h3 className="bk text-xl sm:text-2xl text-[#151919] tracking-[-0.025em]">You May Also Like</h3>
                     </div>
-                    <span className="text-[10px] bg-neutral-100 text-neutral-800 px-2.5 py-1 rounded-full font-bold uppercase tracking-wider">
-                      Trending
-                    </span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
                     {relatedProducts.map((prod) => (
@@ -1025,46 +1634,88 @@ function CheckoutPage() {
             {/* DESKTOP ONLY Right Column: Sticky Promo & Order Summary Sidebar */}
             <div className="hidden lg:block lg:col-span-5 xl:col-span-4 mt-8 lg:mt-0 space-y-4 lg:sticky lg:top-24">
               {/* Promo Code Box */}
-              <div className="border border-neutral-200/80 bg-white rounded-2xl p-4 sm:p-5 shadow-xs">
-                <div 
-                  onClick={() => setPromoExpanded(!promoExpanded)}
+              <div ref={promoDesktopRef} className="border border-[#d2cfca] bg-[#eceae7] p-5">
+                <div
+                  onClick={() => {
+                    const next = !promoExpanded;
+                    setPromoExpanded(next);
+                    if (next) scrollToSection(promoDesktopRef.current, { offset: 86, delayMs: 60 });
+                  }}
                   className="flex items-center justify-between cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="text-neutral-800 bg-neutral-100 p-2 rounded-full">
+                    <div className="text-[#151919] bg-[#e3e0dc] border border-[#d2cfca] p-2">
                       <Ticket className="h-4 w-4 stroke-[2]" />
                     </div>
                     <div>
-                      <h4 className="text-xs sm:text-sm font-bold text-neutral-900">Have a promo code?</h4>
-                      <p className="text-[11px] text-neutral-500 font-medium">Apply now to get instant savings</p>
+                      <h4 className="text-[14px] font-bold text-[#151919]">Have a promo code?</h4>
+                      <p className="text-[12px] text-[#565957] font-medium">Apply now to get instant savings</p>
                     </div>
                   </div>
-                  <ChevronDown className={`h-4 w-4 text-neutral-500 transition-transform duration-200 ${promoExpanded ? "rotate-180" : ""}`} />
+                  <ChevronDown className={`h-4 w-4 text-[#565957] transition-transform duration-200 ${promoExpanded ? "rotate-180" : ""}`} />
                 </div>
 
+                {promoExpanded && activeFestival && !activeFestival.isPreview && !appliedCoupon && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const code = activeFestival.promoCode;
+                      setAppliedCoupon(code);
+                      setAppliedCustomOffer({
+                        id: `festival-${activeFestival.id}`,
+                        title: activeFestival.name,
+                        bannerText: activeFestival.headline,
+                        enabled: true,
+                        showInBanner: true,
+                        hasCoupon: true,
+                        couponCode: code,
+                        discountType: "percentage",
+                        discountValue: activeFestival.discountPercent,
+                        prepaidOnly: false,
+                        oncePerAccount: false,
+                        startsAt: activeFestival.startsAt,
+                        endsAt: activeFestival.endsAt,
+                        createdAt: Date.now(),
+                      });
+                      setCouponInput("");
+                      toast.success(`${activeFestival.shortName} coupon "${code}" applied: Flat ${activeFestival.discountPercent}% OFF!`);
+                    }}
+                    className="mt-3 w-full flex items-center justify-between px-3 py-2 text-[11px] font-bold uppercase tracking-wider cursor-pointer transition-opacity hover:opacity-90"
+                    style={{
+                      backgroundColor: activeFestival.theme.bannerBg,
+                      color: activeFestival.theme.bannerFg,
+                    }}
+                  >
+                    <span>{activeFestival.shortName} · Flat {activeFestival.discountPercent}% OFF</span>
+                    <span className="font-mono px-1.5 py-0.5 text-[10px]" style={{ backgroundColor: activeFestival.theme.badgeBg, color: activeFestival.theme.badgeFg }}>
+                      APPLY {activeFestival.promoCode}
+                    </span>
+                  </button>
+                )}
+
                 {promoExpanded && (
-                  <form onSubmit={handleApplyCoupon} className="mt-3.5 pt-3.5 border-t border-neutral-100 flex gap-2">
+                  <form onSubmit={handleApplyCoupon} className="mt-3.5 pt-3.5 border-t border-[#d2cfca] flex gap-2">
                     <input
                       type="text"
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value)}
-                      placeholder="e.g. B2G1, SAVE10"
-                      className="flex-1 border border-neutral-300 bg-white px-3.5 py-2.5 text-xs font-bold rounded-xl outline-none focus:border-black uppercase"
+                      placeholder="Enter coupon code"
+                      className="flex-1 border border-[#b8b5b0] bg-[#eceae7] px-3.5 py-2.5 text-[13px] font-bold outline-none focus:border-[#151919] uppercase"
                     />
                     <button
                       type="submit"
-                      className="bg-black text-white px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-neutral-800 transition-colors cursor-pointer"
+                      className="kb-btn kb-btn-solid px-5 h-[42px] text-[12px] justify-center"
                     >
-                      Apply
+                      <span>Apply</span>
                     </button>
                   </form>
                 )}
 
                 {appliedCoupon && (
-                  <div className="mt-3 bg-[#e6f7ef] border border-[#a3e4c4] p-3 rounded-xl flex items-center justify-between text-xs font-bold">
+                  <div className="mt-3 bg-[#e2ece7] border border-[#b8cfc4] p-3 flex items-center justify-between text-[13px] font-bold">
                     <span className="text-[#0fa958]">Applied: {appliedCoupon}</span>
-                    <button 
-                      onClick={() => { setAppliedCoupon(""); toast.success("Coupon removed", { duration: 1500 }); }}
+                    <button
+                      onClick={() => { setAppliedCoupon(""); setAppliedCustomOffer(null); toast.success("Coupon removed", { duration: 1500 }); }}
                       className="text-[#0fa958] font-bold hover:underline cursor-pointer"
                     >
                       Remove
@@ -1074,66 +1725,32 @@ function CheckoutPage() {
               </div>
 
               {/* Order Summary Box (Desktop) */}
-              <div className="border border-neutral-200/80 bg-neutral-50/60 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
-                <h3 className="font-bold text-lg text-neutral-900">Order Summary</h3>
-
-                <div className="space-y-2.5 text-xs sm:text-sm font-semibold text-neutral-700">
-                  <div className="flex justify-between">
-                    <span>Bag Total ({cart.length} {cart.length === 1 ? "item" : "items"})</span>
-                    <span className="font-bold text-neutral-900">₹{subtotal.toLocaleString("en-IN")}</span>
-                  </div>
-
-                  {discount > 0 && (
-                    <div className="flex justify-between text-[#0fa958] font-bold">
-                      <span>Coupon Discount</span>
-                      <span>- ₹{discount.toLocaleString("en-IN")}</span>
-                    </div>
-                  )}
-
-                  <div className="flex justify-between">
-                    <div className="flex items-center gap-1">
-                      <span>Shipping Charges</span>
-                      <Info className="h-3.5 w-3.5 text-neutral-400" />
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-neutral-400 line-through">₹99</span>
-                      <span className="text-[#0fa958] font-bold">FREE</span>
-                    </div>
-                  </div>
-
-                  <div className="border-t border-neutral-200 pt-3 flex justify-between items-center font-bold text-base sm:text-lg text-neutral-900">
-                    <span>You Pay</span>
-                    <span>₹{total.toLocaleString("en-IN")}</span>
-                  </div>
-                </div>
+              <div className="border border-[#d2cfca] bg-[#e3e0dc]/55 p-5 sm:p-6 space-y-4">
+                <h3 className="font-bold text-[19px] text-[#151919] border-b border-[#d2cfca] pb-3">Order Summary</h3>
+                {renderOrderSummaryBreakdown({ totalLabel: "Total Payable" })}
 
                 <button
                   onClick={handleProceedFromCart}
-                  className="w-full bg-black text-white h-13 rounded-full text-sm font-bold tracking-wide hover:bg-neutral-800 transition-all shadow-md active:scale-98 cursor-pointer flex items-center justify-center gap-2 uppercase"
+                  className="kb-btn kb-btn-solid w-full h-[50px] justify-center"
                 >
                   <span>Proceed to Buy</span>
                   <ChevronRight className="h-4 w-4 stroke-[2.5]" />
                 </button>
 
-                <div className="flex items-center justify-center gap-2 text-[11px] font-semibold text-neutral-500 pt-1">
-                  <Lock className="h-3.5 w-3.5" />
-                  <span>256-Bit SSL Encrypted & Secure Checkout</span>
-                </div>
               </div>
             </div>
           </div>
 
           {/* Mobile Fixed Bottom Bar - Synchronized to ONLY show when inline button is scrolled away */}
-          <div className={`lg:hidden fixed bottom-0 left-0 right-0 p-4 bg-white/95 backdrop-blur-md border-t border-neutral-200 z-50 shadow-lg flex items-center justify-between gap-4 transition-all duration-300 ${
-            showStickyCart ? "translate-y-0 opacity-100" : "translate-y-full opacity-0 pointer-events-none"
-          }`}>
+          <div className={`lg:hidden fixed bottom-0 left-0 right-0 p-4 bg-[#eceae7] border-t border-[#d2cfca] z-50 flex items-center justify-between gap-4 transition-all duration-300 ${showStickyCart ? "translate-y-0 opacity-100" : "translate-y-full opacity-0 pointer-events-none"
+            }`}>
             <div>
-              <div className="text-[10px] uppercase font-bold text-neutral-500">Total Payable</div>
-              <div className="font-bold text-base sm:text-lg text-neutral-900">₹{total.toLocaleString("en-IN")}</div>
+              <div className="text-[11px] uppercase font-bold text-[#565957]">Total Payable</div>
+              <div className="font-bold text-[17px] text-[#151919]">{formatOrderTotal(total, shipping)}</div>
             </div>
             <button
               onClick={handleProceedFromCart}
-              className="flex-1 bg-black text-white h-12 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-neutral-800 transition-all shadow-md active:scale-98 cursor-pointer flex items-center justify-center gap-1"
+              className="kb-btn kb-btn-solid flex-1 h-[48px] text-[13px] justify-center"
             >
               <span>Proceed to Buy</span>
               <ChevronRight className="h-4 w-4 stroke-[2.5]" />
@@ -1146,111 +1763,105 @@ function CheckoutPage() {
       {/* PAGE 2: SELECT ADDRESS SCREEN (Clear, Prominent Order Summary) */}
       {/* ---------------------------------------------------- */}
       {step === "select_address" && (
-        <div className="animate-in fade-in duration-200 max-w-xl mx-auto flex flex-col gap-3.5 pb-20 sm:pb-2">
-          {/* Header with Back button */}
-          <div className="flex items-center gap-3 border-b border-neutral-200 pb-3">
-            <button 
-              onClick={handleBack}
-              className="p-1.5 hover:bg-neutral-100 rounded-full transition-colors cursor-pointer text-black"
-              aria-label="Back"
-            >
-              <ArrowLeft className="h-5 w-5 stroke-[2.5]" />
-            </button>
-            <h1 className="text-lg sm:text-xl font-bold text-neutral-900">Select Delivery Address</h1>
-          </div>
-
-          {/* Deliver to Card */}
-          <div className="border border-neutral-200/80 bg-white rounded-2xl p-4 sm:p-4.5 shadow-xs">
-            <div className="flex items-start justify-between gap-2 mb-2">
-              <div className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-black shrink-0" />
-                <h4 className="text-sm sm:text-base font-bold text-neutral-900 leading-snug">
-                  Deliver to {contactName}, {pincode}
-                </h4>
+        <div className="animate-in fade-in duration-200 pb-20 lg:pb-6">
+          <div className="lg:grid lg:grid-cols-12 lg:gap-10 xl:gap-14 lg:items-start">
+            {/* Left Column: Address & Delivery Estimate */}
+            <div className="lg:col-span-7 xl:col-span-8 flex flex-col gap-4">
+              {/* Header with Back button */}
+              <div className="flex items-center gap-3 border-b border-[#d2cfca] pb-3">
+                <button
+                  onClick={handleBack}
+                  className="p-1.5 hover:bg-[#e3e0dc] transition-colors cursor-pointer text-[#151919]"
+                  aria-label="Back"
+                >
+                  <ArrowLeft className="h-5 w-5 stroke-[2.5]" />
+                </button>
+                <h1 className="text-[21px] sm:text-2xl font-bold text-[#151919]">Select Delivery Address</h1>
               </div>
-              <span className="bg-[#e6f7ef] text-[#0fa958] text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0">
-                Saved Address
-              </span>
-            </div>
 
-            <div className="text-xs sm:text-sm text-neutral-700 space-y-1 pl-6 leading-relaxed font-medium">
-              <div className="text-neutral-900 font-bold text-sm">{contactName}</div>
-              <div>{houseNo ? `${houseNo}, ${roadName}` : roadName} — <span className="font-bold text-black">{pincode}</span></div>
-              <div>{cityName}{stateName ? `, ${stateName}` : ''}</div>
-              <div className="text-neutral-800 font-mono font-semibold pt-0.5">Phone: +91-{contactPhone}</div>
-            </div>
-
-            <button
-              onClick={() => setStep("address")}
-              className="mt-3.5 w-full border border-neutral-300 rounded-xl py-2.5 text-xs font-bold text-neutral-900 bg-white hover:border-black hover:bg-neutral-50 transition-colors cursor-pointer text-center uppercase tracking-wider"
-            >
-              Change or Add New Address
-            </button>
-          </div>
-
-          {/* Delivery Estimate Box */}
-          <div className="border border-neutral-200/80 bg-white rounded-2xl p-4 shadow-xs flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Truck className="h-5 w-5 text-[#d32f2f]" />
-              <div>
-                <h4 className="text-xs sm:text-sm font-bold text-neutral-900">Estimated Delivery: {estimatedDeliveryDate}</h4>
-                <p className="text-xs text-neutral-600 font-medium">Shipped with premium express courier</p>
-              </div>
-            </div>
-            <span className="text-xs font-bold text-[#0fa958] uppercase">Express</span>
-          </div>
-
-          {/* Order Summary & Proceed to Pay Box (Big, Clear & Easy to Understand) */}
-          <div className="border border-neutral-200/90 bg-neutral-50/70 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
-            <h4 className="text-base sm:text-lg font-bold text-neutral-900 border-b border-neutral-200/60 pb-2.5">Order Summary</h4>
-            <div className="space-y-2.5 text-xs sm:text-sm text-neutral-800 font-semibold">
-              <div className="flex justify-between items-center">
-                <span>Bag Total ({cart.length} {cart.length === 1 ? "item" : "items"})</span>
-                <span className="font-bold text-neutral-900 text-sm sm:text-base">₹{subtotal.toLocaleString("en-IN")}</span>
-              </div>
-              {discount > 0 && (
-                <div className="flex justify-between items-center text-[#0fa958] font-bold">
-                  <span>Coupon Discount</span>
-                  <span>- ₹{discount.toLocaleString("en-IN")}</span>
+              {/* Deliver to Card */}
+              <div className="border border-[#d2cfca] bg-[#eceae7] p-5 sm:p-6">
+                <div className="flex items-start justify-between gap-2 mb-3">
+                  <div className="flex items-center gap-2">
+                    <MapPin className="h-4 w-4 text-[#151919] shrink-0" />
+                    <h4 className="text-[15px] sm:text-[16px] font-bold text-[#151919] leading-snug">
+                      Deliver to {contactName}{pincode ? `, ${pincode}` : ""}
+                    </h4>
+                  </div>
+                  <span className="bg-[#e2ece7] border border-[#b8cfc4] text-[#0fa958] text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 shrink-0">
+                    Saved Address
+                  </span>
                 </div>
-              )}
-              <div className="flex justify-between items-center">
-                <span>Shipping Charges</span>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-neutral-400 line-through text-xs font-medium">₹99</span>
-                  <span className="text-[#0fa958] font-bold">FREE</span>
+
+                <div className="text-[14px] text-gray-700 space-y-1 pl-6 leading-relaxed font-medium">
+                  <div className="text-[#151919] font-bold">{contactName}</div>
+                  <div>
+                    {[houseNo, roadName].map((s) => s.trim()).filter(Boolean).join(", ")}
+                    {pincode ? (
+                      <>
+                        {" "}— <span className="font-bold text-[#151919]">{pincode}</span>
+                      </>
+                    ) : null}
+                  </div>
+                  <div>{[cityName, stateName].filter(Boolean).join(", ")}{(cityName || stateName) ? " · " : ""}{region.label}</div>
+                  <div className="text-[#151919] font-mono font-semibold pt-0.5">
+                    Phone: {contactPhone.trim().startsWith("+") ? contactPhone : region.dialCode !== "+" ? `${region.dialCode}-${contactPhone}` : contactPhone}
+                  </div>
                 </div>
+
+                <button
+                  onClick={() => setStep("address")}
+                  className="kb-btn kb-btn-outline mt-5 w-full sm:w-auto sm:px-8 h-[46px] text-[12px] justify-center"
+                >
+                  <span>Change or Add New Address</span>
+                </button>
               </div>
-              <div className="border-t border-neutral-300/80 pt-3 flex justify-between items-center font-bold text-neutral-900 text-base sm:text-lg">
-                <span>Total Amount to Pay</span>
-                <span className="text-lg sm:text-xl font-bold">₹{total.toLocaleString("en-IN")}</span>
+
+              {/* Delivery Estimate Box */}
+              <div className="border border-[#d2cfca] bg-[#eceae7] p-4 sm:p-5 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <Truck className="h-5 w-5 text-[#4f7fae]" />
+                  <div>
+                    <h4 className="text-[14px] font-bold text-[#151919]">Estimated Delivery: {estimatedDeliveryDate}</h4>
+                    <p className="text-[12px] text-[#565957] font-medium">Shipped with premium express courier</p>
+                  </div>
+                </div>
+                <span className="text-[12px] font-bold text-[#0fa958] uppercase">Express</span>
               </div>
             </div>
 
-            {/* In-page Actual Proceed to Pay Button directly under Order Summary */}
-            <div className="pt-2">
-              <button
-                ref={inlineAddressProceedRef}
-                onClick={() => setStep("payment")}
-                className="w-full bg-black text-white h-13 rounded-full text-sm font-bold uppercase tracking-wider hover:bg-neutral-800 transition-all shadow-md active:scale-98 cursor-pointer flex items-center justify-center gap-2"
-              >
-                <span>Proceed to Pay</span>
-                <ChevronRight className="h-4 w-4 stroke-[2.5]" />
-              </button>
+            {/* Right Column: Sticky Order Summary */}
+            <div className="lg:col-span-5 xl:col-span-4 mt-4 lg:mt-0 lg:sticky lg:top-24">
+              <div className="border border-[#d2cfca] bg-[#e3e0dc]/55 p-5 sm:p-6 space-y-4">
+                <h4 className="text-[19px] font-bold text-[#151919] border-b border-[#d2cfca] pb-3">Order Summary</h4>
+                {renderOrderSummaryBreakdown({ totalLabel: "Total Payable" })}
+
+                {/* In-page Actual Proceed to Pay Button */}
+                <div className="pt-1">
+                  <button
+                    ref={inlineAddressProceedRef}
+                    onClick={() => setStep("payment")}
+                    className="kb-btn kb-btn-solid w-full h-[50px] justify-center"
+                  >
+                    <span>Proceed to Pay</span>
+                    <ChevronRight className="h-4 w-4 stroke-[2.5]" />
+                  </button>
+                </div>
+
+              </div>
             </div>
           </div>
 
-          {/* Mobile Fixed Bottom Bar - Synchronized to ONLY show when in-page button is scrolled away */}
-          <div className={`lg:hidden fixed bottom-0 left-0 right-0 p-4 bg-white/95 backdrop-blur-md border-t border-neutral-200 z-50 shadow-lg flex items-center justify-between gap-4 transition-all duration-300 ${
-            showStickyAddress ? "translate-y-0 opacity-100" : "translate-y-full opacity-0 pointer-events-none"
-          }`}>
+          {/* Mobile Fixed Bottom Bar */}
+          <div className={`lg:hidden fixed bottom-0 left-0 right-0 p-4 bg-[#eceae7] border-t border-[#d2cfca] z-50 flex items-center justify-between gap-4 transition-all duration-300 ${showStickyAddress ? "translate-y-0 opacity-100" : "translate-y-full opacity-0 pointer-events-none"
+            }`}>
             <div>
-              <div className="text-[10px] uppercase font-bold text-neutral-500">Total Payable</div>
-              <div className="font-bold text-base sm:text-lg text-neutral-900">₹{total.toLocaleString("en-IN")}</div>
+              <div className="text-[11px] uppercase font-bold text-[#565957]">Total Payable</div>
+              <div className="font-bold text-[17px] text-[#151919]">{formatOrderTotal(total, shipping)}</div>
             </div>
             <button
               onClick={() => setStep("payment")}
-              className="flex-1 bg-black text-white h-12 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-neutral-800 transition-all shadow-md active:scale-98 cursor-pointer flex items-center justify-center gap-1"
+              className="kb-btn kb-btn-solid flex-1 h-[48px] text-[13px] justify-center"
             >
               <span>Proceed to Pay</span>
               <ChevronRight className="h-4 w-4 stroke-[2.5]" />
@@ -1260,297 +1871,330 @@ function CheckoutPage() {
       )}
 
       {/* ---------------------------------------------------- */}
-      {/* PAGE 3: PAYMENT SCREEN */}
+      {/* PAGE 3: PAYMENT SCREEN (Full-viewport balanced layout) */}
       {/* ---------------------------------------------------- */}
       {step === "payment" && (
-        <div className="animate-in fade-in duration-200 max-w-md mx-auto flex flex-col gap-3 pb-20 sm:pb-4">
-          {/* Header with Back button */}
-          <div className="flex items-center justify-between border-b border-neutral-200 pb-2.5">
-            <div className="flex items-center gap-2.5">
-              <button 
-                onClick={handleBack}
-                className="p-1 hover:bg-neutral-100 rounded-full transition-colors cursor-pointer text-black"
-                aria-label="Back to Address"
-              >
-                <ArrowLeft className="h-4 w-4 stroke-[2.5]" />
-              </button>
-              <h1 className="text-base sm:text-lg font-bold text-neutral-900">
-                Pay ₹{paymentOption === "cod" ? "80" : finalPayable.toLocaleString("en-IN")}
-              </h1>
-            </div>
-            {/* Razorpay Trust Badge */}
-            <div className="flex items-center gap-1 text-[10px] font-bold text-[#0c2340] bg-[#0c2340]/5 px-2 py-0.5 rounded border border-[#0c2340]/15">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0fa958] animate-pulse" />
-              <span>Razorpay Secured</span>
-            </div>
-          </div>
-
-          {/* Save More with 2 Offers Accordion */}
-          <div className="border border-neutral-200/80 bg-white rounded-xl shadow-xs overflow-hidden">
-            <div 
-              onClick={() => setOffersExpanded(!offersExpanded)}
-              className="p-3 sm:p-3.5 flex items-center justify-between cursor-pointer"
-            >
-              <div className="flex items-center gap-2.5">
-                <div className="w-6 h-6 rounded-full border border-neutral-900 flex items-center justify-center text-neutral-900 font-bold">
-                  <Percent className="h-3 w-3 stroke-[2.5]" />
-                </div>
-                <div>
-                  <h4 className="text-xs sm:text-sm font-bold text-neutral-900">Save more with 2 Offers</h4>
-                  <p className="text-[10px] sm:text-[11px] text-neutral-500 font-medium">Cards, UPI, Net banking etc.</p>
-                </div>
-              </div>
-              <ChevronDown className={`h-4 w-4 text-neutral-500 transition-transform duration-200 ${offersExpanded ? "rotate-180" : ""}`} />
-            </div>
-
-            {offersExpanded && (
-              <div className="px-3.5 pb-3 pt-1 border-t border-neutral-100 flex flex-col gap-2 text-xs">
-                <div className="bg-neutral-50 p-2.5 rounded-lg border border-neutral-200/50">
-                  <div className="font-bold text-neutral-900 flex items-center gap-1.5 text-[11px]">
-                    <Sparkles className="h-3 w-3 text-[#0fa958]" />
-                    <span>1. 10% Instant OFF on Prepaid Orders</span>
-                  </div>
-                  <p className="text-[10px] text-neutral-600 font-medium mt-0.5">Applied automatically on UPI, Cards & Netbanking</p>
-                </div>
-                <div className="bg-neutral-50 p-2.5 rounded-lg border border-neutral-200/50">
-                  <div className="font-bold text-neutral-900 flex items-center gap-1.5 text-[11px]">
-                    <Wallet className="h-3 w-3 text-neutral-700" />
-                    <span>2. Veloce Wallet Cashback</span>
-                  </div>
-                  <p className="text-[10px] text-neutral-600 font-medium mt-0.5">Assured cashback credit on all jersey purchases</p>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Section: Select payment option */}
-          <div className="flex flex-col gap-2 pt-0.5">
-            <h3 className="text-xs sm:text-sm font-bold text-neutral-900 uppercase tracking-wider">Select payment option</h3>
-
-            {/* Option 1: UPI, Cards & More (With Real Logos) */}
-            <div 
-              onClick={() => setPaymentOption("prepaid")}
-              className={`p-3 sm:p-3.5 rounded-xl border transition-all cursor-pointer flex flex-col gap-2 ${
-                paymentOption === "prepaid" ? "border-neutral-900 bg-white shadow-xs ring-1 ring-black" : "border-neutral-200 bg-white hover:border-neutral-400"
-              }`}
-            >
-              <div className="flex items-center justify-between">
+        <div className="animate-in fade-in duration-200 pb-20 lg:pb-0">
+          <div className="lg:grid lg:grid-cols-12 lg:gap-8 xl:gap-10 lg:items-start">
+            {/* Left Column: Offers, Payment Options, Delivery Info */}
+            <div className="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+              {/* Header with Back button */}
+              <div className="flex items-center justify-between border-b border-[#d2cfca] pb-2.5">
                 <div className="flex items-center gap-2.5">
-                  <CreditCard className="h-4 w-4 text-neutral-800 stroke-[2]" />
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <h4 className="text-xs sm:text-sm font-bold text-neutral-900">UPI, Cards & More</h4>
-                      <span className="bg-[#e6f7ef] text-[#0fa958] text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded">10% OFF</span>
-                    </div>
-                    <p className="text-[10px] sm:text-[11px] text-neutral-600 font-medium">Get 10% instant discount on all prepaid payments</p>
-                  </div>
-                </div>
-                <div className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${paymentOption === "prepaid" ? "border-black bg-black" : "border-neutral-300"}`}>
-                  {paymentOption === "prepaid" && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                  <button
+                    onClick={handleBack}
+                    className="p-1.5 hover:bg-[#e3e0dc] transition-colors cursor-pointer text-[#151919]"
+                    aria-label="Back to Address"
+                  >
+                    <ArrowLeft className="h-5 w-5 stroke-[2.5]" />
+                  </button>
+                  <h1 className="text-[20px] sm:text-[24px] font-bold text-[#151919]">
+                    {paymentOption === "crypto"
+                      ? `Crypto Order · ${formatOrderTotal(finalPayable, shipping)}`
+                      : isIndia
+                        ? `Pay ₹${paymentOption === "cod" ? "80" : finalPayable.toLocaleString("en-IN")}`
+                        : `Pay ${formatOrderTotal(finalPayable, shipping)}`}
+                  </h1>
                 </div>
               </div>
 
+              {/* Section: Select payment option */}
+              {isIndia ? (
+                <div className={`flex flex-col gap-2.5 ${paymentOption !== "crypto" ? "lg:flex-1" : ""}`}>
+                  <h3 className="text-[12px] font-bold text-[#151919] uppercase tracking-wider pt-0.5">
+                    Select payment option
+                  </h3>
 
-            </div>
+                  {/* Option 1: Prepaid (UPI/Cards/Netbanking) */}
+                  <div
+                    onClick={() => setPaymentOption("prepaid")}
+                    className={`px-4 py-3.5 sm:px-5 sm:py-4 border transition-colors cursor-pointer flex flex-col justify-center ${paymentOption !== "crypto" ? "lg:flex-1" : ""} ${paymentOption === "prepaid" ? "border-[#151919] bg-[#eceae7] ring-1 ring-[#151919]" : "border-[#d2cfca] bg-[#eceae7] hover:border-[#151919]"
+                      }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3.5">
+                        <CreditCard className="h-5 w-5 text-[#151919] stroke-[2] shrink-0" />
+                        <div className="leading-tight">
+                          <div className="flex items-center gap-2">
+                            <h4 className="text-[15px] font-bold text-[#151919]">UPI, Cards &amp; More</h4>
+                            <span className="bg-[#e2ece7] border border-[#b8cfc4] text-[#0fa958] text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5">10% OFF</span>
+                          </div>
+                          <p className="text-[12px] text-[#565957] font-medium mt-0.5">
+                            Get 10% instant discount on all prepaid payments
+                          </p>
+                        </div>
+                      </div>
+                      <div className={`w-4 h-4 border flex items-center justify-center shrink-0 ${paymentOption === "prepaid" ? "border-[#151919] bg-black" : "border-gray-400"}`}>
+                        {paymentOption === "prepaid" && <div className="w-2 h-2 bg-[#eceae7]" />}
+                      </div>
+                    </div>
+                  </div>
 
-            {/* Option 2: Wallet */}
-            <div 
-              onClick={() => {
-                if (walletBalance <= 0) {
-                  toast.error("Your wallet balance is ₹0. Please select UPI, Cards or COD.");
-                  return;
-                }
-                setPaymentOption("wallet");
-              }}
-              className={`p-3 sm:p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
-                walletBalance <= 0 
-                  ? "border-neutral-200 bg-neutral-50/70 opacity-60 cursor-not-allowed" 
-                  : paymentOption === "wallet" 
-                    ? "border-neutral-900 bg-white shadow-xs ring-1 ring-black" 
-                    : "border-neutral-200 bg-white hover:border-neutral-400"
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <Wallet className="h-4 w-4 text-neutral-800 stroke-[2]" />
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <h4 className="text-xs sm:text-sm font-bold text-neutral-900">Veloce Wallet</h4>
-                    {walletBalance > 0 && finalPayable === 0 && paymentOption === "wallet" && (
-                      <span className="bg-[#e6f7ef] text-[#0fa958] text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded">100% Covered</span>
-                    )}
-                    {walletBalance > 0 && finalPayable > 0 && paymentOption === "wallet" && (
-                      <span className="bg-amber-100 text-amber-800 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded">Split Pay</span>
+                  {/* Option 2: Veloce Wallet */}
+                  <div
+                    onClick={() => {
+                      if (walletBalance <= 0) {
+                        toast.error("Your wallet balance is ₹0. Please select UPI, Cards, Crypto or COD.");
+                        return;
+                      }
+                      setPaymentOption("wallet");
+                    }}
+                    className={`px-4 py-3.5 sm:px-5 sm:py-4 border transition-colors cursor-pointer flex items-center justify-between ${paymentOption !== "crypto" ? "lg:flex-1" : ""} ${walletBalance <= 0
+                      ? "border-[#d2cfca] bg-[#e3e0dc]/55 opacity-60 cursor-not-allowed"
+                      : paymentOption === "wallet"
+                        ? "border-[#151919] bg-[#eceae7] ring-1 ring-[#151919]"
+                        : "border-[#d2cfca] bg-[#eceae7] hover:border-[#151919]"
+                      }`}
+                  >
+                    <div className="flex items-center gap-3.5">
+                      <Wallet className="h-5 w-5 text-[#151919] stroke-[2] shrink-0" />
+                      <div className="leading-tight">
+                        <div className="flex items-center gap-2">
+                          <h4 className="text-[15px] font-bold text-[#151919]">Veloce Wallet</h4>
+                          {walletBalance > 0 && paymentOption === "wallet" && finalPayable === 0 && (
+                            <span className="bg-[#e2ece7] border border-[#b8cfc4] text-[#0fa958] text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5">100% Covered</span>
+                          )}
+                          {walletBalance > 0 && paymentOption === "wallet" && finalPayable > 0 && (
+                            <span className="bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5">Split Pay</span>
+                          )}
+                        </div>
+                        <p className="text-[12px] text-[#565957] font-mono font-semibold mt-0.5">
+                          {walletBalance <= 0
+                            ? "Balance: ₹0 (Insufficient)"
+                            : paymentOption !== "wallet"
+                              ? walletBalance >= total
+                                ? `Balance: ₹${walletBalance} (Covers full order)`
+                                : `Balance: ₹${walletBalance} (Split pay available)`
+                              : finalPayable === 0
+                                ? `Balance: ₹${walletBalance} (Full balance applied)`
+                                : `Balance: ₹${walletBalance} (₹${walletUsed} applied + ₹${finalPayable} via Razorpay)`}
+                        </p>
+                      </div>
+                    </div>
+                    <div className={`w-4 h-4 border flex items-center justify-center shrink-0 ${paymentOption === "wallet" ? "border-[#151919] bg-black" : "border-gray-400"}`}>
+                      {paymentOption === "wallet" && <div className="w-2 h-2 bg-[#eceae7]" />}
+                    </div>
+                  </div>
+
+                  {/* Option 3: Cash on Delivery (India: ₹80 advance, no extra form required) */}
+                  <div
+                    onClick={() => setPaymentOption("cod")}
+                    className={`px-4 py-3.5 sm:px-5 sm:py-4 border transition-colors cursor-pointer flex items-center justify-between ${paymentOption !== "crypto" ? "lg:flex-1" : ""} ${paymentOption === "cod" ? "border-[#151919] bg-[#eceae7] ring-1 ring-[#151919]" : "border-[#d2cfca] bg-[#eceae7] hover:border-[#151919]"
+                      }`}
+                  >
+                    <div className="flex items-center gap-3.5">
+                      <Banknote className="h-5 w-5 text-[#151919] stroke-[2] shrink-0" />
+                      <div className="leading-tight">
+                        <h4 className="text-[15px] font-bold text-[#151919]">Cash on Delivery</h4>
+                        <p className="text-[12px] text-[#565957] font-medium mt-0.5">Pay ₹80 advance, balance on delivery</p>
+                      </div>
+                    </div>
+                    <div className={`w-4 h-4 border flex items-center justify-center shrink-0 ${paymentOption === "cod" ? "border-[#151919] bg-black" : "border-gray-400"}`}>
+                      {paymentOption === "cod" && <div className="w-2 h-2 bg-[#eceae7]" />}
+                    </div>
+                  </div>
+
+                  {/* Option 4: Cryptocurrency (expandable inline for India) */}
+                  <div
+                    ref={cryptoSectionRef}
+                    onClick={() => {
+                      const opening = paymentOption !== "crypto";
+                      setPaymentOption("crypto");
+                      if (opening) {
+                        scrollToSection(cryptoSectionRef.current, { offset: 86, delayMs: 90 });
+                      }
+                    }}
+                    className={`border transition-colors cursor-pointer flex flex-col justify-center ${paymentOption !== "crypto" ? "lg:flex-1" : ""} ${paymentOption === "crypto" ? "border-[#151919] bg-[#eceae7] ring-1 ring-[#151919]" : "border-[#d2cfca] bg-[#eceae7] hover:border-[#151919]"
+                      }`}
+                  >
+                    <div className="px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between">
+                      <div className="flex items-center gap-3.5">
+                        <ShieldCheck className="h-5 w-5 text-[#4f7fae] stroke-[2] shrink-0" />
+                        <div className="leading-tight">
+                          <h4 className="text-[15px] font-bold text-[#151919]">Cryptocurrency</h4>
+                          <p className="text-[12px] text-[#565957] font-medium mt-0.5">
+                            Pay with USDT (TRC-20), Bitcoin (BTC), or Ethereum (ETH)
+                          </p>
+                        </div>
+                      </div>
+                      <div className={`w-4 h-4 border flex items-center justify-center shrink-0 ${paymentOption === "crypto" ? "border-[#151919] bg-black" : "border-gray-400"}`}>
+                        {paymentOption === "crypto" && <div className="w-2 h-2 bg-[#eceae7]" />}
+                      </div>
+                    </div>
+
+                    {paymentOption === "crypto" && (
+                      <div className="px-4 pb-4 sm:px-5 sm:pb-5">
+                        <CryptoGateway
+                          compact
+                          coin={cryptoCoin}
+                          onCoinChange={(c) => {
+                            setCryptoCoin(c);
+                            setCryptoVerifiedTxid(null);
+                            setCryptoVerifiedMsg(null);
+                            setCryptoErrorMsg(null);
+                          }}
+                          expectedUsd={finalPayable * 0.012}
+                          isIndia={true}
+                          items={lines.map((l) => ({
+                            id: l.product.id,
+                            qty: l.item.qty,
+                            customName: l.item.customName,
+                          }))}
+                          txid={cryptoTxid}
+                          onTxidChange={(v) => {
+                            setCryptoTxid(v);
+                            setCryptoVerifiedTxid(null);
+                            setCryptoVerifiedMsg(null);
+                            setCryptoErrorMsg(null);
+                          }}
+                          verifiedTxid={cryptoVerifiedTxid}
+                          verifiedMsg={cryptoVerifiedMsg}
+                          errorMsg={cryptoErrorMsg}
+                          onVerified={(id, msg) => {
+                            setCryptoVerifiedTxid(id);
+                            setCryptoVerifiedMsg(msg);
+                          }}
+                          onError={setCryptoErrorMsg}
+                        />
+                      </div>
                     )}
                   </div>
-                  <p className="text-[10px] sm:text-[11px] text-neutral-600 font-mono font-semibold">
-                    {walletBalance <= 0 
-                      ? "Balance: ₹0 (Insufficient)" 
-                      : finalPayable === 0 
-                        ? `Balance: ₹${walletBalance} (Full balance applied)` 
-                        : `Balance: ₹${walletBalance} (₹${walletUsed} applied + ₹${finalPayable} via Razorpay)`}
+                </div>
+              ) : (
+                /* INTERNATIONAL: Full Interactive Crypto-Only Payment Gateway */
+                <div className="space-y-3 pt-1">
+                  <CryptoGateway
+                    coin={cryptoCoin}
+                    onCoinChange={(c) => {
+                      setCryptoCoin(c);
+                      setCryptoVerifiedTxid(null);
+                      setCryptoVerifiedMsg(null);
+                      setCryptoErrorMsg(null);
+                    }}
+                    expectedUsd={
+                      Math.max(0, finalPayable - shipping) * 2 * 0.012 +
+                      INTL_SHIPPING_INR_BASE * 0.012
+                    }
+                    isIndia={false}
+                    items={lines.map((l) => ({
+                      id: l.product.id,
+                      qty: l.item.qty,
+                      customName: l.item.customName,
+                    }))}
+                    txid={cryptoTxid}
+                    onTxidChange={(v) => {
+                      setCryptoTxid(v);
+                      setCryptoVerifiedTxid(null);
+                      setCryptoVerifiedMsg(null);
+                      setCryptoErrorMsg(null);
+                    }}
+                    verifiedTxid={cryptoVerifiedTxid}
+                    verifiedMsg={cryptoVerifiedMsg}
+                    errorMsg={cryptoErrorMsg}
+                    onVerified={(id, msg) => {
+                      setCryptoVerifiedTxid(id);
+                      setCryptoVerifiedMsg(msg);
+                    }}
+                    onError={setCryptoErrorMsg}
+                  />
+
+                  <p className="text-[11px] text-[#565957]">
+                    International card payments are temporarily paused while export compliance is being completed. You can pay instantly using <strong>USDT (TRC-20)</strong>, <strong>BTC</strong>, and <strong>ETH</strong> with automatic on-chain verification.
                   </p>
                 </div>
-              </div>
-              <div className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${paymentOption === "wallet" ? "border-black bg-black" : "border-neutral-300"}`}>
-                {paymentOption === "wallet" && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
-              </div>
-            </div>
-
-            {/* Option 3: Cash on Delivery */}
-            <div 
-              onClick={() => setPaymentOption("cod")}
-              className={`p-3 sm:p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
-                paymentOption === "cod" ? "border-neutral-900 bg-white shadow-xs ring-1 ring-black" : "border-neutral-200 bg-white hover:border-neutral-400"
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <Banknote className="h-4 w-4 text-neutral-800 stroke-[2]" />
-                <div>
-                  <h4 className="text-xs sm:text-sm font-bold text-neutral-900">Cash on Delivery</h4>
-                  <p className="text-[10px] sm:text-[11px] text-neutral-600 font-medium">Pay ₹80 advance, balance on delivery</p>
-                </div>
-              </div>
-              <div className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${paymentOption === "cod" ? "border-black bg-black" : "border-neutral-300"}`}>
-                {paymentOption === "cod" && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
-              </div>
-            </div>
-          </div>
-
-          {/* Section: Order Information */}
-          <div className="flex flex-col gap-2 pt-1">
-            <h3 className="text-xs sm:text-sm font-bold text-neutral-900 uppercase tracking-wider">Order Information</h3>
-
-            {/* Deliver to card */}
-            <div className="border border-neutral-200/80 bg-white rounded-xl p-3 shadow-xs flex items-center justify-between">
-              <span className="text-xs font-semibold text-neutral-900 truncate pr-2">
-                Deliver to {contactName || "sample"}, {pincode || "400001"}
-              </span>
-              <button onClick={() => setStep("address")} className="text-xs font-bold text-[#d32f2f] hover:underline cursor-pointer uppercase shrink-0">
-                Edit
-              </button>
-            </div>
-
-            {/* Price Details card */}
-            <div className="border border-neutral-200/80 bg-white rounded-xl shadow-xs overflow-hidden">
-              <div 
-                onClick={() => setPriceExpanded(!priceExpanded)}
-                className="p-3 flex items-center justify-between cursor-pointer"
-              >
-                <h4 className="text-xs sm:text-sm font-bold text-neutral-900">Price Details</h4>
-                <ChevronDown className={`h-4 w-4 text-neutral-500 transition-transform duration-200 ${priceExpanded ? "rotate-180" : ""}`} />
-              </div>
-
-              {priceExpanded && (
-                <div className="px-3 pb-3 pt-1 border-t border-neutral-100 space-y-1.5 text-[11px] sm:text-xs text-neutral-700 font-medium">
-                  <div className="flex justify-between">
-                    <span>Bag Total</span>
-                    <span className="font-bold text-neutral-900">₹{subtotal.toLocaleString("en-IN")}</span>
-                  </div>
-
-                  {discount > 0 && (
-                    <div className="flex justify-between text-[#0fa958] font-bold">
-                      <span>Coupon Discount</span>
-                      <span>- ₹{discount.toLocaleString("en-IN")}</span>
-                    </div>
-                  )}
-
-                  {paymentOption === "prepaid" && prepaidDiscount > 0 && (
-                    <div className="flex justify-between text-[#0fa958] font-bold">
-                      <span>10% Prepaid Offer</span>
-                      <span>- ₹{prepaidDiscount.toLocaleString("en-IN")}</span>
-                    </div>
-                  )}
-
-                  {paymentOption === "wallet" && walletUsed > 0 && (
-                    <div className="flex justify-between text-[#0fa958] font-bold">
-                      <span>Wallet Balance Applied</span>
-                      <span>- ₹{walletUsed.toLocaleString("en-IN")}</span>
-                    </div>
-                  )}
-
-                  <div className="flex justify-between">
-                    <div className="flex items-center gap-1">
-                      <span>Shipping Charges</span>
-                      <Info className="h-3 w-3 text-neutral-400" />
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <span className="text-neutral-400 line-through">₹99</span>
-                      <span className="text-[#0fa958] font-bold">Free</span>
-                    </div>
-                  </div>
-
-                  {paymentOption === "cod" ? (
-                    <>
-                      <div className="flex justify-between font-bold text-neutral-900 border-t border-neutral-200 pt-2 text-xs sm:text-sm">
-                        <span>COD Advance (Pay Now)</span>
-                        <span className="text-[#d32f2f]">₹80</span>
-                      </div>
-                      <div className="flex justify-between font-medium text-neutral-600">
-                        <span>Balance Due on Delivery</span>
-                        <span className="font-bold text-neutral-900">₹{Math.max(0, (subtotal - discount) - 80).toLocaleString("en-IN")}</span>
-                      </div>
-                    </>
-                  ) : paymentOption === "wallet" && finalPayable > 0 ? (
-                    <>
-                      <div className="border-t border-neutral-200 pt-2 flex justify-between items-center font-bold text-xs sm:text-sm text-neutral-900">
-                        <span>Remaining via Razorpay</span>
-                        <span className="text-base font-bold text-[#d32f2f]">₹{finalPayable.toLocaleString("en-IN")}</span>
-                      </div>
-                    </>
-                  ) : (
-                    <div className="border-t border-neutral-200 pt-2 flex justify-between items-center font-bold text-xs sm:text-sm text-neutral-900">
-                      <span>You Pay</span>
-                      <span className="text-base font-bold">₹{(paymentOption === "wallet" ? (finalPayable === 0 ? "0 (Wallet Paid)" : finalPayable.toLocaleString("en-IN")) : finalPayable.toLocaleString("en-IN"))}</span>
-                    </div>
-                  )}
-                </div>
               )}
+
+              {/* Deliver to card */}
+              <div className="border border-[#d2cfca] bg-[#eceae7] px-4 py-3.5 flex items-center justify-between">
+                <div className="flex items-center gap-2.5 min-w-0 pr-2">
+                  <MapPin className="h-4 w-4 text-[#151919] shrink-0" />
+                  <span className="text-[13.5px] font-semibold text-[#151919] truncate">
+                    Deliver to {contactName || "Customer"}{pincode ? `, ${pincode}` : ""} ({region.label})
+                  </span>
+                </div>
+                <button onClick={() => setStep("address")} className="text-[11.5px] font-bold text-[#4f7fae] hover:underline cursor-pointer uppercase shrink-0">
+                  Edit
+                </button>
+              </div>
             </div>
 
-            {/* In-page Actual Payment Button at bottom of payment options */}
-            <div className="pt-2">
-              <button
-                ref={inlinePaymentPayRef}
-                disabled={isProcessing}
-                onClick={handlePlaceOrder}
-                className="w-full bg-black text-white h-13 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider hover:bg-neutral-800 transition-all shadow-md active:scale-98 cursor-pointer flex items-center justify-center disabled:opacity-50"
-              >
-                {isProcessing ? (
-                  <div className="flex items-center gap-2 font-bold">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <span>Processing...</span>
+            {/* Right Column: Sticky Price Details & Pay CTA */}
+            <div className="lg:col-span-5 xl:col-span-4 mt-3 lg:mt-0 lg:sticky lg:top-20 space-y-3">
+              <div className="border border-[#d2cfca] bg-[#e3e0dc]/65 p-5 sm:p-6 flex flex-col gap-5">
+                <div className="space-y-4">
+                  <div
+                    onClick={() => setPriceExpanded(!priceExpanded)}
+                    className="flex items-center justify-between cursor-pointer lg:cursor-default border-b border-[#d2cfca] pb-3"
+                  >
+                    <h4 className="text-[20px] sm:text-[22px] font-bold text-[#151919]">Price Details</h4>
+                    <ChevronDown className={`h-4 w-4 text-[#565957] lg:hidden transition-transform duration-200 ${priceExpanded ? "rotate-180" : ""}`} />
                   </div>
-                ) : paymentOption === "prepaid" ? (
-                  `Pay ₹${finalPayable.toLocaleString("en-IN")}`
-                ) : paymentOption === "wallet" ? (
-                  finalPayable > 0 ? `Pay Remaining ₹${finalPayable.toLocaleString("en-IN")} via UPI/Cards` : `Pay ₹${basePayable.toLocaleString("en-IN")} with Wallet`
-                ) : (
-                  "Pay ₹80 (COD Advance) & Confirm"
-                )}
-              </button>
+
+                  <div className={`${priceExpanded ? "block" : "hidden lg:block"}`}>
+                    {renderOrderSummaryBreakdown({ includePayment: true, totalLabel: "You Pay" })}
+                  </div>
+                </div>
+
+                {/* In-page Actual Payment Button */}
+                <button
+                  ref={inlinePaymentPayRef}
+                  disabled={isProcessing || (paymentOption === "crypto" && !cryptoVerifiedTxid)}
+                  onClick={handlePlaceOrder}
+                  className="kb-btn kb-btn-solid w-full h-[52px] justify-center disabled:opacity-45 disabled:cursor-not-allowed"
+                >
+                  {isProcessing ? (
+                    <span className="inline-flex items-center gap-2 font-bold">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Verifying...</span>
+                    </span>
+                  ) : (
+                    <span>
+                      {paymentOption === "crypto"
+                        ? cryptoVerifiedTxid
+                          ? `Confirm Paid Order · ${cryptoCoin}`
+                          : `Verify ${cryptoCoin} TXID First`
+                        : paymentOption === "prepaid"
+                          ? `Pay ${formatOrderTotal(finalPayable, shipping)}`
+                          : paymentOption === "wallet"
+                            ? finalPayable > 0
+                              ? `Pay Remaining ${formatINR(finalPayable)} via UPI/Cards`
+                              : `Pay ${formatINR(basePayable)} with Wallet`
+                            : "Pay ₹80 (COD Advance) & Confirm"}
+                    </span>
+                  )}
+                </button>
+
+              </div>
             </div>
           </div>
 
-          {/* Mobile Fixed Bottom Bar - Synchronized to ONLY show when in-page Pay button is scrolled away */}
-          <div className={`lg:hidden fixed bottom-0 left-0 right-0 p-3.5 bg-white/95 backdrop-blur-md border-t border-neutral-200 z-50 shadow-lg flex justify-center transition-all duration-300 ${
-            showStickyPayment ? "translate-y-0 opacity-100" : "translate-y-full opacity-0 pointer-events-none"
-          }`}>
+          {/* Mobile Fixed Bottom Bar */}
+          <div className={`lg:hidden fixed bottom-0 left-0 right-0 p-3.5 bg-[#eceae7] border-t border-[#d2cfca] z-50 flex justify-center transition-all duration-300 ${showStickyPayment ? "translate-y-0 opacity-100" : "translate-y-full opacity-0 pointer-events-none"
+            }`}>
             <button
-              disabled={isProcessing}
+              disabled={isProcessing || (paymentOption === "crypto" && !cryptoVerifiedTxid)}
               onClick={handlePlaceOrder}
-              className="max-w-md w-full bg-black text-white h-12 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-neutral-800 transition-all shadow-md active:scale-98 cursor-pointer flex items-center justify-center disabled:opacity-50"
+              className="kb-btn kb-btn-solid max-w-md w-full h-[48px] justify-center disabled:opacity-45 disabled:cursor-not-allowed"
             >
               {isProcessing ? (
-                <div className="flex items-center gap-2 font-bold">
+                <span className="inline-flex items-center gap-2 font-bold">
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Processing...</span>
-                </div>
-              ) : paymentOption === "prepaid" ? (
-                `Pay ₹${finalPayable.toLocaleString("en-IN")}`
-              ) : paymentOption === "wallet" ? (
-                finalPayable > 0 ? `Pay Remaining ₹${finalPayable.toLocaleString("en-IN")} via UPI/Cards` : `Pay ₹${basePayable.toLocaleString("en-IN")} with Wallet`
+                  <span>Verifying...</span>
+                </span>
               ) : (
-                "Pay ₹80 (COD Advance) & Confirm"
+                <span>
+                  {paymentOption === "crypto"
+                    ? cryptoVerifiedTxid
+                      ? `Confirm Paid Order · ${cryptoCoin}`
+                      : `Verify ${cryptoCoin} TXID First`
+                    : paymentOption === "prepaid"
+                      ? `Pay ${formatOrderTotal(finalPayable, shipping)}`
+                      : paymentOption === "wallet"
+                        ? finalPayable > 0
+                          ? `Pay Remaining ${formatINR(finalPayable)} via UPI/Cards`
+                          : `Pay ${formatINR(basePayable)} with Wallet`
+                        : "Pay ₹80 (COD Advance) & Confirm"}
+                </span>
               )}
             </button>
           </div>
@@ -1561,223 +2205,283 @@ function CheckoutPage() {
       {/* FORM: ADD / EDIT ADDRESS SCREEN */}
       {/* ---------------------------------------------------- */}
       {step === "address" && (
-        <div className="max-w-xl mx-auto flex flex-col gap-4 animate-in fade-in duration-200">
-          {/* Header with Back button */}
-          <div className="flex items-center gap-2.5 border-b border-neutral-200 pb-2.5">
-            <button 
-              onClick={handleBack}
-              className="p-1 hover:bg-neutral-100 rounded-full transition-colors cursor-pointer text-black"
-              aria-label="Back"
-            >
-              <ArrowLeft className="h-4 w-4 stroke-[2.5]" />
-            </button>
-            <h1 className="text-base sm:text-lg font-bold text-neutral-900">Delivery Address Details</h1>
-          </div>
+        <div className="animate-in fade-in duration-200 pb-10">
+          <div className="lg:grid lg:grid-cols-12 lg:gap-10 xl:gap-14 lg:items-start">
+            <div className="lg:col-span-7 xl:col-span-8 flex flex-col gap-4">
+              {/* Header with Back button */}
+              <div className="flex items-center gap-2.5 border-b border-[#d2cfca] pb-3">
+                <button
+                  onClick={handleBack}
+                  className="p-1.5 hover:bg-[#e3e0dc] transition-colors cursor-pointer text-[#151919]"
+                  aria-label="Back"
+                >
+                  <ArrowLeft className="h-5 w-5 stroke-[2.5]" />
+                </button>
+                <h1 className="text-[21px] sm:text-2xl font-bold text-[#151919]">Delivery Address Details</h1>
+              </div>
 
-          {/* Location auto-detect status banner */}
-          {pincodeStatus === "detecting" ? (
-            <div className="bg-neutral-50 border border-neutral-200/80 rounded-xl p-3 text-xs font-semibold text-neutral-700 flex items-center gap-2">
-              <Loader2 className="h-4 w-4 animate-spin text-neutral-500" />
-              <span>Detecting location for {pincode}...</span>
-            </div>
-          ) : pincodeStatus === "valid" && cityName ? (
-            <div className="bg-[#e6f7ef] border border-[#a3e4c4] rounded-xl p-3 text-xs text-[#0fa958] font-bold flex items-center gap-2">
-              <MapPin className="h-4 w-4" />
-              <span>{cityName}, {stateName} (Location Auto-detected)</span>
-            </div>
-          ) : pincodeStatus === "invalid" ? (
-            <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-600 font-semibold flex items-center gap-2">
-              <AlertCircle className="h-4 w-4" />
-              <span>Invalid pincode. Please enter a valid 6-digit Indian postal pincode</span>
-            </div>
-          ) : (
-            <div className="bg-neutral-50 border border-neutral-200/80 rounded-xl p-3 text-xs text-neutral-600 font-medium flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-neutral-500" />
-              <span>Enter 6-digit pincode to auto-detect City and State</span>
-            </div>
-          )}
-
-          {/* Address Form */}
-          <form onSubmit={handleSaveAddress} className="flex flex-col gap-3.5">
-            {/* Pincode Input */}
-            <div>
-              <fieldset className={`border rounded-xl px-3.5 pb-2 pt-1 transition-colors ${addressErrors.pincode ? "border-red-500" : "border-neutral-300 focus-within:border-black"} bg-white`}>
-                <legend className="text-[10px] text-neutral-600 font-bold px-1 uppercase">
-                  Pincode <span className="text-red-500">*</span>
-                </legend>
-                <input
-                  type="text"
-                  maxLength={6}
-                  value={pincode}
-                  onChange={(e) => setPincode(e.target.value.replace(/\\D/g, ""))}
-                  placeholder="e.g. 560001"
-                  className="w-full bg-transparent text-sm font-semibold text-neutral-900 outline-none font-sans"
-                />
-              </fieldset>
-              {addressErrors.pincode && (
-                <span className="text-[11px] text-red-500 font-semibold mt-1 block pl-1">{addressErrors.pincode}</span>
+              {/* Location auto-detect status banner */}
+              {pincodeStatus === "detecting" ? (
+                <div className="bg-[#e3e0dc]/55 border border-[#d2cfca] p-3 text-[13px] font-semibold text-gray-700 flex items-center gap-2">
+                  <Loader2 className="h-4 w-4 animate-spin text-[#565957]" />
+                  <span>Detecting location for {pincode}...</span>
+                </div>
+              ) : pincodeStatus === "valid" && cityName ? (
+                <div className="bg-[#e2ece7] border border-[#b8cfc4] p-3 text-[13px] text-[#0fa958] font-bold flex items-center gap-2">
+                  <MapPin className="h-4 w-4" />
+                  <span>{[cityName, stateName].filter(Boolean).join(", ")} (Location Auto-detected)</span>
+                </div>
+              ) : pincodeStatus === "invalid" ? (
+                <div className="bg-red-50 border border-red-200 p-3 text-[13px] text-[#b42318] font-semibold flex items-center gap-2">
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  <span>Invalid {postalRule.label}. Please enter a valid {postalRule.label} for {region.label}.</span>
+                </div>
+              ) : isIndia ? (
+                <div className="bg-[#e3e0dc]/55 border border-[#d2cfca] p-3 text-[13px] text-[#565957] font-medium flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-[#565957] shrink-0" />
+                  <span>Enter 6-digit PIN code to auto-detect City and State</span>
+                </div>
+              ) : (
+                <div className="bg-[#e3e0dc]/55 border border-[#d2cfca] p-3 text-[13px] text-gray-700 font-medium flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-[#4f7fae] shrink-0" />
+                  <span>
+                    Shipping to <strong>{region.label}</strong> · {region.shippingNote}
+                  </span>
+                </div>
               )}
+
+              {/* Address Form */}
+              <form onSubmit={handleSaveAddress} className="flex flex-col gap-3.5">
+                {/* Region-aware Postal / PIN / ZIP Code Input */}
+                <div>
+                  <fieldset className={`border px-3.5 pb-2.5 pt-1 transition-colors ${addressErrors.pincode || pincodeStatus === "invalid" ? "border-[#4f7fae]" : "border-[#b8b5b0] focus-within:border-[#151919]"} bg-[#eceae7]`}>
+                    <legend className="text-[11px] text-[#565957] font-bold px-1 uppercase">
+                      {postalRule.label} {!postalRule.optional && <span className="text-[#4f7fae]">*</span>}
+                    </legend>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        maxLength={postalRule.maxLength}
+                        value={pincode}
+                        onChange={(e) => {
+                          const raw = postalRule.numericOnly
+                            ? e.target.value.replace(/\D/g, "")
+                            : e.target.value.toUpperCase();
+                          setPincode(raw);
+                        }}
+                        placeholder={postalRule.placeholder}
+                        className="w-full bg-transparent text-[14px] font-semibold text-[#151919] outline-none font-sans"
+                      />
+                      {isDetectingPincode && (
+                        <Loader2 className="h-4 w-4 animate-spin text-[#7a7c7b] shrink-0" />
+                      )}
+                      {!isDetectingPincode && pincodeStatus === "valid" && (
+                        <CheckCircle2 className="h-4 w-4 text-[#0fa958] shrink-0" />
+                      )}
+                    </div>
+                  </fieldset>
+                  {addressErrors.pincode ? (
+                    <span className="text-[12px] text-[#4f7fae] font-semibold mt-1 block">{addressErrors.pincode}</span>
+                  ) : pincodeStatus === "valid" && cityName ? (
+                    <span className="text-[11px] text-[#0fa958] font-semibold mt-1 block">
+                      Verified for {region.label}: {cityName}{stateName ? `, ${stateName}` : ""}
+                    </span>
+                  ) : pincodeStatus === "invalid" ? (
+                    <span className="text-[12px] text-[#b42318] font-semibold mt-1 block">
+                      Invalid {postalRule.label} for {region.label}
+                    </span>
+                  ) : null}
+                </div>
+
+                {/* 2-Column Grid: Address Line 1 & Line 2 (India vs International) */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <fieldset className={`border px-3.5 pb-2.5 pt-1 transition-colors ${addressErrors.houseNo ? "border-[#4f7fae]" : "border-[#b8b5b0] focus-within:border-[#151919]"} bg-[#eceae7]`}>
+                      <legend className="text-[11px] text-[#565957] font-bold px-1 uppercase">
+                        {isIndia ? "House / Flat / Office No." : "Street Address"} <span className="text-[#4f7fae]">*</span>
+                      </legend>
+                      <input
+                        type="text"
+                        value={houseNo}
+                        onChange={(e) => {
+                          setHouseNo(e.target.value);
+                          if (e.target.value.trim()) {
+                            setAddressErrors((prev) => {
+                              const copy = { ...prev };
+                              delete copy.houseNo;
+                              return copy;
+                            });
+                          }
+                        }}
+                        placeholder={region.streetPlaceholder}
+                        className="w-full bg-transparent text-[14px] font-semibold text-[#151919] outline-none"
+                      />
+                    </fieldset>
+                    {addressErrors.houseNo && (
+                      <span className="text-[12px] text-[#4f7fae] font-semibold mt-1 block">{addressErrors.houseNo}</span>
+                    )}
+                  </div>
+
+                  <div>
+                    <fieldset className={`border px-3.5 pb-2.5 pt-1 transition-colors ${addressErrors.roadName ? "border-[#4f7fae]" : "border-[#b8b5b0] focus-within:border-[#151919]"} bg-[#eceae7]`}>
+                      <legend className="text-[11px] text-[#565957] font-bold px-1 uppercase">
+                        {isIndia ? "Road Name / Area / Colony" : "Apt / Suite / Floor (Optional)"} {isIndia && <span className="text-[#4f7fae]">*</span>}
+                      </legend>
+                      <input
+                        type="text"
+                        value={roadName}
+                        onChange={(e) => {
+                          setRoadName(e.target.value);
+                          if (e.target.value.trim()) {
+                            setAddressErrors((prev) => {
+                              const copy = { ...prev };
+                              delete copy.roadName;
+                              return copy;
+                            });
+                          }
+                        }}
+                        placeholder={isIndia ? "MG Road, Indiranagar" : "e.g. Apt 4B, Floor 2"}
+                        className="w-full bg-transparent text-[14px] font-semibold text-[#151919] outline-none"
+                      />
+                    </fieldset>
+                    {addressErrors.roadName && (
+                      <span className="text-[12px] text-[#4f7fae] font-semibold mt-1 block">{addressErrors.roadName}</span>
+                    )}
+                  </div>
+                </div>
+
+                {/* 2-Column Grid: City & State / Province */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <fieldset className={`border px-3.5 pb-2.5 pt-1 ${addressErrors.cityName ? "border-[#4f7fae]" : "border-[#b8b5b0]"} ${isIndia ? "bg-[#e3e0dc]/55" : "bg-[#eceae7] focus-within:border-[#151919]"}`}>
+                      <legend className="text-[11px] text-[#565957] font-bold px-1 uppercase">
+                        {isIndia ? "City / District" : "City"} {!isIndia && <span className="text-[#4f7fae]">*</span>}
+                      </legend>
+                      <input
+                        type="text"
+                        value={cityName}
+                        onChange={(e) => {
+                          setCityName(e.target.value);
+                          if (e.target.value.trim()) {
+                            setAddressErrors((prev) => {
+                              const copy = { ...prev };
+                              delete copy.cityName;
+                              return copy;
+                            });
+                          }
+                        }}
+                        placeholder={region.cityPlaceholder}
+                        className="w-full bg-transparent text-[14px] text-[#151919] outline-none font-semibold"
+                      />
+                    </fieldset>
+                    {addressErrors.cityName && (
+                      <span className="text-[12px] text-[#4f7fae] font-semibold mt-1 block">{addressErrors.cityName}</span>
+                    )}
+                  </div>
+
+                  <div>
+                    <fieldset className={`border border-[#b8b5b0] px-3.5 pb-2.5 pt-1 ${isIndia ? "bg-[#e3e0dc]/55" : "bg-[#eceae7] focus-within:border-[#151919]"}`}>
+                      <legend className="text-[11px] text-[#565957] font-bold px-1 uppercase">
+                        {isIndia ? "State" : "State / Province / Region"}
+                      </legend>
+                      <input
+                        type="text"
+                        value={stateName}
+                        onChange={(e) => setStateName(e.target.value)}
+                        placeholder={region.statePlaceholder}
+                        className="w-full bg-transparent text-[14px] text-[#151919] outline-none font-semibold"
+                      />
+                    </fieldset>
+                  </div>
+                </div>
+
+                {/* 2-Column Grid: Name & Phone */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <fieldset className={`border px-3.5 pb-2.5 pt-1 transition-colors ${addressErrors.contactName ? "border-[#4f7fae]" : "border-[#b8b5b0] focus-within:border-[#151919]"} bg-[#eceae7]`}>
+                      <legend className="text-[11px] text-[#565957] font-bold px-1 uppercase">
+                        Full Name <span className="text-[#4f7fae]">*</span>
+                      </legend>
+                      <input
+                        type="text"
+                        value={contactName}
+                        onChange={(e) => {
+                          setContactName(e.target.value);
+                          if (e.target.value.trim()) {
+                            setAddressErrors((prev) => {
+                              const copy = { ...prev };
+                              delete copy.contactName;
+                              return copy;
+                            });
+                          }
+                        }}
+                        placeholder="e.g. Alessandro Vega"
+                        className="w-full bg-transparent text-[14px] font-semibold text-[#151919] outline-none"
+                      />
+                    </fieldset>
+                    {addressErrors.contactName && (
+                      <span className="text-[12px] text-[#4f7fae] font-semibold mt-1 block">{addressErrors.contactName}</span>
+                    )}
+                  </div>
+
+                  <div>
+                    <fieldset className={`border px-3.5 pb-2.5 pt-1 transition-colors ${addressErrors.contactPhone ? "border-[#4f7fae]" : "border-[#b8b5b0] focus-within:border-[#151919]"} bg-[#eceae7]`}>
+                      <legend className="text-[11px] text-[#565957] font-bold px-1 uppercase">
+                        {isIndia
+                          ? `Mobile Number (${region.dialCode})`
+                          : region.dialCode !== "+"
+                            ? `Phone Number (${region.dialCode})`
+                            : "Phone Number (with country code)"}{" "}
+                        <span className="text-[#4f7fae]">*</span>
+                      </legend>
+                      <input
+                        type="tel"
+                        maxLength={isIndia ? 10 : 18}
+                        value={contactPhone}
+                        onChange={(e) => {
+                          const clean = isIndia
+                            ? e.target.value.replace(/\D/g, "")
+                            : e.target.value.replace(/[^\d+\-\s()]/g, "");
+                          setContactPhone(clean);
+                          const digits = clean.replace(/\D/g, "");
+                          if (isIndia ? digits.length === 10 : digits.length >= 7 && digits.length <= 15) {
+                            setAddressErrors((prev) => {
+                              const copy = { ...prev };
+                              delete copy.contactPhone;
+                              return copy;
+                            });
+                          }
+                        }}
+                        placeholder={region.phonePlaceholder}
+                        className="w-full bg-transparent text-[14px] font-semibold text-[#151919] outline-none font-mono"
+                      />
+                    </fieldset>
+                    {addressErrors.contactPhone && (
+                      <span className="text-[12px] text-[#4f7fae] font-semibold mt-1 block">{addressErrors.contactPhone}</span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Save Address Button */}
+                <div className="pt-2">
+                  <button
+                    type="submit"
+                    className="kb-btn kb-btn-solid w-full sm:w-auto sm:px-10 h-[50px] justify-center"
+                  >
+                    <span>Save Address &amp; Continue</span>
+                  </button>
+                </div>
+              </form>
             </div>
 
-            {/* 2-Column Grid: House No & Road/Area */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <fieldset className={`border rounded-xl px-3.5 pb-2 pt-1 transition-colors ${addressErrors.houseNo ? "border-red-500" : "border-neutral-300 focus-within:border-black"} bg-white`}>
-                  <legend className="text-[10px] text-neutral-600 font-bold px-1 uppercase">
-                    House / Flat / Office No. <span className="text-red-500">*</span>
-                  </legend>
-                  <input
-                    type="text"
-                    value={houseNo}
-                    onChange={(e) => {
-                      setHouseNo(e.target.value);
-                      if (e.target.value.trim()) {
-                        setAddressErrors((prev) => {
-                          const copy = { ...prev };
-                          delete copy.houseNo;
-                          return copy;
-                        });
-                      }
-                    }}
-                    placeholder="Flat 402, Building A"
-                    className="w-full bg-transparent text-sm font-semibold text-neutral-900 outline-none"
-                  />
-                </fieldset>
-                {addressErrors.houseNo && (
-                  <span className="text-[11px] text-red-500 font-semibold mt-1 block pl-1">{addressErrors.houseNo}</span>
-                )}
-              </div>
-
-              <div>
-                <fieldset className={`border rounded-xl px-3.5 pb-2 pt-1 transition-colors ${addressErrors.roadName ? "border-red-500" : "border-neutral-300 focus-within:border-black"} bg-white`}>
-                  <legend className="text-[10px] text-neutral-600 font-bold px-1 uppercase">
-                    Road Name / Area / Colony <span className="text-red-500">*</span>
-                  </legend>
-                  <input
-                    type="text"
-                    value={roadName}
-                    onChange={(e) => {
-                      setRoadName(e.target.value);
-                      if (e.target.value.trim()) {
-                        setAddressErrors((prev) => {
-                          const copy = { ...prev };
-                          delete copy.roadName;
-                          return copy;
-                        });
-                      }
-                    }}
-                    placeholder="MG Road, Indiranagar"
-                    className="w-full bg-transparent text-sm font-semibold text-neutral-900 outline-none"
-                  />
-                </fieldset>
-                {addressErrors.roadName && (
-                  <span className="text-[11px] text-red-500 font-semibold mt-1 block pl-1">This field is required</span>
-                )}
+            {/* Right Column: Sticky Order Summary on Desktop */}
+            <div className="hidden lg:block lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24">
+              <div className="border border-[#d2cfca] bg-[#e3e0dc]/55 p-6 space-y-4">
+                <h4 className="text-[19px] font-bold text-[#151919] border-b border-[#d2cfca] pb-3">Order Summary</h4>
+                {renderOrderSummaryBreakdown({ totalLabel: "Total Payable" })}
               </div>
             </div>
-
-            {/* 2-Column Grid: City & State */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <fieldset className="border border-neutral-300 rounded-xl px-3.5 pb-2 pt-1 bg-neutral-50/50">
-                  <legend className="text-[10px] text-neutral-600 font-bold px-1 uppercase">
-                    City / District
-                  </legend>
-                  <input
-                    type="text"
-                    value={cityName}
-                    onChange={(e) => setCityName(e.target.value)}
-                    placeholder="City"
-                    className="w-full bg-transparent text-sm text-neutral-900 outline-none font-semibold"
-                  />
-                </fieldset>
-              </div>
-
-              <div>
-                <fieldset className="border border-neutral-300 rounded-xl px-3.5 pb-2 pt-1 bg-neutral-50/50">
-                  <legend className="text-[10px] text-neutral-600 font-bold px-1 uppercase">
-                    State
-                  </legend>
-                  <input
-                    type="text"
-                    value={stateName}
-                    onChange={(e) => setStateName(e.target.value)}
-                    placeholder="State"
-                    className="w-full bg-transparent text-sm text-neutral-900 outline-none font-semibold"
-                  />
-                </fieldset>
-              </div>
-            </div>
-
-            {/* 2-Column Grid: Name & Phone */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <fieldset className={`border rounded-xl px-3.5 pb-2 pt-1 transition-colors ${addressErrors.contactName ? "border-red-500" : "border-neutral-300 focus-within:border-black"} bg-white`}>
-                  <legend className="text-[10px] text-neutral-600 font-bold px-1 uppercase">
-                    Full Name <span className="text-red-500">*</span>
-                  </legend>
-                  <input
-                    type="text"
-                    value={contactName}
-                    onChange={(e) => {
-                      setContactName(e.target.value);
-                      if (e.target.value.trim()) {
-                        setAddressErrors((prev) => {
-                          const copy = { ...prev };
-                          delete copy.contactName;
-                          return copy;
-                        });
-                      }
-                    }}
-                    placeholder="e.g. Alessandro Vega"
-                    className="w-full bg-transparent text-sm font-semibold text-neutral-900 outline-none"
-                  />
-                </fieldset>
-                {addressErrors.contactName && (
-                  <span className="text-[11px] text-red-500 font-semibold mt-1 block pl-1">{addressErrors.contactName}</span>
-                )}
-              </div>
-
-              <div>
-                <fieldset className={`border rounded-xl px-3.5 pb-2 pt-1 transition-colors ${addressErrors.contactPhone ? "border-red-500" : "border-neutral-300 focus-within:border-black"} bg-white`}>
-                  <legend className="text-[10px] text-neutral-600 font-bold px-1 uppercase">
-                    Phone Number <span className="text-red-500">*</span>
-                  </legend>
-                  <input
-                    type="tel"
-                    maxLength={10}
-                    value={contactPhone}
-                    onChange={(e) => {
-                      const clean = e.target.value.replace(/\\D/g, "");
-                      setContactPhone(clean);
-                      if (clean.length >= 10) {
-                        setAddressErrors((prev) => {
-                          const copy = { ...prev };
-                          delete copy.contactPhone;
-                          return copy;
-                        });
-                      }
-                    }}
-                    placeholder="10-digit mobile number"
-                    className="w-full bg-transparent text-sm font-semibold text-neutral-900 outline-none font-mono"
-                  />
-                </fieldset>
-                {addressErrors.contactPhone && (
-                  <span className="text-[11px] text-red-500 font-semibold mt-1 block pl-1">{addressErrors.contactPhone}</span>
-                )}
-              </div>
-            </div>
-
-            {/* Save Address Button */}
-            <div className="pt-2">
-              <button
-                type="submit"
-                className="w-full bg-black text-white h-12 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-neutral-800 transition-all shadow-md active:scale-98 cursor-pointer flex items-center justify-center"
-              >
-                Save Address & Continue
-              </button>
-            </div>
-          </form>
+          </div>
         </div>
       )}
     </div>

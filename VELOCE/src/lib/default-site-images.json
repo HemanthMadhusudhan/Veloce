@@ -96,16 +96,16 @@
     "url": "https://gyxjytykxzivbtmymtek.supabase.co/storage/v1/object/public/site-images/banner:football/1786005500700.webp"
   },
   {
+    "slot": "featured-football-mobile",
+    "url": "https://gyxjytykxzivbtmymtek.supabase.co/storage/v1/object/public/site-images/featured-football-mobile/1796413780109.webp"
+  },
+  {
     "slot": "category-new-kits-mobile",
     "url": "https://gyxjytykxzivbtmymtek.supabase.co/storage/v1/object/public/site-images/category-new-kits-mobile/1786464263659.webp"
   },
   {
     "slot": "featured-2-mobile",
     "url": "https://gyxjytykxzivbtmymtek.supabase.co/storage/v1/object/public/site-images/featured-2-mobile/1787319571177.webp"
-  },
-  {
-    "slot": "featured-basketball-pc",
-    "url": "https://gyxjytykxzivbtmymtek.supabase.co/storage/v1/object/public/site-images/featured-basketball-pc/1787382199655.webp"
   },
   {
     "slot": "featured-1-mobile",
@@ -120,24 +120,8 @@
     "url": "https://gyxjytykxzivbtmymtek.supabase.co/storage/v1/object/public/site-images/featured-cricket-mobile/1787382140314.webp"
   },
   {
-    "slot": "featured-f1-mobile",
-    "url": "https://gyxjytykxzivbtmymtek.supabase.co/storage/v1/object/public/site-images/featured-f1-mobile/1787382153192.webp"
-  },
-  {
-    "slot": "hero-video-mobile-4",
-    "url": "https://gyxjytykxzivbtmymtek.supabase.co/storage/v1/object/public/site-images/hero-video-mobile-4/1787509322413.webp"
-  },
-  {
-    "slot": "featured-basketball-mobile",
-    "url": "https://gyxjytykxzivbtmymtek.supabase.co/storage/v1/object/public/site-images/featured-basketball-mobile/1787382190037.webp"
-  },
-  {
-    "slot": "featured-f1-pc",
-    "url": "https://gyxjytykxzivbtmymtek.supabase.co/storage/v1/object/public/site-images/featured-f1-pc/1787588595940.webp"
-  },
-  {
-    "slot": "hero-video-mobile",
-    "url": "https://gyxjytykxzivbtmymtek.supabase.co/storage/v1/object/public/site-images/hero-video-mobile/1787383145768.webp"
+    "slot": "hero-video-mobile-2",
+    "url": "https://thejerseynation.in/cdn/shop/files/imgi_3_argentina-portraits-fifa-world-cup-2026_3858112f-18fd-42c8-8c58-06ad67fcf8d2.jpg?v=1792156468&width=1400"
   },
   {
     "slot": "hero-video-pc",
@@ -148,23 +132,23 @@
     "url": "https://gyxjytykxzivbtmymtek.supabase.co/storage/v1/object/public/site-images/featured-cricket-pc/1787382315248.webp"
   },
   {
-    "slot": "hero-video-mobile-2",
-    "url": "https://gyxjytykxzivbtmymtek.supabase.co/storage/v1/object/public/site-images/hero-video-mobile-2/1787507501255.webp"
+    "slot": "hero-video-mobile-4",
+    "url": "https://gyxjytykxzivbtmymtek.supabase.co/storage/v1/object/public/site-images/hero-video-mobile-4/1796415043821.webp"
   },
   {
-    "slot": "featured-football-mobile",
-    "url": "https://gyxjytykxzivbtmymtek.supabase.co/storage/v1/object/public/site-images/featured-football-mobile/1787382803496.webp"
-  },
-  {
-    "slot": "hero-video-mobile-3",
-    "url": "https://gyxjytykxzivbtmymtek.supabase.co/storage/v1/object/public/site-images/hero-video-mobile-3/1787507531625.webp"
+    "slot": "hero-video-mobile",
+    "url": "https://thejerseynation.in/cdn/shop/files/imgi_3_portugal-portraits-fifa-world-cup-2026_ef94cdf6-94e7-490a-8c75-853e12cfe90c.jpg?v=1792156475&width=1400"
   },
   {
     "slot": "featured-football-pc",
     "url": "https://gyxjytykxzivbtmymtek.supabase.co/storage/v1/object/public/site-images/featured-football-pc/1787588786643.webp"
   },
   {
+    "slot": "hero-video-mobile-3",
+    "url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQD8yBJWbpyZthbgXOhIysIpQwn1LhTtyUMbmlr_AqVE_Cc9D0OJYbi7JM&s=10"
+  },
+  {
     "slot": "hero-video-mobile-5",
-    "url": "https://gyxjytykxzivbtmymtek.supabase.co/storage/v1/object/public/site-images/hero-video-mobile-5/1787509393465.webp"
+    "url": "https://64.media.tumblr.com/08423201a8f655f0d1557a2b17dc1149/591326b0c9c76dce-a2/s1280x1920/2708e2a612f3ffc3e33550899bfda7e3fe4591d7.jpg"
   }
 ]

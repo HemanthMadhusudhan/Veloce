@@ -8,6 +8,13 @@ export const Route = createFileRoute("/shop/football")({
     meta: [
       { title: categorySeo.football.title },
       { name: "description", content: categorySeo.football.description },
+      { property: "og:title", content: categorySeo.football.title },
+      { property: "og:description", content: categorySeo.football.description },
+      { property: "og:image", content: "https://velocewear.shop/og-image.jpg" },
+      { property: "og:url", content: "https://velocewear.shop/shop/football" },
+      { name: "twitter:title", content: categorySeo.football.title },
+      { name: "twitter:description", content: categorySeo.football.description },
+      { name: "twitter:image", content: "https://velocewear.shop/og-image.jpg" },
     ],
   }),
   component: () => (

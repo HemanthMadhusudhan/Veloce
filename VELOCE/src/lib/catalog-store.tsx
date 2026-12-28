@@ -2,6 +2,9 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { supabase } from "@/integrations/supabase/client";
 import { type Category, type Product } from "./catalog";
 import defaultProductsRaw from "./default-products.json";
+import uniformImagesRaw from "./uniform-images.json";
+
+const UNIFORM_IMG_MAP: Record<string, string[]> = uniformImagesRaw as Record<string, string[]>;
 
 type Override = Partial<
   Pick<
@@ -34,7 +37,10 @@ type Ctx = {
   addProduct: (p: Product) => Promise<void>;
   removeProduct: (id: string) => Promise<void>;
   refresh: () => Promise<void>;
-  deductStock: (items: { id: string; size?: string; qty: number }[]) => Promise<void>;
+  deductStock: (
+    items: { id: string; size?: string; qty: number }[],
+    options?: { skipRemote?: boolean },
+  ) => Promise<void>;
 };
 
 const C = createContext<Ctx | null>(null);
@@ -48,17 +54,54 @@ const NATURAL_IMG_MAP: Record<string, string[]> = {};
 
 import { generateProductSlug, slugify } from "./slugify";
 
+// Strip third-party sportswear brand names & restricted copy/authentic/original/official claims
+const BRAND_NAME_RE = /\b(?:adidas|addidas|nike|puma|new\s+balance|kappa|umbro|macron|castore|joma|hummel|under\s+armour|reebok|asics|mizuno)\b/gi;
+function sanitizeCopy(value: string | undefined | null): string {
+  if (!value) return "";
+  return value
+    // Remove "PUMA x " / "x Nike " style collab prefixes
+    .replace(/\b(?:adidas|addidas|nike|puma|new\s+balance|kappa|umbro|macron|castore|joma|hummel|under\s+armour|reebok|asics|mizuno)\s*x\s*/gi, "")
+    .replace(/\s*x\s*(?:adidas|addidas|nike|puma|new\s+balance|kappa|umbro|macron|castore|joma|hummel|under\s+armour|reebok|asics|mizuno)\b/gi, "")
+    .replace(BRAND_NAME_RE, "")
+    .replace(/\b1:1\s*master\s*copy\b/gi, "Match-Grade")
+    .replace(/\bmaster\s*copy\b/gi, "Match-Grade")
+    .replace(/\bfirst\s*copy\b/gi, "Match-Grade")
+    .replace(/\b100%\s*(?:authentic|authenticated|official|genuine|original)\b/gi, "Match-Grade")
+    .replace(/\b1:1\s*(?:authentic|authenticated|official|genuine|original)\b/gi, "Match-Grade")
+    .replace(/\bofficially\s+licensed\s+by\s+[^.]+\./gi, "Designed for dedicated supporters.")
+    .replace(/\bofficially\s+licensed\b/gi, "match-grade")
+    .replace(/\bofficially\s+inspired\b/gi, "match-inspired")
+    .replace(/\bclub-certified\b/gi, "matchday-ready")
+    .replace(/\bauthenticity\b/gi, "detail")
+    .replace(/\bcertified\b/gi, "tested")
+    .replace(/\breplicates?\b/gi, "echoes")
+    .replace(/\b(?:authentic|authenticated|official|officially|licensed|genuine|replica|original)\b/gi, "")
+    .replace(/\bcopy\b/gi, "")
+    .replace(/\b1:1\b/g, "")
+    .replace(/\bMatch-Grade\s+Match-Grade\b/gi, "Match-Grade")
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s+([.,!?;:])/g, "$1")
+    .replace(/^\s*[-–—·]+\s*/, "")
+    .trim();
+}
+
 // Helper to map DB row to Product object
 function mapDbRowToProduct(r: any): Product {
   const localImgs = NATURAL_IMG_MAP[r.id];
-  const images = (Array.isArray(r.images) && r.images.length > 0)
+  const uniformImgs = UNIFORM_IMG_MAP[r.id];
+  const fallbackImages = (Array.isArray(r.images) && r.images.length > 0)
     ? r.images
     : (localImgs && localImgs.length > 0 && localImgs[0].startsWith("/products/natural"))
       ? localImgs
       : (r.images || []);
+  // Prefer normalized 640x800 #f3f2ef studio WebPs when available; keep any extra gallery images after them
+  const images = uniformImgs && uniformImgs.length > 0
+    ? [...uniformImgs, ...fallbackImages.slice(uniformImgs.length)]
+    : fallbackImages;
 
-  const name = r.name || "Jersey";
-  const slug = r.slug || generateProductSlug(name) || r.id;
+  const rawName = r.name || "Jersey";
+  const name = sanitizeCopy(rawName) || "Jersey";
+  const slug = r.slug || generateProductSlug(rawName) || r.id;
 
   let parsedSizes: string[] = ["S", "M", "L", "XL"];
   if (Array.isArray(r.sizes) && r.sizes.length > 0) {
@@ -71,9 +114,9 @@ function mapDbRowToProduct(r: any): Product {
 
   let parsedColors: string[] = ["Default"];
   if (Array.isArray(r.colors) && r.colors.length > 0) {
-    parsedColors = r.colors;
+    parsedColors = r.colors.map((c: string) => sanitizeCopy(c) || c);
   } else if (typeof r.colors === "string" && r.colors.trim()) {
-    parsedColors = r.colors.split(",").map((c: string) => c.trim()).filter(Boolean);
+    parsedColors = r.colors.split(",").map((c: string) => sanitizeCopy(c.trim())).filter(Boolean);
   }
 
   return {
@@ -93,7 +136,7 @@ function mapDbRowToProduct(r: any): Product {
     colors: parsedColors,
     sizes: parsedSizes,
     images: images,
-    description: r.description,
+    description: r.description ? sanitizeCopy(r.description) : r.description,
     material: r.material,
     rating: Number(r.rating || 5),
     reviews: Number(r.reviews || 0),
@@ -104,15 +147,23 @@ function mapDbRowToProduct(r: any): Product {
   };
 }
 
+const REMOVED_CATEGORIES = new Set(["f1", "basketball", "accessories"]);
+function isAllowedProduct(p: { category?: string } | null | undefined): boolean {
+  if (!p?.category) return true;
+  return !REMOVED_CATEGORIES.has(p.category.toLowerCase());
+}
+
 let cachedRaw = null;
 if (typeof window !== "undefined") {
   try {
-    const c = localStorage.getItem("veloce_products_cache_v10");
+    const c = localStorage.getItem("veloce_products_cache_v16");
     if (c) cachedRaw = JSON.parse(c);
   } catch (e) {}
 }
 
-let LIVE: Product[] = (cachedRaw || defaultProductsRaw as any[]).map(mapDbRowToProduct);
+let LIVE: Product[] = (cachedRaw || defaultProductsRaw as any[])
+  .map(mapDbRowToProduct)
+  .filter(isAllowedProduct);
 let listeners: (() => void)[] = [];
 
 export function getLiveProducts(): Product[] {
@@ -180,18 +231,19 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         .select("*")
         .order("created_at", { ascending: false });
       if (error) throw error;
-      const mapped = (data || []).map(mapDbRowToProduct);
+      const mapped = (data || []).map(mapDbRowToProduct).filter(isAllowedProduct);
       
       const demoProductRaw = defaultProductsRaw.find((p: any) => p.id === "demo-product-1rs");
       if (demoProductRaw && !mapped.some(p => p.id === "demo-product-1rs")) {
-        mapped.push(mapDbRowToProduct(demoProductRaw));
+        const demo = mapDbRowToProduct(demoProductRaw);
+        if (isAllowedProduct(demo)) mapped.push(demo);
       }
 
       setProducts(mapped);
       LIVE = mapped;
       if (typeof window !== "undefined") {
         try {
-          localStorage.setItem("veloce_products_cache_v10", JSON.stringify(data));
+          localStorage.setItem("veloce_products_cache_v16", JSON.stringify(mapped));
         } catch (e) {}
       }
       listeners.forEach((l) => l());
@@ -238,7 +290,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       );
       if (typeof window !== "undefined") {
         try {
-          localStorage.setItem("veloce_products_cache_v10", JSON.stringify(LIVE));
+          localStorage.setItem("veloce_products_cache_v16", JSON.stringify(LIVE));
         } catch (e) {}
       }
       listeners.forEach((l) => l());
@@ -331,7 +383,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       LIVE = [p, ...LIVE];
       if (typeof window !== "undefined") {
         try {
-          localStorage.setItem("veloce_products_cache_v10", JSON.stringify(LIVE));
+          localStorage.setItem("veloce_products_cache_v16", JSON.stringify(LIVE));
         } catch (e) {}
       }
       listeners.forEach((l) => l());
@@ -400,7 +452,10 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   );
 
   const deductStock = useCallback(
-    async (items: { id: string; size?: string; qty: number }[]) => {
+    async (
+      items: { id: string; size?: string; qty: number }[],
+      options?: { skipRemote?: boolean },
+    ) => {
       if (!items || items.length === 0) return;
 
       // Optimistically deduct in memory and update local cache
@@ -472,27 +527,40 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 
       listeners.forEach((l) => l());
 
+      // Also persist to localStorage cache immediately
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem("veloce_products_cache_v16", JSON.stringify(LIVE));
+        } catch (e) {}
+      }
+
+      if (options?.skipRemote) {
+        refresh();
+        return;
+      }
+
       // Call atomic RPC function in Supabase
+      let rpcSucceeded = false;
       try {
         const rpcPayload = items.map((it) => ({
           id: it.id,
           size: it.size || "",
           qty: it.qty || 1,
         }));
-        await supabase.rpc("deduct_product_stock", { p_items: rpcPayload });
+        const { error: rpcErr } = await supabase.rpc("deduct_product_stock", {
+          p_items: rpcPayload,
+        });
+        if (!rpcErr) {
+          rpcSucceeded = true;
+        } else {
+          console.log("deductStock RPC note:", rpcErr.message);
+        }
       } catch (rpcErr) {
         console.log("deductStock RPC note:", rpcErr);
       }
 
-      // Also persist to localStorage cache immediately
-      if (typeof window !== "undefined") {
-        try {
-          localStorage.setItem("veloce_products_cache_v10", JSON.stringify(LIVE));
-        } catch (e) {}
-      }
-
-      // Update directly in Supabase products table as fallback for admin users
-      for (const it of items) {
+      // Update directly in Supabase products table ONLY as fallback if RPC failed
+      if (!rpcSucceeded) for (const it of items) {
         try {
           const { data: prodData } = await supabase
             .from("products")

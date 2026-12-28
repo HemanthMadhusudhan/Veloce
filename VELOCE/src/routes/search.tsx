@@ -3,9 +3,16 @@ import { useMemo } from "react";
 import { SiteChrome } from "@/components/chrome";
 import { ProductCard } from "@/components/ProductCard";
 import { useCatalog } from "@/lib/catalog-store";
+import { useRegion } from "@/lib/region";
 import { Search } from "lucide-react";
 
 export const Route = createFileRoute("/search")({
+  head: () => ({
+    meta: [
+      { title: "Search Football Jerseys — Veloce Wear" },
+      { name: "robots", content: "noindex, follow" },
+    ],
+  }),
   component: SearchPage,
 });
 
@@ -30,7 +37,12 @@ function getCuratedSearchTitle(query: string): string | null {
 }
 
 function SearchPage() {
-  const { products } = useCatalog();
+  const { products: rawProducts } = useCatalog();
+  const { showCricket } = useRegion();
+  const products = useMemo(
+    () => (showCricket ? rawProducts : rawProducts.filter((p) => p.category !== "cricket")),
+    [rawProducts, showCricket],
+  );
   const search = useSearch({ strict: false }) as { q?: string };
   const query = search.q || "";
 

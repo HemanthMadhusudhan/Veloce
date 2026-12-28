@@ -14,7 +14,7 @@ const PRIZES: Prize[] = [
   { label: "20% OFF", code: "VELOCE20", color: "#FFFFFF", textColor: "#111111", weight: 30 }, // 30% chance
   { label: "30% OFF", code: "VELOCE30", color: "#111111", textColor: "#FFFFFF", weight: 5 },  // 5% chance
   { label: "40% OFF", code: "VELOCE40", color: "#FFFFFF", textColor: "#111111", weight: 1 },  // 1% chance
-  { label: "BUY 1 GET 1", code: "B2G1", color: "#111111", textColor: "#FFFFFF", weight: 14 }, // 14% chance
+  { label: "15% OFF", code: "VELOCE15", color: "#111111", textColor: "#FFFFFF", weight: 14 }, // 14% chance
   { label: "NO LUCK", code: "NONE", color: "#FFFFFF", textColor: "#111111", weight: 20 },     // 20% chance
 ];
 
