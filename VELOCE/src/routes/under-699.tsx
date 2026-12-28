@@ -15,7 +15,7 @@ export const Route = createFileRoute("/under-699")({
     const url = "https://velocewear.shop/under-699";
     const title = "Football Jerseys Under ₹699 — Budget Store | Veloce Wear";
     const description =
-      "Shop match-grade football & cricket jerseys under ₹699 starting from ₹599. Free express shipping & COD across India from Veloce Wear.";
+      "Shop match-grade football & cricket jerseys under ₹699 starting from ₹799. Free express shipping & COD across India from Veloce Wear.";
     const breadcrumbSchema = {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
@@ -93,7 +93,7 @@ function Under699Page() {
               Jerseys Under ₹699
             </h1>
             <p className="max-w-2xl text-xs sm:text-sm font-medium text-[#565957] leading-relaxed mt-1">
-              Budget-friendly match-grade football, World Cup, and cricket jerseys starting from ₹599 — complete with
+              Budget-friendly match-grade football, World Cup, and cricket jerseys starting from ₹799 — complete with
               breathable athletic fabric, Cash on Delivery, and free express shipping across India.
             </p>
           </header>

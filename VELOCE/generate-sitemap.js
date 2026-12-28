@@ -162,8 +162,8 @@ async function generateSitemap() {
         images: [
           {
             loc: `${SITE_URL}/og-image.jpg`,
-            title: 'Veloce Wear — Buy Football Jerseys Online from ₹599',
-            caption: 'Shop 26/27 club, World Cup & retro football jerseys from ₹599 at Veloce Wear.',
+            title: 'Veloce Wear — Buy Football Jerseys Online from ₹799',
+            caption: 'Shop 26/27 club, World Cup & retro football jerseys from ₹799 at Veloce Wear.',
           },
         ],
       },
