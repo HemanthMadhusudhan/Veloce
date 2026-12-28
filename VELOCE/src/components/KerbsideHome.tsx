@@ -712,7 +712,7 @@ export function KerbsideHome({
   return (
     <div className="w-full bg-[#eceae7] text-[#151919] overflow-x-clip">
       <h1 className="sr-only">
-        Veloce Wear — Buy Football Jerseys Online in India from ₹499
+        Veloce Wear — Buy Football Jerseys Online in India from ₹599
       </h1>
 
       {/* ====================================================================
@@ -1105,7 +1105,7 @@ export function KerbsideHome({
                 <span>Shop by Club &amp; Collection</span>
               </div>
               <h2 className="mt-2 text-[22px] sm:text-[28px] font-bold tracking-[-0.02em] text-[#eceae7]">
-                Football Jerseys Online in India, Starting at ₹499
+                Football Jerseys Online in India, Starting at ₹599
               </h2>
             </div>
             <Link

@@ -191,7 +191,7 @@ export const Route = createFileRoute("/product/$id")({
       ? (isCricket
           ? `Buy ${product.name} Online — Veloce Wear`
           : `Buy ${product.name} Online India — Veloce Wear`)
-      : "Veloce Wear: Buy Football Jerseys Online from ₹499";
+      : "Veloce Wear: Buy Football Jerseys Online from ₹599";
     const description = product?.description
       || (isCricket
           ? `Buy ${product?.name ?? "cricket jersey"} online at Veloce Wear. Match-grade breathable fabric, COD & free express shipping across India.`

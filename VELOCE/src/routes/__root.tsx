@@ -119,11 +119,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1" },
-      { title: "Veloce Wear: Buy Football Jerseys Online from ₹499" },
+      { title: "Veloce Wear: Buy Football Jerseys Online from ₹599" },
       {
         name: "description",
         content:
-          "Shop 26/27 club, World Cup & retro football jerseys from ₹499 at Veloce Wear. Player version kits, custom printing & free shipping across India.",
+          "Shop 26/27 club, World Cup & retro football jerseys from ₹599 at Veloce Wear. Player version kits, custom printing & free shipping across India.",
       },
       { name: "author", content: "Veloce Wear" },
       { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
@@ -141,11 +141,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:locale:alternate", content: "it_IT" },
       { property: "og:locale:alternate", content: "ar_AE" },
       { property: "og:locale:alternate", content: "hi_IN" },
-      { property: "og:title", content: "Veloce Wear: Buy Football Jerseys Online from ₹499" },
+      { property: "og:title", content: "Veloce Wear: Buy Football Jerseys Online from ₹599" },
       {
         property: "og:description",
         content:
-          "Shop 26/27 club, World Cup & retro football jerseys from ₹499. Player version kits, custom printing, COD & free shipping across India.",
+          "Shop 26/27 club, World Cup & retro football jerseys from ₹599. Player version kits, custom printing, COD & free shipping across India.",
       },
       { property: "og:type", content: "website" },
       { property: "og:image", content: "https://velocewear.shop/og-image.jpg" },
@@ -155,11 +155,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@velocewear" },
       { name: "twitter:image", content: "https://velocewear.shop/og-image.jpg" },
-      { name: "twitter:title", content: "Veloce Wear: Buy Football Jerseys Online from ₹499" },
+      { name: "twitter:title", content: "Veloce Wear: Buy Football Jerseys Online from ₹599" },
       {
         name: "twitter:description",
         content:
-          "Shop 26/27 club, World Cup & retro football jerseys from ₹499 with free shipping across India.",
+          "Shop 26/27 club, World Cup & retro football jerseys from ₹599 with free shipping across India.",
       },
       { name: "google-site-verification", content: "oPzpm4BDpj02pakSqCyZa4EDEF5TlkRyLNyesRTQUI4" },
       { name: "yandex-verification", content: "1860ac5e8938743b" },
@@ -218,7 +218,7 @@ function RootShell({ children }: { children: ReactNode }) {
     "logo": "https://velocewear.shop/logo.png",
     "image": "https://velocewear.shop/og-image.jpg",
     "description": "Worldwide online sportswear store for match-grade football jerseys, soccer kits, retro classics, World Cup shirts, and custom name & number printing with tracked international delivery.",
-    "priceRange": "₹499–₹1299",
+    "priceRange": "₹599–₹1399",
     "currenciesAccepted": "USD, EUR, GBP, INR, AUD, CAD, AED, USDT, BTC, ETH",
     "paymentAccepted": "Cryptocurrency (USDT TRC-20, Bitcoin, Ethereum), UPI, Credit Card, Debit Card, Net Banking, Cash on Delivery (India)",
     "address": {

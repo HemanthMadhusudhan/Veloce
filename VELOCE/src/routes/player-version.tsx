@@ -6,18 +6,18 @@ import { usePlayerVersions } from "@/lib/player-versions";
 export const Route = createFileRoute("/player-version")({
   head: () => ({
     meta: [
-      { title: "Player Version Football Jerseys from ₹499 | Veloce Wear" },
+      { title: "Player Version Football Jerseys from ₹599 | Veloce Wear" },
       {
         name: "description",
         content:
-          "Shop match-grade player version football jerseys from ₹499. Slim athletic cut, breathable micro-mesh, heat-pressed crests & free shipping across India.",
+          "Shop match-grade player version football jerseys from ₹599. Slim athletic cut, breathable micro-mesh, heat-pressed crests & free shipping across India.",
       },
-      { property: "og:title", content: "Player Version Football Jerseys from ₹499 | Veloce Wear" },
-      { property: "og:description", content: "Shop match-grade player version football jerseys from ₹499 with free shipping across India." },
+      { property: "og:title", content: "Player Version Football Jerseys from ₹599 | Veloce Wear" },
+      { property: "og:description", content: "Shop match-grade player version football jerseys from ₹599 with free shipping across India." },
       { property: "og:image", content: "https://velocewear.shop/og-image.jpg" },
       { property: "og:url", content: "https://velocewear.shop/player-version" },
-      { name: "twitter:title", content: "Player Version Football Jerseys from ₹499 | Veloce Wear" },
-      { name: "twitter:description", content: "Shop match-grade player version football jerseys from ₹499 with free shipping across India." },
+      { name: "twitter:title", content: "Player Version Football Jerseys from ₹599 | Veloce Wear" },
+      { name: "twitter:description", content: "Shop match-grade player version football jerseys from ₹599 with free shipping across India." },
       { name: "twitter:image", content: "https://velocewear.shop/og-image.jpg" },
     ],
   }),

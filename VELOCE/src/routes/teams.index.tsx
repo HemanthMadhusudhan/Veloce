@@ -22,7 +22,7 @@ export const Route = createFileRoute("/teams/")({
     const url = "https://velocewear.shop/teams";
     const title = "Shop Jerseys by Club & Country | Veloce Wear";
     const description =
-      "Browse match-grade football, World Cup & cricket jerseys by team — Real Madrid, Barcelona, Arsenal, Man Utd, Argentina, Portugal, RCB & more from ₹499.";
+      "Browse match-grade football, World Cup & cricket jerseys by team — Real Madrid, Barcelona, Arsenal, Man Utd, Argentina, Portugal, RCB & more from ₹599.";
     const breadcrumbSchema = {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",

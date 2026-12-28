@@ -3,20 +3,66 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://velocewear.shop/worldcup/olmo-version-spain-home-jersey-2627</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/olmo-version-spain-home-jersey-2627" />
+    <loc>https://velocewear.shop/cricket/puma-x-rcb-2026-champion-tee</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/puma-x-rcb-2026-champion-tee" />
+    <lastmod>2026-07-28</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/puma-x-rcb-2026-champion-tee-0.webp</image:loc>
+      <image:title>RCB 2026 Champion Tee</image:title>
+      <image:caption>RCB 2026 Champion Tee — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/real-madrid-home-1999-retro</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/real-madrid-home-1999-retro" />
     <lastmod>2026-07-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/olmo-version-spain-home-jersey-26-27-0.webp</image:loc>
-      <image:title>Olmo Version - Spain Home Jersey 26/27</image:title>
-      <image:caption>Olmo Version - Spain Home Jersey 26/27 — Spain match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+      <image:loc>https://velocewear.shop/products/uniform/real-madrid-home-1999-retro-0.webp</image:loc>
+      <image:title>Real Madrid Home 1999 Retro</image:title>
+      <image:caption>Real Madrid Home 1999 Retro — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/olmo-version-spain-home-jersey-26-27-1.webp</image:loc>
-      <image:title>Olmo Version - Spain Home Jersey 26/27</image:title>
-      <image:caption>Olmo Version - Spain Home Jersey 26/27 — Spain match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+      <image:loc>https://velocewear.shop/products/uniform/real-madrid-home-1999-retro-1.webp</image:loc>
+      <image:title>Real Madrid Home 1999 Retro</image:title>
+      <image:caption>Real Madrid Home 1999 Retro — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/cricket/rcb-2026-mens-virat18-jersey</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/rcb-2026-mens-virat18-jersey" />
+    <lastmod>2026-07-28</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/puma-x-rcb-2026-men-s-vk18-official-jersey-0.webp</image:loc>
+      <image:title>RCB 2026 Men&apos;s Virat18 Jersey</image:title>
+      <image:caption>RCB 2026 Men&apos;s Virat18 Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/puma-x-rcb-2026-men-s-vk18-official-jersey-1.webp</image:loc>
+      <image:title>RCB 2026 Men&apos;s Virat18 Jersey</image:title>
+      <image:caption>RCB 2026 Men&apos;s Virat18 Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/worldcup/germany-home-wc-2026-full-sleeves</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/germany-home-wc-2026-full-sleeves" />
+    <lastmod>2026-07-23</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/germany-home-wc-2026-full-sleeves-0.webp</image:loc>
+      <image:title>Germany Home WC 2026 (Full Sleeves)</image:title>
+      <image:caption>Germany Home WC 2026 (Full Sleeves) — Germany match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/germany-home-wc-2026-full-sleeves-1.webp</image:loc>
+      <image:title>Germany Home WC 2026 (Full Sleeves)</image:title>
+      <image:caption>Germany Home WC 2026 (Full Sleeves) — Germany match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -37,6 +83,40 @@
     </image:image>
   </url>
   <url>
+    <loc>https://velocewear.shop/football/real-madrid-mens-away-authentic-jersey-long-sleeve-green-2627</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/real-madrid-mens-away-authentic-jersey-long-sleeve-green-2627" />
+    <lastmod>2026-07-29</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/real-madrid-mens-away-authentic-jersey-long-sleeve-green-26-27-0.webp</image:loc>
+      <image:title>Real Madrid Mens Away Jersey Long Sleeve Green 26/27</image:title>
+      <image:caption>Real Madrid Mens Away Jersey Long Sleeve Green 26/27 — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/real-madrid-mens-away-authentic-jersey-long-sleeve-green-26-27-1.webp</image:loc>
+      <image:title>Real Madrid Mens Away Jersey Long Sleeve Green 26/27</image:title>
+      <image:caption>Real Madrid Mens Away Jersey Long Sleeve Green 26/27 — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/psg-nike-home-stadium-long-sleeve-shirt-2627</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/psg-nike-home-stadium-long-sleeve-shirt-2627" />
+    <lastmod>2026-07-29</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/psg-nike-home-stadium-long-sleeve-shirt-26-27-0.webp</image:loc>
+      <image:title>PSG Home Stadium Long Sleeve Shirt 26/27</image:title>
+      <image:caption>PSG Home Stadium Long Sleeve Shirt 26/27 — Paris Saint-Germain match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/psg-nike-home-stadium-long-sleeve-shirt-26-27-1.webp</image:loc>
+      <image:title>PSG Home Stadium Long Sleeve Shirt 26/27</image:title>
+      <image:caption>PSG Home Stadium Long Sleeve Shirt 26/27 — Paris Saint-Germain match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
     <loc>https://velocewear.shop/worldcup/doku-version-belgium-home-jersey-2627</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/doku-version-belgium-home-jersey-2627" />
     <lastmod>2026-07-28</lastmod>
@@ -51,6 +131,23 @@
       <image:loc>https://velocewear.shop/products/uniform/doku-version-belgium-home-jersey-26-27-1.webp</image:loc>
       <image:title>Doku Version - Belgium Home Jersey 26/27</image:title>
       <image:caption>Doku Version - Belgium Home Jersey 26/27 — Belgium match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/worldcup/olmo-version-spain-home-jersey-2627</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/olmo-version-spain-home-jersey-2627" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/olmo-version-spain-home-jersey-26-27-0.webp</image:loc>
+      <image:title>Olmo Version - Spain Home Jersey 26/27</image:title>
+      <image:caption>Olmo Version - Spain Home Jersey 26/27 — Spain match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/olmo-version-spain-home-jersey-26-27-1.webp</image:loc>
+      <image:title>Olmo Version - Spain Home Jersey 26/27</image:title>
+      <image:caption>Olmo Version - Spain Home Jersey 26/27 — Spain match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -88,23 +185,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/football/real-madrid-mens-home-authentic-jersey-2627-white</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/real-madrid-mens-home-authentic-jersey-2627-white" />
-    <lastmod>2026-07-29</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/real-madrid-mens-home-authentic-jersey-26-27-white-0.webp</image:loc>
-      <image:title>Real Madrid Mens Home Jersey 26/27 White</image:title>
-      <image:caption>Real Madrid Mens Home Jersey 26/27 White — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/real-madrid-mens-home-authentic-jersey-26-27-white-1.webp</image:loc>
-      <image:title>Real Madrid Mens Home Jersey 26/27 White</image:title>
-      <image:caption>Real Madrid Mens Home Jersey 26/27 White — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
     <loc>https://velocewear.shop/football/liverpool-third-player-version-2425</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/liverpool-third-player-version-2425" />
     <lastmod>2026-07-28</lastmod>
@@ -119,74 +199,6 @@
       <image:loc>https://velocewear.shop/products/uniform/liverpool-third-player-version-24-25-1.webp</image:loc>
       <image:title>Liverpool Third Player Version 24/25</image:title>
       <image:caption>Liverpool Third Player Version 24/25 — Liverpool FC match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/worldcup/messi-farewell-jersey-2026-premium-edition</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/messi-farewell-jersey-2026-premium-edition" />
-    <lastmod>2026-10-13</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/messi-farewell-jersey-2026-premium-edition-0.webp</image:loc>
-      <image:title>Messi Farewell Jersey 2026 | Premium Edition</image:title>
-      <image:caption>Messi Farewell Jersey 2026 | Premium Edition — Argentina match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/messi-farewell-jersey-2026-premium-edition-1.webp</image:loc>
-      <image:title>Messi Farewell Jersey 2026 | Premium Edition</image:title>
-      <image:caption>Messi Farewell Jersey 2026 | Premium Edition — Argentina match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/juventus-away-26-27-master-version</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/juventus-away-26-27-master-version" />
-    <lastmod>2026-08-25</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/juventus-away-26-27-master-version-0.webp</image:loc>
-      <image:title>Juventus Away 26/27 Master Version</image:title>
-      <image:caption>Juventus Away 26/27 Master Version — Juventus match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/juventus-away-26-27-master-version-1.webp</image:loc>
-      <image:title>Juventus Away 26/27 Master Version</image:title>
-      <image:caption>Juventus Away 26/27 Master Version — Juventus match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/fc-bayern-munich-away-player-version-2425</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/fc-bayern-munich-away-player-version-2425" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/fc-bayern-munich-away-player-version-24-25-0.webp</image:loc>
-      <image:title>FC Bayern Munich Away Player Version 24/25</image:title>
-      <image:caption>FC Bayern Munich Away Player Version 24/25 — Bayern München match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/fc-bayern-munich-away-player-version-24-25-1.webp</image:loc>
-      <image:title>FC Bayern Munich Away Player Version 24/25</image:title>
-      <image:caption>FC Bayern Munich Away Player Version 24/25 — Bayern München match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/dortmund-home-player-version-2627</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/dortmund-home-player-version-2627" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/dortmund-home-player-version-26-27-0.webp</image:loc>
-      <image:title>Dortmund Home Player Version 26/27</image:title>
-      <image:caption>Dortmund Home Player Version 26/27 — Borussia Dortmund match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/dortmund-home-player-version-26-27-1.webp</image:loc>
-      <image:title>Dortmund Home Player Version 26/27</image:title>
-      <image:caption>Dortmund Home Player Version 26/27 — Borussia Dortmund match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -221,6 +233,74 @@
       <image:loc>https://velocewear.shop/products/uniform/bayern-munich-third-player-version-25-26-1.webp</image:loc>
       <image:title>Bayern Munich Third Player Version 25/26</image:title>
       <image:caption>Bayern Munich Third Player Version 25/26 — Bayern München match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/worldcup/messi-farewell-jersey-2026-premium-edition</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/messi-farewell-jersey-2026-premium-edition" />
+    <lastmod>2026-10-13</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/messi-farewell-jersey-2026-premium-edition-0.webp</image:loc>
+      <image:title>Messi Farewell Jersey 2026 | Premium Edition</image:title>
+      <image:caption>Messi Farewell Jersey 2026 | Premium Edition — Argentina match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/messi-farewell-jersey-2026-premium-edition-1.webp</image:loc>
+      <image:title>Messi Farewell Jersey 2026 | Premium Edition</image:title>
+      <image:caption>Messi Farewell Jersey 2026 | Premium Edition — Argentina match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/real-madrid-mens-home-authentic-jersey-2627-white</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/real-madrid-mens-home-authentic-jersey-2627-white" />
+    <lastmod>2026-07-29</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/real-madrid-mens-home-authentic-jersey-26-27-white-0.webp</image:loc>
+      <image:title>Real Madrid Mens Home Jersey 26/27 White</image:title>
+      <image:caption>Real Madrid Mens Home Jersey 26/27 White — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/real-madrid-mens-home-authentic-jersey-26-27-white-1.webp</image:loc>
+      <image:title>Real Madrid Mens Home Jersey 26/27 White</image:title>
+      <image:caption>Real Madrid Mens Home Jersey 26/27 White — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/juventus-away-26-27-master-version</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/juventus-away-26-27-master-version" />
+    <lastmod>2026-08-25</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/juventus-away-26-27-master-version-0.webp</image:loc>
+      <image:title>Juventus Away 26/27 Master Version</image:title>
+      <image:caption>Juventus Away 26/27 Master Version — Juventus match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/juventus-away-26-27-master-version-1.webp</image:loc>
+      <image:title>Juventus Away 26/27 Master Version</image:title>
+      <image:caption>Juventus Away 26/27 Master Version — Juventus match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/fc-bayern-munich-away-player-version-2425</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/fc-bayern-munich-away-player-version-2425" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/fc-bayern-munich-away-player-version-24-25-0.webp</image:loc>
+      <image:title>FC Bayern Munich Away Player Version 24/25</image:title>
+      <image:caption>FC Bayern Munich Away Player Version 24/25 — Bayern München match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/fc-bayern-munich-away-player-version-24-25-1.webp</image:loc>
+      <image:title>FC Bayern Munich Away Player Version 24/25</image:title>
+      <image:caption>FC Bayern Munich Away Player Version 24/25 — Bayern München match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -275,6 +355,23 @@
     </image:image>
   </url>
   <url>
+    <loc>https://velocewear.shop/football/dortmund-home-player-version-2627</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/dortmund-home-player-version-2627" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/dortmund-home-player-version-26-27-0.webp</image:loc>
+      <image:title>Dortmund Home Player Version 26/27</image:title>
+      <image:caption>Dortmund Home Player Version 26/27 — Borussia Dortmund match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/dortmund-home-player-version-26-27-1.webp</image:loc>
+      <image:title>Dortmund Home Player Version 26/27</image:title>
+      <image:caption>Dortmund Home Player Version 26/27 — Borussia Dortmund match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
     <loc>https://velocewear.shop/cricket/puma-x-rcb-2026-mens-official-match-jersey</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/puma-x-rcb-2026-mens-official-match-jersey" />
     <lastmod>2026-07-21</lastmod>
@@ -297,6 +394,18 @@
     <lastmod>2026-07-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/cricket/punjab-kings-jersey-2026</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/punjab-kings-jersey-2026" />
+    <lastmod>2026-10-13</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/punjab-kings-jersey-2026-0.webp</image:loc>
+      <image:title>Punjab Kings Jersey 2026</image:title>
+      <image:caption>Punjab Kings Jersey 2026 — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://velocewear.shop/cricket/gujarat-titans-jersey</loc>
@@ -367,6 +476,57 @@
     </image:image>
   </url>
   <url>
+    <loc>https://velocewear.shop/cricket/rajasthan-royals-jersey-2026</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/rajasthan-royals-jersey-2026" />
+    <lastmod>2026-10-13</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/rajasthan-royals-jersey-2026-0.webp</image:loc>
+      <image:title>Rajasthan Royals Jersey 2026</image:title>
+      <image:caption>Rajasthan Royals Jersey 2026 — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/rajasthan-royals-jersey-2026-1.webp</image:loc>
+      <image:title>Rajasthan Royals Jersey 2026</image:title>
+      <image:caption>Rajasthan Royals Jersey 2026 — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/real-madrid-2012-retro</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/real-madrid-2012-retro" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/real-madrid-2012-retro-0.webp</image:loc>
+      <image:title>Real Madrid 2012 Retro</image:title>
+      <image:caption>Real Madrid 2012 Retro — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/real-madrid-2012-retro-1.webp</image:loc>
+      <image:title>Real Madrid 2012 Retro</image:title>
+      <image:caption>Real Madrid 2012 Retro — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/ronaldo-version-portugal-home-jersey-2627</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/ronaldo-version-portugal-home-jersey-2627" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/ronaldo-version-portugal-home-jersey-26-27-0.webp</image:loc>
+      <image:title>Ronaldo Version - Portugal Home Jersey 26/27</image:title>
+      <image:caption>Ronaldo Version - Portugal Home Jersey 26/27 — Portugal match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/ronaldo-version-portugal-home-jersey-26-27-1.webp</image:loc>
+      <image:title>Ronaldo Version - Portugal Home Jersey 26/27</image:title>
+      <image:caption>Ronaldo Version - Portugal Home Jersey 26/27 — Portugal match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
     <loc>https://velocewear.shop/football/ronaldo-version-real-madrid-home-11-12-kit</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/ronaldo-version-real-madrid-home-11-12-kit" />
     <lastmod>2026-07-22</lastmod>
@@ -381,6 +541,98 @@
       <image:loc>https://velocewear.shop/products/uniform/ronaldo-version-real-madrid-home-11-12-kit-1.webp</image:loc>
       <image:title>Ronaldo Version - Real Madrid Home 11-12 Kit</image:title>
       <image:caption>Ronaldo Version - Real Madrid Home 11-12 Kit — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/real-madrid-fourth-player-version-2425</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/real-madrid-fourth-player-version-2425" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/real-madrid-fourth-player-version-24-25-0.webp</image:loc>
+      <image:title>Real Madrid Fourth Player Version 24/25</image:title>
+      <image:caption>Real Madrid Fourth Player Version 24/25 — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/real-madrid-fourth-player-version-24-25-1.webp</image:loc>
+      <image:title>Real Madrid Fourth Player Version 24/25</image:title>
+      <image:caption>Real Madrid Fourth Player Version 24/25 — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/real-madrid-y-3-player-version-2425</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/real-madrid-y-3-player-version-2425" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/real-madrid-y-3-player-version-24-25-0.webp</image:loc>
+      <image:title>Real Madrid Y-3 Player Version 24/25</image:title>
+      <image:caption>Real Madrid Y-3 Player Version 24/25 — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/real-madrid-away-1999-retro</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/real-madrid-away-1999-retro" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/real-madrid-away-1999-retro-0.webp</image:loc>
+      <image:title>Real Madrid Away 1999 Retro</image:title>
+      <image:caption>Real Madrid Away 1999 Retro — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/real-madrid-away-1999-retro-1.webp</image:loc>
+      <image:title>Real Madrid Away 1999 Retro</image:title>
+      <image:caption>Real Madrid Away 1999 Retro — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/cricket/srh-2026-jersey</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/srh-2026-jersey" />
+    <lastmod>2026-10-13</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/srh-2026-jersey-0.webp</image:loc>
+      <image:title>SRH 2026 Jersey</image:title>
+      <image:caption>SRH 2026 Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/fc-barcelona-away-2526</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/fc-barcelona-away-2526" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/f-c-barcelona-away-player-version-25-26-0.webp</image:loc>
+      <image:title>F.C Barcelona Away 25/26</image:title>
+      <image:caption>F.C Barcelona Away 25/26 — FC Barcelona match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/f-c-barcelona-away-player-version-25-26-1.webp</image:loc>
+      <image:title>F.C Barcelona Away 25/26</image:title>
+      <image:caption>F.C Barcelona Away 25/26 — FC Barcelona match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/atletico-madrid-third-player-version-2425</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/atletico-madrid-third-player-version-2425" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/atl-tico-madrid-third-player-version-24-25-0.webp</image:loc>
+      <image:title>Atlético Madrid Third Player Version 24/25</image:title>
+      <image:caption>Atlético Madrid Third Player Version 24/25 — Atletico Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/atl-tico-madrid-third-player-version-24-25-1.webp</image:loc>
+      <image:title>Atlético Madrid Third Player Version 24/25</image:title>
+      <image:caption>Atlético Madrid Third Player Version 24/25 — Atletico Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -418,6 +670,125 @@
     </image:image>
   </url>
   <url>
+    <loc>https://velocewear.shop/football/manchester-city-cwc-player-version-2526</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/manchester-city-cwc-player-version-2526" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/manchester-city-cwc-player-version-25-26-0.webp</image:loc>
+      <image:title>Manchester City CWC Player Version 25/26</image:title>
+      <image:caption>Manchester City CWC Player Version 25/26 — Manchester City match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/manchester-city-cwc-player-version-25-26-1.webp</image:loc>
+      <image:title>Manchester City CWC Player Version 25/26</image:title>
+      <image:caption>Manchester City CWC Player Version 25/26 — Manchester City match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/benfica-home-player-version-2425</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/benfica-home-player-version-2425" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/benfica-home-player-version-24-25-0.webp</image:loc>
+      <image:title>Benfica Home Player Version 24/25</image:title>
+      <image:caption>Benfica Home Player Version 24/25 — SL Benfica match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/benfica-home-player-version-24-25-1.webp</image:loc>
+      <image:title>Benfica Home Player Version 24/25</image:title>
+      <image:caption>Benfica Home Player Version 24/25 — SL Benfica match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/worldcup/argentina-home-wc-2026-full-sleeves</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/argentina-home-wc-2026-full-sleeves" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/argentina-home-wc-2026-full-sleeves-0.webp</image:loc>
+      <image:title>Argentina Home WC 2026 (Full Sleeves)</image:title>
+      <image:caption>Argentina Home WC 2026 (Full Sleeves) — Argentina match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/argentina-home-wc-2026-full-sleeves-1.webp</image:loc>
+      <image:title>Argentina Home WC 2026 (Full Sleeves)</image:title>
+      <image:caption>Argentina Home WC 2026 (Full Sleeves) — Argentina match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/messi-edition-fc-barcelona-away-black-kit-2021</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/messi-edition-fc-barcelona-away-black-kit-2021" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/messi-edition-f-c-barcelona-away-black-kit-20-21-0.webp</image:loc>
+      <image:title>Messi Edition - F.C. Barcelona Away Black Kit 20/21</image:title>
+      <image:caption>Messi Edition - F.C. Barcelona Away Black Kit 20/21 — FC Barcelona match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/messi-edition-f-c-barcelona-away-black-kit-20-21-1.webp</image:loc>
+      <image:title>Messi Edition - F.C. Barcelona Away Black Kit 20/21</image:title>
+      <image:caption>Messi Edition - F.C. Barcelona Away Black Kit 20/21 — FC Barcelona match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/worldcup/vini-jr-version-brazil-home-jersey-2627</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/vini-jr-version-brazil-home-jersey-2627" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/vini-jr-version-brazil-home-jersey-26-27-0.webp</image:loc>
+      <image:title>Vini Jr. Version - Brazil Home Jersey 26/27</image:title>
+      <image:caption>Vini Jr. Version - Brazil Home Jersey 26/27 — Brazil match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/vini-jr-version-brazil-home-jersey-26-27-1.webp</image:loc>
+      <image:title>Vini Jr. Version - Brazil Home Jersey 26/27</image:title>
+      <image:caption>Vini Jr. Version - Brazil Home Jersey 26/27 — Brazil match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/worldcup/france-away-player-version-2627</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/france-away-player-version-2627" />
+    <lastmod>2026-07-23</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/france-away-player-version-26-27-0.webp</image:loc>
+      <image:title>France Away Player Version 26/27</image:title>
+      <image:caption>France Away Player Version 26/27 — France match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/france-away-player-version-26-27-1.webp</image:loc>
+      <image:title>France Away Player Version 26/27</image:title>
+      <image:caption>France Away Player Version 26/27 — France match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/porto-home-player-version-2425</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/porto-home-player-version-2425" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/porto-home-player-version-24-25-0.webp</image:loc>
+      <image:title>Porto Home Player Version 24/25</image:title>
+      <image:caption>Porto Home Player Version 24/25 — FC Porto match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/porto-home-player-version-24-25-1.webp</image:loc>
+      <image:title>Porto Home Player Version 24/25</image:title>
+      <image:caption>Porto Home Player Version 24/25 — FC Porto match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
     <loc>https://velocewear.shop/football/manchester-city-away-player-version-2425</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/manchester-city-away-player-version-2425" />
     <lastmod>2026-07-22</lastmod>
@@ -452,6 +823,23 @@
     </image:image>
   </url>
   <url>
+    <loc>https://velocewear.shop/worldcup/portugal-home-wc-2026-full-sleeves</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/portugal-home-wc-2026-full-sleeves" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/portugal-home-wc-2026-full-sleeves-0.webp</image:loc>
+      <image:title>Portugal Home WC 2026 (Full Sleeves)</image:title>
+      <image:caption>Portugal Home WC 2026 (Full Sleeves) — Portugal match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/portugal-home-wc-2026-full-sleeves-1.webp</image:loc>
+      <image:title>Portugal Home WC 2026 (Full Sleeves)</image:title>
+      <image:caption>Portugal Home WC 2026 (Full Sleeves) — Portugal match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
     <loc>https://velocewear.shop/football/manchester-city-fourth-player-version-2425</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/manchester-city-fourth-player-version-2425" />
     <lastmod>2026-07-22</lastmod>
@@ -466,6 +854,23 @@
       <image:loc>https://velocewear.shop/products/uniform/manchester-city-fourth-player-version-24-25-1.webp</image:loc>
       <image:title>Manchester City Fourth Player Version 24/25</image:title>
       <image:caption>Manchester City Fourth Player Version 24/25 — Manchester City match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/worldcup/pedri-version-spain-away-jersey-2627</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/pedri-version-spain-away-jersey-2627" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/pedri-version-spain-away-jersey-26-27-0.webp</image:loc>
+      <image:title>Pedri Version - Spain Away Jersey 26/27</image:title>
+      <image:caption>Pedri Version - Spain Away Jersey 26/27 — Spain match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/pedri-version-spain-away-jersey-26-27-1.webp</image:loc>
+      <image:title>Pedri Version - Spain Away Jersey 26/27</image:title>
+      <image:caption>Pedri Version - Spain Away Jersey 26/27 — Spain match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -537,6 +942,91 @@
     </image:image>
   </url>
   <url>
+    <loc>https://velocewear.shop/football/al-nassr-home-ronaldo-version-2425</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/al-nassr-home-ronaldo-version-2425" />
+    <lastmod>2026-08-21</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/al-nassr-home-ronaldo-version-24-25-0.webp</image:loc>
+      <image:title>Al Nassr Home Ronaldo Version 24/25</image:title>
+      <image:caption>Al Nassr Home Ronaldo Version 24/25 — Al-Nassr match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/al-nassr-home-ronaldo-version-24-25-1.webp</image:loc>
+      <image:title>Al Nassr Home Ronaldo Version 24/25</image:title>
+      <image:caption>Al Nassr Home Ronaldo Version 24/25 — Al-Nassr match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/worldcup/spain-home-wc-2026-full-sleeves</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/spain-home-wc-2026-full-sleeves" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/spain-home-wc-2026-full-sleeves-0.webp</image:loc>
+      <image:title>Spain Home WC 2026 (Full Sleeves)</image:title>
+      <image:caption>Spain Home WC 2026 (Full Sleeves) — Spain match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/spain-home-wc-2026-full-sleeves-1.webp</image:loc>
+      <image:title>Spain Home WC 2026 (Full Sleeves)</image:title>
+      <image:caption>Spain Home WC 2026 (Full Sleeves) — Spain match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/real-madrid-home-2526</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/real-madrid-home-2526" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/real-madrid-home-25-26-0.webp</image:loc>
+      <image:title>Real Madrid Home 25/26</image:title>
+      <image:caption>Real Madrid Home 25/26 — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/real-madrid-home-25-26-1.webp</image:loc>
+      <image:title>Real Madrid Home 25/26</image:title>
+      <image:caption>Real Madrid Home 25/26 — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/worldcup/germany-away-player-version-2627</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/germany-away-player-version-2627" />
+    <lastmod>2026-07-23</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/germany-away-player-version-26-27-0.webp</image:loc>
+      <image:title>Germany Away Player Version 26/27</image:title>
+      <image:caption>Germany Away Player Version 26/27 — Germany match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/germany-away-player-version-26-27-1.webp</image:loc>
+      <image:title>Germany Away Player Version 26/27</image:title>
+      <image:caption>Germany Away Player Version 26/27 — Germany match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/benfica-away-player-version-2425</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/benfica-away-player-version-2425" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/benfica-away-player-version-24-25-0.webp</image:loc>
+      <image:title>Benfica Away Player Version 24/25</image:title>
+      <image:caption>Benfica Away Player Version 24/25 — SL Benfica match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/benfica-away-player-version-24-25-1.webp</image:loc>
+      <image:title>Benfica Away Player Version 24/25</image:title>
+      <image:caption>Benfica Away Player Version 24/25 — SL Benfica match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
     <loc>https://velocewear.shop/football/messi-argentina-home-version-2425</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/messi-argentina-home-version-2425" />
     <lastmod>2026-07-22</lastmod>
@@ -551,6 +1041,23 @@
       <image:loc>https://velocewear.shop/products/uniform/messi-argentina-home-version-24-25-1.webp</image:loc>
       <image:title>Messi Argentina Home Version 24/25</image:title>
       <image:caption>Messi Argentina Home Version 24/25 — Argentina match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/ajax-home-player-version-2425</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/ajax-home-player-version-2425" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/ajax-home-player-version-24-25-0.webp</image:loc>
+      <image:title>Ajax Home Player Version 24/25</image:title>
+      <image:caption>Ajax Home Player Version 24/25 — Ajax match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/ajax-home-player-version-24-25-1.webp</image:loc>
+      <image:title>Ajax Home Player Version 24/25</image:title>
+      <image:caption>Ajax Home Player Version 24/25 — Ajax match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -571,6 +1078,40 @@
     </image:image>
   </url>
   <url>
+    <loc>https://velocewear.shop/football/ajax-away-player-version-2425</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/ajax-away-player-version-2425" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/ajax-away-player-version-24-25-0.webp</image:loc>
+      <image:title>Ajax Away Player Version 24/25</image:title>
+      <image:caption>Ajax Away Player Version 24/25 — Ajax match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/ajax-away-player-version-24-25-1.webp</image:loc>
+      <image:title>Ajax Away Player Version 24/25</image:title>
+      <image:caption>Ajax Away Player Version 24/25 — Ajax match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/dortmund-home-player-version-2425</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/dortmund-home-player-version-2425" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/dortmund-home-player-version-24-25-0.webp</image:loc>
+      <image:title>Dortmund Home Player Version 24/25</image:title>
+      <image:caption>Dortmund Home Player Version 24/25 — Borussia Dortmund match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/dortmund-home-player-version-24-25-1.webp</image:loc>
+      <image:title>Dortmund Home Player Version 24/25</image:title>
+      <image:caption>Dortmund Home Player Version 24/25 — Borussia Dortmund match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
     <loc>https://velocewear.shop/worldcup/portugal-away-player-version-2627</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/portugal-away-player-version-2627" />
     <lastmod>2026-07-22</lastmod>
@@ -585,35 +1126,6 @@
       <image:loc>https://velocewear.shop/products/uniform/portugal-away-player-version-26-27-1.webp</image:loc>
       <image:title>Portugal Away Player Version 26/27</image:title>
       <image:caption>Portugal Away Player Version 26/27 — Portugal match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/cricket/punjab-kings-jersey-2026</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/punjab-kings-jersey-2026" />
-    <lastmod>2026-10-13</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/punjab-kings-jersey-2026-0.webp</image:loc>
-      <image:title>Punjab Kings Jersey 2026</image:title>
-      <image:caption>Punjab Kings Jersey 2026 — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/ronaldo-version-portugal-home-jersey-2627</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/ronaldo-version-portugal-home-jersey-2627" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/ronaldo-version-portugal-home-jersey-26-27-0.webp</image:loc>
-      <image:title>Ronaldo Version - Portugal Home Jersey 26/27</image:title>
-      <image:caption>Ronaldo Version - Portugal Home Jersey 26/27 — Portugal match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/ronaldo-version-portugal-home-jersey-26-27-1.webp</image:loc>
-      <image:title>Ronaldo Version - Portugal Home Jersey 26/27</image:title>
-      <image:caption>Ronaldo Version - Portugal Home Jersey 26/27 — Portugal match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -651,166 +1163,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/cricket/rajasthan-royals-jersey-2026</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/rajasthan-royals-jersey-2026" />
-    <lastmod>2026-10-13</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/rajasthan-royals-jersey-2026-0.webp</image:loc>
-      <image:title>Rajasthan Royals Jersey 2026</image:title>
-      <image:caption>Rajasthan Royals Jersey 2026 — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/rajasthan-royals-jersey-2026-1.webp</image:loc>
-      <image:title>Rajasthan Royals Jersey 2026</image:title>
-      <image:caption>Rajasthan Royals Jersey 2026 — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/real-madrid-2012-retro</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/real-madrid-2012-retro" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/real-madrid-2012-retro-0.webp</image:loc>
-      <image:title>Real Madrid 2012 Retro</image:title>
-      <image:caption>Real Madrid 2012 Retro — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/real-madrid-2012-retro-1.webp</image:loc>
-      <image:title>Real Madrid 2012 Retro</image:title>
-      <image:caption>Real Madrid 2012 Retro — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/real-madrid-away-1999-retro</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/real-madrid-away-1999-retro" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/real-madrid-away-1999-retro-0.webp</image:loc>
-      <image:title>Real Madrid Away 1999 Retro</image:title>
-      <image:caption>Real Madrid Away 1999 Retro — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/real-madrid-away-1999-retro-1.webp</image:loc>
-      <image:title>Real Madrid Away 1999 Retro</image:title>
-      <image:caption>Real Madrid Away 1999 Retro — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/cricket/srh-2026-jersey</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/srh-2026-jersey" />
-    <lastmod>2026-10-13</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/srh-2026-jersey-0.webp</image:loc>
-      <image:title>SRH 2026 Jersey</image:title>
-      <image:caption>SRH 2026 Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/real-madrid-fourth-player-version-2425</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/real-madrid-fourth-player-version-2425" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/real-madrid-fourth-player-version-24-25-0.webp</image:loc>
-      <image:title>Real Madrid Fourth Player Version 24/25</image:title>
-      <image:caption>Real Madrid Fourth Player Version 24/25 — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/real-madrid-fourth-player-version-24-25-1.webp</image:loc>
-      <image:title>Real Madrid Fourth Player Version 24/25</image:title>
-      <image:caption>Real Madrid Fourth Player Version 24/25 — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/real-madrid-y-3-player-version-2425</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/real-madrid-y-3-player-version-2425" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/real-madrid-y-3-player-version-24-25-0.webp</image:loc>
-      <image:title>Real Madrid Y-3 Player Version 24/25</image:title>
-      <image:caption>Real Madrid Y-3 Player Version 24/25 — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/atletico-madrid-home-player-version-2425</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/atletico-madrid-home-player-version-2425" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/atl-tico-madrid-home-player-version-24-25-0.webp</image:loc>
-      <image:title>Atlético Madrid Home Player Version 24/25</image:title>
-      <image:caption>Atlético Madrid Home Player Version 24/25 — Atletico Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/atl-tico-madrid-home-player-version-24-25-1.webp</image:loc>
-      <image:title>Atlético Madrid Home Player Version 24/25</image:title>
-      <image:caption>Atlético Madrid Home Player Version 24/25 — Atletico Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/atletico-madrid-away-player-version-2425</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/atletico-madrid-away-player-version-2425" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/atl-tico-madrid-away-player-version-24-25-0.webp</image:loc>
-      <image:title>Atlético Madrid Away Player Version 24/25</image:title>
-      <image:caption>Atlético Madrid Away Player Version 24/25 — Atletico Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/atl-tico-madrid-away-player-version-24-25-1.webp</image:loc>
-      <image:title>Atlético Madrid Away Player Version 24/25</image:title>
-      <image:caption>Atlético Madrid Away Player Version 24/25 — Atletico Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/fc-barcelona-away-2526</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/fc-barcelona-away-2526" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/f-c-barcelona-away-player-version-25-26-0.webp</image:loc>
-      <image:title>F.C Barcelona Away 25/26</image:title>
-      <image:caption>F.C Barcelona Away 25/26 — FC Barcelona match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/f-c-barcelona-away-player-version-25-26-1.webp</image:loc>
-      <image:title>F.C Barcelona Away 25/26</image:title>
-      <image:caption>F.C Barcelona Away 25/26 — FC Barcelona match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/atletico-madrid-third-player-version-2425</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/atletico-madrid-third-player-version-2425" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/atl-tico-madrid-third-player-version-24-25-0.webp</image:loc>
-      <image:title>Atlético Madrid Third Player Version 24/25</image:title>
-      <image:caption>Atlético Madrid Third Player Version 24/25 — Atletico Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/atl-tico-madrid-third-player-version-24-25-1.webp</image:loc>
-      <image:title>Atlético Madrid Third Player Version 24/25</image:title>
-      <image:caption>Atlético Madrid Third Player Version 24/25 — Atletico Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
     <loc>https://velocewear.shop/football/germany-home-player-version-2425</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/germany-home-player-version-2425" />
     <lastmod>2026-07-23</lastmod>
@@ -845,23 +1197,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/football/manchester-city-cwc-player-version-2526</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/manchester-city-cwc-player-version-2526" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/manchester-city-cwc-player-version-25-26-0.webp</image:loc>
-      <image:title>Manchester City CWC Player Version 25/26</image:title>
-      <image:caption>Manchester City CWC Player Version 25/26 — Manchester City match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/manchester-city-cwc-player-version-25-26-1.webp</image:loc>
-      <image:title>Manchester City CWC Player Version 25/26</image:title>
-      <image:caption>Manchester City CWC Player Version 25/26 — Manchester City match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
     <loc>https://velocewear.shop/worldcup/rafa-leao-version-portugal-home-jersey-2627</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/rafa-leao-version-portugal-home-jersey-2627" />
     <lastmod>2026-07-22</lastmod>
@@ -879,20 +1214,68 @@
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/football/messi-edition-fc-barcelona-away-black-kit-2021</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/messi-edition-fc-barcelona-away-black-kit-2021" />
+    <loc>https://velocewear.shop/cricket/india-odi-cricket-jersey</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/india-odi-cricket-jersey" />
+    <lastmod>2026-07-28</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/india-odi-cricket-jersey-0.webp</image:loc>
+      <image:title>INDIA ODI Cricket Jersey</image:title>
+      <image:caption>INDIA ODI Cricket Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/india-odi-cricket-jersey-1.webp</image:loc>
+      <image:title>INDIA ODI Cricket Jersey</image:title>
+      <image:caption>INDIA ODI Cricket Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/ronaldo-version-real-madrid-away-11-12-kit</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/ronaldo-version-real-madrid-away-11-12-kit" />
     <lastmod>2026-07-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/messi-edition-f-c-barcelona-away-black-kit-20-21-0.webp</image:loc>
-      <image:title>Messi Edition - F.C. Barcelona Away Black Kit 20/21</image:title>
-      <image:caption>Messi Edition - F.C. Barcelona Away Black Kit 20/21 — FC Barcelona match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+      <image:loc>https://velocewear.shop/products/uniform/ronaldo-version-real-madrid-away-11-12-kit-0.webp</image:loc>
+      <image:title>Ronaldo Version - Real Madrid Away 11-12 Kit</image:title>
+      <image:caption>Ronaldo Version - Real Madrid Away 11-12 Kit — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/messi-edition-f-c-barcelona-away-black-kit-20-21-1.webp</image:loc>
-      <image:title>Messi Edition - F.C. Barcelona Away Black Kit 20/21</image:title>
-      <image:caption>Messi Edition - F.C. Barcelona Away Black Kit 20/21 — FC Barcelona match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+      <image:loc>https://velocewear.shop/products/uniform/ronaldo-version-real-madrid-away-11-12-kit-1.webp</image:loc>
+      <image:title>Ronaldo Version - Real Madrid Away 11-12 Kit</image:title>
+      <image:caption>Ronaldo Version - Real Madrid Away 11-12 Kit — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/bayern-munich-men-authentic-long-sleeved-jersey-home-2627</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/bayern-munich-men-authentic-long-sleeved-jersey-home-2627" />
+    <lastmod>2026-07-29</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/bayern-munich-men-authentic-long-sleeve-jersey-away-2627</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/bayern-munich-men-authentic-long-sleeve-jersey-away-2627" />
+    <lastmod>2026-07-29</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/arsenal-adidas-2627-authentic-away-long-sleeved-shirt</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/arsenal-adidas-2627-authentic-away-long-sleeved-shirt" />
+    <lastmod>2026-07-29</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/arsenal-adidas-26-27-authentic-away-long-sleeved-shirt-0.webp</image:loc>
+      <image:title>Arsenal 26/27 Away Long Sleeved Shirt</image:title>
+      <image:caption>Arsenal 26/27 Away Long Sleeved Shirt — Arsenal FC match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/arsenal-adidas-26-27-authentic-away-long-sleeved-shirt-1.webp</image:loc>
+      <image:title>Arsenal 26/27 Away Long Sleeved Shirt</image:title>
+      <image:caption>Arsenal 26/27 Away Long Sleeved Shirt — Arsenal FC match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -910,6 +1293,35 @@
       <image:loc>https://velocewear.shop/products/uniform/vitinha-version-portugal-home-jersey-26-27-1.webp</image:loc>
       <image:title>Vitinha Version - Portugal Home Jersey 26/27</image:title>
       <image:caption>Vitinha Version - Portugal Home Jersey 26/27 — Portugal match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/cricket/indian-cricket-jersey-t20-jersey</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/indian-cricket-jersey-t20-jersey" />
+    <lastmod>2026-07-28</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/indian-cricket-jersey-t20-jersey-0.webp</image:loc>
+      <image:title>Indian Cricket Jersey - T20 Jersey</image:title>
+      <image:caption>Indian Cricket Jersey - T20 Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/germany-home-1990-retro</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/germany-home-1990-retro" />
+    <lastmod>2026-07-23</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/germany-home-1990-retro-0.webp</image:loc>
+      <image:title>Germany Home 1990 Retro</image:title>
+      <image:caption>Germany Home 1990 Retro — Germany match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/germany-home-1990-retro-1.webp</image:loc>
+      <image:title>Germany Home 1990 Retro</image:title>
+      <image:caption>Germany Home 1990 Retro — Germany match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -947,69 +1359,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/worldcup/argentina-home-wc-2026-full-sleeves</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/argentina-home-wc-2026-full-sleeves" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/argentina-home-wc-2026-full-sleeves-0.webp</image:loc>
-      <image:title>Argentina Home WC 2026 (Full Sleeves)</image:title>
-      <image:caption>Argentina Home WC 2026 (Full Sleeves) — Argentina match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/argentina-home-wc-2026-full-sleeves-1.webp</image:loc>
-      <image:title>Argentina Home WC 2026 (Full Sleeves)</image:title>
-      <image:caption>Argentina Home WC 2026 (Full Sleeves) — Argentina match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/benfica-home-player-version-2425</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/benfica-home-player-version-2425" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/benfica-home-player-version-24-25-0.webp</image:loc>
-      <image:title>Benfica Home Player Version 24/25</image:title>
-      <image:caption>Benfica Home Player Version 24/25 — SL Benfica match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/benfica-home-player-version-24-25-1.webp</image:loc>
-      <image:title>Benfica Home Player Version 24/25</image:title>
-      <image:caption>Benfica Home Player Version 24/25 — SL Benfica match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/cricket/puma-x-rcb-2026-champion-tee</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/puma-x-rcb-2026-champion-tee" />
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/puma-x-rcb-2026-champion-tee-0.webp</image:loc>
-      <image:title>RCB 2026 Champion Tee</image:title>
-      <image:caption>RCB 2026 Champion Tee — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/worldcup/vini-jr-version-brazil-home-jersey-2627</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/vini-jr-version-brazil-home-jersey-2627" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/vini-jr-version-brazil-home-jersey-26-27-0.webp</image:loc>
-      <image:title>Vini Jr. Version - Brazil Home Jersey 26/27</image:title>
-      <image:caption>Vini Jr. Version - Brazil Home Jersey 26/27 — Brazil match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/vini-jr-version-brazil-home-jersey-26-27-1.webp</image:loc>
-      <image:title>Vini Jr. Version - Brazil Home Jersey 26/27</image:title>
-      <image:caption>Vini Jr. Version - Brazil Home Jersey 26/27 — Brazil match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
     <loc>https://velocewear.shop/worldcup/neymar-version-brazil-away-jersey-2627</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/neymar-version-brazil-away-jersey-2627" />
     <lastmod>2026-07-22</lastmod>
@@ -1027,20 +1376,71 @@
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/worldcup/france-away-player-version-2627</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/france-away-player-version-2627" />
-    <lastmod>2026-07-23</lastmod>
+    <loc>https://velocewear.shop/football/manchester-city-home-player-version-2526</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/manchester-city-home-player-version-2526" />
+    <lastmod>2026-07-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/france-away-player-version-26-27-0.webp</image:loc>
-      <image:title>France Away Player Version 26/27</image:title>
-      <image:caption>France Away Player Version 26/27 — France match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+      <image:loc>https://velocewear.shop/products/uniform/manchester-city-home-player-version-25-26-0.webp</image:loc>
+      <image:title>Manchester City Home Player Version 25/26</image:title>
+      <image:caption>Manchester City Home Player Version 25/26 — Manchester City match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/france-away-player-version-26-27-1.webp</image:loc>
-      <image:title>France Away Player Version 26/27</image:title>
-      <image:caption>France Away Player Version 26/27 — France match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+      <image:loc>https://velocewear.shop/products/uniform/manchester-city-home-player-version-25-26-1.webp</image:loc>
+      <image:title>Manchester City Home Player Version 25/26</image:title>
+      <image:caption>Manchester City Home Player Version 25/26 — Manchester City match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/cricket/puma-x-rcb-2026-mens-official-match-jersey-green</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/puma-x-rcb-2026-mens-official-match-jersey-green" />
+    <lastmod>2026-07-28</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/puma-x-rcb-2026-men-s-official-match-jersey-green-0.webp</image:loc>
+      <image:title>RCB 2026 Men&apos;s Match Jersey Green</image:title>
+      <image:caption>RCB 2026 Men&apos;s Match Jersey Green — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/puma-x-rcb-2026-men-s-official-match-jersey-green-1.webp</image:loc>
+      <image:title>RCB 2026 Men&apos;s Match Jersey Green</image:title>
+      <image:caption>RCB 2026 Men&apos;s Match Jersey Green — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/manchester-city-away-player-version-2526</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/manchester-city-away-player-version-2526" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/manchester-city-away-player-version-25-26-0.webp</image:loc>
+      <image:title>Manchester City Away Player Version 25/26</image:title>
+      <image:caption>Manchester City Away Player Version 25/26 — Manchester City match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/manchester-city-away-player-version-25-26-1.webp</image:loc>
+      <image:title>Manchester City Away Player Version 25/26</image:title>
+      <image:caption>Manchester City Away Player Version 25/26 — Manchester City match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/al-nassr-third-player-version-26-27</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/al-nassr-third-player-version-26-27" />
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/al-nassr-third-player-version-26-27-0.webp</image:loc>
+      <image:title>Al Nassr Third Player Version 26/27</image:title>
+      <image:caption>Al Nassr Third Player Version 26/27 — Al-Nassr match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/al-nassr-third-player-version-26-27-1.webp</image:loc>
+      <image:title>Al Nassr Third Player Version 26/27</image:title>
+      <image:caption>Al Nassr Third Player Version 26/27 — Al-Nassr match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -1061,20 +1461,20 @@
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/football/porto-home-player-version-2425</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/porto-home-player-version-2425" />
-    <lastmod>2026-07-22</lastmod>
+    <loc>https://velocewear.shop/football/aston-villa-home-player-version-26-27</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/aston-villa-home-player-version-26-27" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/porto-home-player-version-24-25-0.webp</image:loc>
-      <image:title>Porto Home Player Version 24/25</image:title>
-      <image:caption>Porto Home Player Version 24/25 — FC Porto match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+      <image:loc>https://velocewear.shop/products/uniform/aston-villa-home-player-version-26-27-0.webp</image:loc>
+      <image:title>Aston Villa Home Player Version 26/27</image:title>
+      <image:caption>Aston Villa Home Player Version 26/27 — Aston Villa match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/porto-home-player-version-24-25-1.webp</image:loc>
-      <image:title>Porto Home Player Version 24/25</image:title>
-      <image:caption>Porto Home Player Version 24/25 — FC Porto match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+      <image:loc>https://velocewear.shop/products/uniform/aston-villa-home-player-version-26-27-1.webp</image:loc>
+      <image:title>Aston Villa Home Player Version 26/27</image:title>
+      <image:caption>Aston Villa Home Player Version 26/27 — Aston Villa match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -1112,6 +1512,40 @@
     </image:image>
   </url>
   <url>
+    <loc>https://velocewear.shop/cricket/puma-x-rcb-2026-mens-relaxed-fit-shirt</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/puma-x-rcb-2026-mens-relaxed-fit-shirt" />
+    <lastmod>2026-07-28</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/puma-x-rcb-2026-men-s-relaxed-fit-shirt-0.webp</image:loc>
+      <image:title>RCB 2026 Men&apos;s Relaxed Fit Shirt</image:title>
+      <image:caption>RCB 2026 Men&apos;s Relaxed Fit Shirt — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/puma-x-rcb-2026-men-s-relaxed-fit-shirt-1.webp</image:loc>
+      <image:title>RCB 2026 Men&apos;s Relaxed Fit Shirt</image:title>
+      <image:caption>RCB 2026 Men&apos;s Relaxed Fit Shirt — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/cricket/puma-x-dc-2026-mens-fan-jersey</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/puma-x-dc-2026-mens-fan-jersey" />
+    <lastmod>2026-07-28</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/puma-x-dc-2026-men-s-fan-jersey-0.webp</image:loc>
+      <image:title>DC 2026 Men&apos;s Fan Jersey</image:title>
+      <image:caption>DC 2026 Men&apos;s Fan Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/puma-x-dc-2026-men-s-fan-jersey-1.webp</image:loc>
+      <image:title>DC 2026 Men&apos;s Fan Jersey</image:title>
+      <image:caption>DC 2026 Men&apos;s Fan Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
     <loc>https://velocewear.shop/worldcup/williams-jr-version-spain-home-jersey-2627</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/williams-jr-version-spain-home-jersey-2627" />
     <lastmod>2026-07-22</lastmod>
@@ -1146,20 +1580,71 @@
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/worldcup/pedri-version-spain-away-jersey-2627</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/pedri-version-spain-away-jersey-2627" />
-    <lastmod>2026-07-22</lastmod>
+    <loc>https://velocewear.shop/cricket/puma-x-dc-2026-mens-replica-jersey</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/puma-x-dc-2026-mens-replica-jersey" />
+    <lastmod>2026-07-28</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/puma-x-dc-2026-men-s-replica-jersey-0.webp</image:loc>
+      <image:title>DC 2026 Men&apos;s Jersey</image:title>
+      <image:caption>DC 2026 Men&apos;s Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/puma-x-dc-2026-men-s-replica-jersey-1.webp</image:loc>
+      <image:title>DC 2026 Men&apos;s Jersey</image:title>
+      <image:caption>DC 2026 Men&apos;s Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/al-nassr-home-player-version-26-27</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/al-nassr-home-player-version-26-27" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/pedri-version-spain-away-jersey-26-27-0.webp</image:loc>
-      <image:title>Pedri Version - Spain Away Jersey 26/27</image:title>
-      <image:caption>Pedri Version - Spain Away Jersey 26/27 — Spain match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+      <image:loc>https://velocewear.shop/products/uniform/al-nassr-home-player-version-26-27-0.webp</image:loc>
+      <image:title>Al Nassr Home Player Version 26/27</image:title>
+      <image:caption>Al Nassr Home Player Version 26/27 — Al-Nassr match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/pedri-version-spain-away-jersey-26-27-1.webp</image:loc>
-      <image:title>Pedri Version - Spain Away Jersey 26/27</image:title>
-      <image:caption>Pedri Version - Spain Away Jersey 26/27 — Spain match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+      <image:loc>https://velocewear.shop/products/uniform/al-nassr-home-player-version-26-27-1.webp</image:loc>
+      <image:title>Al Nassr Home Player Version 26/27</image:title>
+      <image:caption>Al Nassr Home Player Version 26/27 — Al-Nassr match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/al-nassr-away-player-version-26-27</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/al-nassr-away-player-version-26-27" />
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/al-nassr-away-player-version-26-27-0.webp</image:loc>
+      <image:title>Al Nassr Away Player Version 26/27</image:title>
+      <image:caption>Al Nassr Away Player Version 26/27 — Al-Nassr match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/al-nassr-away-player-version-26-27-1.webp</image:loc>
+      <image:title>Al Nassr Away Player Version 26/27</image:title>
+      <image:caption>Al Nassr Away Player Version 26/27 — Al-Nassr match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/cricket/delhi-capitals-official-fan-jersey</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/delhi-capitals-official-fan-jersey" />
+    <lastmod>2026-07-28</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/delhi-capitals-official-fan-jersey-0.webp</image:loc>
+      <image:title>DELHI CAPITALS FAN Jersey</image:title>
+      <image:caption>DELHI CAPITALS FAN Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/delhi-capitals-official-fan-jersey-1.webp</image:loc>
+      <image:title>DELHI CAPITALS FAN Jersey</image:title>
+      <image:caption>DELHI CAPITALS FAN Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -1180,6 +1665,40 @@
     </image:image>
   </url>
   <url>
+    <loc>https://velocewear.shop/football/manchester-city-home-player-version-2425</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/manchester-city-home-player-version-2425" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/manchester-city-home-player-version-24-25-0.webp</image:loc>
+      <image:title>Manchester City Home Player Version 24/25</image:title>
+      <image:caption>Manchester City Home Player Version 24/25 — Manchester City match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/manchester-city-home-player-version-24-25-1.webp</image:loc>
+      <image:title>Manchester City Home Player Version 24/25</image:title>
+      <image:caption>Manchester City Home Player Version 24/25 — Manchester City match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/cricket/india-t20-home-kit-2021</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/india-t20-home-kit-2021" />
+    <lastmod>2026-07-28</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/india-t20-home-kit-2021-0.webp</image:loc>
+      <image:title>India T20 Home Kit 2021</image:title>
+      <image:caption>India T20 Home Kit 2021 — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/india-t20-home-kit-2021-1.webp</image:loc>
+      <image:title>India T20 Home Kit 2021</image:title>
+      <image:caption>India T20 Home Kit 2021 — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
     <loc>https://velocewear.shop/worldcup/kimmich-version-germany-home-jersey-2627</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/kimmich-version-germany-home-jersey-2627" />
     <lastmod>2026-07-23</lastmod>
@@ -1197,20 +1716,71 @@
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/worldcup/portugal-home-wc-2026-full-sleeves</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/portugal-home-wc-2026-full-sleeves" />
-    <lastmod>2026-07-22</lastmod>
+    <loc>https://velocewear.shop/football/manchester-united-away-player-version-2425</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/manchester-united-away-player-version-2425" />
+    <lastmod>2026-07-28</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/portugal-home-wc-2026-full-sleeves-0.webp</image:loc>
-      <image:title>Portugal Home WC 2026 (Full Sleeves)</image:title>
-      <image:caption>Portugal Home WC 2026 (Full Sleeves) — Portugal match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+      <image:loc>https://velocewear.shop/products/uniform/manchester-united-away-player-version-24-25-0.webp</image:loc>
+      <image:title>Manchester United Away Player Version 24/25</image:title>
+      <image:caption>Manchester United Away Player Version 24/25 — Manchester United match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/portugal-home-wc-2026-full-sleeves-1.webp</image:loc>
-      <image:title>Portugal Home WC 2026 (Full Sleeves)</image:title>
-      <image:caption>Portugal Home WC 2026 (Full Sleeves) — Portugal match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+      <image:loc>https://velocewear.shop/products/uniform/manchester-united-away-player-version-24-25-1.webp</image:loc>
+      <image:title>Manchester United Away Player Version 24/25</image:title>
+      <image:caption>Manchester United Away Player Version 24/25 — Manchester United match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/netherland-home-player-version-2425</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/netherland-home-player-version-2425" />
+    <lastmod>2026-07-28</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/netherland-home-player-version-24-25-0.webp</image:loc>
+      <image:title>Netherland Home Player Version 24/25</image:title>
+      <image:caption>Netherland Home Player Version 24/25 — Netherlands match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/netherland-home-player-version-24-25-1.webp</image:loc>
+      <image:title>Netherland Home Player Version 24/25</image:title>
+      <image:caption>Netherland Home Player Version 24/25 — Netherlands match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/netherland-away-player-version-2425</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/netherland-away-player-version-2425" />
+    <lastmod>2026-07-28</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/netherland-away-player-version-24-25-0.webp</image:loc>
+      <image:title>Netherland Away Player Version 24/25</image:title>
+      <image:caption>Netherland Away Player Version 24/25 — Netherlands match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/netherland-away-player-version-24-25-1.webp</image:loc>
+      <image:title>Netherland Away Player Version 24/25</image:title>
+      <image:caption>Netherland Away Player Version 24/25 — Netherlands match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/lamine-yamal-version-fc-barcelona-home-jersey-26-27</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/lamine-yamal-version-fc-barcelona-home-jersey-26-27" />
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/lamine-yamal-version-fc-barcelona-home-jersey-26-27-0.webp</image:loc>
+      <image:title>Lamine Yamal Version - FC. Barcelona Home Jersey 26/27</image:title>
+      <image:caption>Lamine Yamal Version - FC. Barcelona Home Jersey 26/27 — FC Barcelona match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/lamine-yamal-version-fc-barcelona-home-jersey-26-27-1.webp</image:loc>
+      <image:title>Lamine Yamal Version - FC. Barcelona Home Jersey 26/27</image:title>
+      <image:caption>Lamine Yamal Version - FC. Barcelona Home Jersey 26/27 — FC Barcelona match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -1272,23 +1842,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/football/al-nassr-home-ronaldo-version-2425</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/al-nassr-home-ronaldo-version-2425" />
-    <lastmod>2026-08-21</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/al-nassr-home-ronaldo-version-24-25-0.webp</image:loc>
-      <image:title>Al Nassr Home Ronaldo Version 24/25</image:title>
-      <image:caption>Al Nassr Home Ronaldo Version 24/25 — Al-Nassr match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/al-nassr-home-ronaldo-version-24-25-1.webp</image:loc>
-      <image:title>Al Nassr Home Ronaldo Version 24/25</image:title>
-      <image:caption>Al Nassr Home Ronaldo Version 24/25 — Al-Nassr match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
     <loc>https://velocewear.shop/worldcup/wirtz-version-germany-home-jersey-2627</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/wirtz-version-germany-home-jersey-2627" />
     <lastmod>2026-07-23</lastmod>
@@ -1303,6 +1856,23 @@
       <image:loc>https://velocewear.shop/products/uniform/wirtz-version-germany-home-jersey-26-27-1.webp</image:loc>
       <image:title>Wirtz Version - Germany Home Jersey 26/27</image:title>
       <image:caption>Wirtz Version - Germany Home Jersey 26/27 — Germany match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/mbapp-version-real-madrid-home-jersey-26-27</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/mbapp-version-real-madrid-home-jersey-26-27" />
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/mbapp-version-real-madrid-home-jersey-26-27-0.webp</image:loc>
+      <image:title>Mbappé Version - Real Madrid Home Jersey 26/27</image:title>
+      <image:caption>Mbappé Version - Real Madrid Home Jersey 26/27 — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/mbapp-version-real-madrid-home-jersey-26-27-1.webp</image:loc>
+      <image:title>Mbappé Version - Real Madrid Home Jersey 26/27</image:title>
+      <image:caption>Mbappé Version - Real Madrid Home Jersey 26/27 — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -1347,37 +1917,37 @@
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/football/real-madrid-home-2526</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/real-madrid-home-2526" />
-    <lastmod>2026-07-22</lastmod>
+    <loc>https://velocewear.shop/football/manchester-united-home-kit-full-sleeves</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/manchester-united-home-kit-full-sleeves" />
+    <lastmod>2026-07-28</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/real-madrid-home-25-26-0.webp</image:loc>
-      <image:title>Real Madrid Home 25/26</image:title>
-      <image:caption>Real Madrid Home 25/26 — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+      <image:loc>https://velocewear.shop/products/uniform/manchester-united-home-kit-full-sleeves-0.webp</image:loc>
+      <image:title>Manchester United Home Kit (Full Sleeves)</image:title>
+      <image:caption>Manchester United Home Kit (Full Sleeves) — Manchester United match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/real-madrid-home-25-26-1.webp</image:loc>
-      <image:title>Real Madrid Home 25/26</image:title>
-      <image:caption>Real Madrid Home 25/26 — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+      <image:loc>https://velocewear.shop/products/uniform/manchester-united-home-kit-full-sleeves-1.webp</image:loc>
+      <image:title>Manchester United Home Kit (Full Sleeves)</image:title>
+      <image:caption>Manchester United Home Kit (Full Sleeves) — Manchester United match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/worldcup/germany-away-player-version-2627</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/germany-away-player-version-2627" />
-    <lastmod>2026-07-23</lastmod>
+    <loc>https://velocewear.shop/football/mbapp-version-real-madrid-third-jersey-26-27</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/mbapp-version-real-madrid-third-jersey-26-27" />
+    <lastmod>2026-12-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/germany-away-player-version-26-27-0.webp</image:loc>
-      <image:title>Germany Away Player Version 26/27</image:title>
-      <image:caption>Germany Away Player Version 26/27 — Germany match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+      <image:loc>https://velocewear.shop/products/uniform/mbapp-version-real-madrid-third-jersey-26-27-0.webp</image:loc>
+      <image:title>Mbappé Version - Real Madrid Third Jersey 26/27</image:title>
+      <image:caption>Mbappé Version - Real Madrid Third Jersey 26/27 — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/germany-away-player-version-26-27-1.webp</image:loc>
-      <image:title>Germany Away Player Version 26/27</image:title>
-      <image:caption>Germany Away Player Version 26/27 — Germany match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+      <image:loc>https://velocewear.shop/products/uniform/mbapp-version-real-madrid-third-jersey-26-27-1.webp</image:loc>
+      <image:title>Mbappé Version - Real Madrid Third Jersey 26/27</image:title>
+      <image:caption>Mbappé Version - Real Madrid Third Jersey 26/27 — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -1398,6 +1968,23 @@
     </image:image>
   </url>
   <url>
+    <loc>https://velocewear.shop/football/juventus-third-player-version-26-27</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/juventus-third-player-version-26-27" />
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/juventus-third-player-version-26-27-0.webp</image:loc>
+      <image:title>Juventus Third Player Version 26/27</image:title>
+      <image:caption>Juventus Third Player Version 26/27 — Juventus match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/juventus-third-player-version-26-27-1.webp</image:loc>
+      <image:title>Juventus Third Player Version 26/27</image:title>
+      <image:caption>Juventus Third Player Version 26/27 — Juventus match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
     <loc>https://velocewear.shop/worldcup/japan-home-player-version-2627</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/japan-home-player-version-2627" />
     <lastmod>2026-07-23</lastmod>
@@ -1412,40 +1999,6 @@
       <image:loc>https://velocewear.shop/products/uniform/japan-home-player-version-26-27-1.webp</image:loc>
       <image:title>Japan Home Player Version 26/27</image:title>
       <image:caption>Japan Home Player Version 26/27 — Japan match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/worldcup/spain-home-wc-2026-full-sleeves</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/spain-home-wc-2026-full-sleeves" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/spain-home-wc-2026-full-sleeves-0.webp</image:loc>
-      <image:title>Spain Home WC 2026 (Full Sleeves)</image:title>
-      <image:caption>Spain Home WC 2026 (Full Sleeves) — Spain match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/spain-home-wc-2026-full-sleeves-1.webp</image:loc>
-      <image:title>Spain Home WC 2026 (Full Sleeves)</image:title>
-      <image:caption>Spain Home WC 2026 (Full Sleeves) — Spain match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/real-madrid-home-1999-retro</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/real-madrid-home-1999-retro" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/real-madrid-home-1999-retro-0.webp</image:loc>
-      <image:title>Real Madrid Home 1999 Retro</image:title>
-      <image:caption>Real Madrid Home 1999 Retro — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/real-madrid-home-1999-retro-1.webp</image:loc>
-      <image:title>Real Madrid Home 1999 Retro</image:title>
-      <image:caption>Real Madrid Home 1999 Retro — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -1480,6 +2033,23 @@
       <image:loc>https://velocewear.shop/products/uniform/mexico-away-player-version-26-27-1.webp</image:loc>
       <image:title>Mexico Away Player Version 26/27</image:title>
       <image:caption>Mexico Away Player Version 26/27 — Mexico match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/cricket/puma-x-rcb-2026-mens-stylized-jacket</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/puma-x-rcb-2026-mens-stylized-jacket" />
+    <lastmod>2026-07-28</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/puma-x-rcb-2026-men-s-stylized-jacket-0.webp</image:loc>
+      <image:title>RCB 2026 Men&apos;s Stylized Jacket</image:title>
+      <image:caption>RCB 2026 Men&apos;s Stylized Jacket — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/puma-x-rcb-2026-men-s-stylized-jacket-1.webp</image:loc>
+      <image:title>RCB 2026 Men&apos;s Stylized Jacket</image:title>
+      <image:caption>RCB 2026 Men&apos;s Stylized Jacket — match-grade cricket jersey at Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -1534,71 +2104,15 @@
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/football/benfica-away-player-version-2425</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/benfica-away-player-version-2425" />
-    <lastmod>2026-07-22</lastmod>
+    <loc>https://velocewear.shop/football/chelsea-home-2012-full-sleeves</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/chelsea-home-2012-full-sleeves" />
+    <lastmod>2026-07-28</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/benfica-away-player-version-24-25-0.webp</image:loc>
-      <image:title>Benfica Away Player Version 24/25</image:title>
-      <image:caption>Benfica Away Player Version 24/25 — SL Benfica match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/benfica-away-player-version-24-25-1.webp</image:loc>
-      <image:title>Benfica Away Player Version 24/25</image:title>
-      <image:caption>Benfica Away Player Version 24/25 — SL Benfica match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/ajax-home-player-version-2425</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/ajax-home-player-version-2425" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/ajax-home-player-version-24-25-0.webp</image:loc>
-      <image:title>Ajax Home Player Version 24/25</image:title>
-      <image:caption>Ajax Home Player Version 24/25 — Ajax match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/ajax-home-player-version-24-25-1.webp</image:loc>
-      <image:title>Ajax Home Player Version 24/25</image:title>
-      <image:caption>Ajax Home Player Version 24/25 — Ajax match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/ajax-away-player-version-2425</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/ajax-away-player-version-2425" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/ajax-away-player-version-24-25-0.webp</image:loc>
-      <image:title>Ajax Away Player Version 24/25</image:title>
-      <image:caption>Ajax Away Player Version 24/25 — Ajax match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/ajax-away-player-version-24-25-1.webp</image:loc>
-      <image:title>Ajax Away Player Version 24/25</image:title>
-      <image:caption>Ajax Away Player Version 24/25 — Ajax match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/dortmund-home-player-version-2425</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/dortmund-home-player-version-2425" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/dortmund-home-player-version-24-25-0.webp</image:loc>
-      <image:title>Dortmund Home Player Version 24/25</image:title>
-      <image:caption>Dortmund Home Player Version 24/25 — Borussia Dortmund match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/dortmund-home-player-version-24-25-1.webp</image:loc>
-      <image:title>Dortmund Home Player Version 24/25</image:title>
-      <image:caption>Dortmund Home Player Version 24/25 — Borussia Dortmund match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+      <image:loc>https://velocewear.shop/products/uniform/chelsea-home-2012-full-sleeves-0.webp</image:loc>
+      <image:title>Chelsea Home 2012 (Full Sleeves)</image:title>
+      <image:caption>Chelsea Home 2012 (Full Sleeves) — Chelsea FC match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -1616,6 +2130,40 @@
       <image:loc>https://velocewear.shop/products/uniform/mbappe-france-home-2024-kit-1.webp</image:loc>
       <image:title>MBAPPE - France Home 2024 Kit</image:title>
       <image:caption>MBAPPE - France Home 2024 Kit — France match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/juventus-away-player-version-2425</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/juventus-away-player-version-2425" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/juventus-away-player-version-24-25-0.webp</image:loc>
+      <image:title>Juventus Away Player Version 24/25</image:title>
+      <image:caption>Juventus Away Player Version 24/25 — Juventus match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/juventus-away-player-version-24-25-1.webp</image:loc>
+      <image:title>Juventus Away Player Version 24/25</image:title>
+      <image:caption>Juventus Away Player Version 24/25 — Juventus match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/real-madrid-mens-home-authentic-long-sleeve-jersey-2627-white</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/real-madrid-mens-home-authentic-long-sleeve-jersey-2627-white" />
+    <lastmod>2026-07-29</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/real-madrid-mens-home-authentic-long-sleeve-jersey-26-27-white-0.webp</image:loc>
+      <image:title>Real Madrid Mens Home Long Sleeve Jersey 26/27 White</image:title>
+      <image:caption>Real Madrid Mens Home Long Sleeve Jersey 26/27 White — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/real-madrid-mens-home-authentic-long-sleeve-jersey-26-27-white-1.webp</image:loc>
+      <image:title>Real Madrid Mens Home Long Sleeve Jersey 26/27 White</image:title>
+      <image:caption>Real Madrid Mens Home Long Sleeve Jersey 26/27 White — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -1640,6 +2188,40 @@
       <image:loc>https://velocewear.shop/products/uniform/puma-x-rcb-2026-unisex-striper-polo-ruby-shimmer-1.webp</image:loc>
       <image:title>RCB 2026 Unisex Striper Polo Ruby Shimmer</image:title>
       <image:caption>RCB 2026 Unisex Striper Polo Ruby Shimmer — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/arsenal-adidas-2627-home-long-sleeved-shirt</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/arsenal-adidas-2627-home-long-sleeved-shirt" />
+    <lastmod>2026-07-29</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/arsenal-adidas-26-27-home-long-sleeved-shirt-0.webp</image:loc>
+      <image:title>Arsenal 26/27 Home Long Sleeved Shirt</image:title>
+      <image:caption>Arsenal 26/27 Home Long Sleeved Shirt — Arsenal FC match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/arsenal-adidas-26-27-home-long-sleeved-shirt-1.webp</image:loc>
+      <image:title>Arsenal 26/27 Home Long Sleeved Shirt</image:title>
+      <image:caption>Arsenal 26/27 Home Long Sleeved Shirt — Arsenal FC match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/portugal-away-player-version-2526</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/portugal-away-player-version-2526" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/portugal-away-player-version-25-26-0.webp</image:loc>
+      <image:title>Portugal Away Player Version 25/26</image:title>
+      <image:caption>Portugal Away Player Version 25/26 — Portugal match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/portugal-away-player-version-25-26-1.webp</image:loc>
+      <image:title>Portugal Away Player Version 25/26</image:title>
+      <image:caption>Portugal Away Player Version 25/26 — Portugal match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -1708,6 +2290,91 @@
       <image:loc>https://velocewear.shop/products/uniform/liverpool-away-player-version-25-26-1.webp</image:loc>
       <image:title>Liverpool Away Player Version 25/26</image:title>
       <image:caption>Liverpool Away Player Version 25/26 — Liverpool FC match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/argentina-away-player-version-2425</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/argentina-away-player-version-2425" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/argentina-away-player-version-24-25-0.webp</image:loc>
+      <image:title>Argentina Away Player Version 24/25</image:title>
+      <image:caption>Argentina Away Player Version 24/25 — Argentina match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/argentina-away-player-version-24-25-1.webp</image:loc>
+      <image:title>Argentina Away Player Version 24/25</image:title>
+      <image:caption>Argentina Away Player Version 24/25 — Argentina match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/manchester-united-away-player-version-2627</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/manchester-united-away-player-version-2627" />
+    <lastmod>2026-08-25</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/manchester-united-away-player-version-26-27-0.webp</image:loc>
+      <image:title>Manchester United Away Player Version 26/27</image:title>
+      <image:caption>Manchester United Away Player Version 26/27 — Manchester United match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/manchester-united-away-player-version-26-27-1.webp</image:loc>
+      <image:title>Manchester United Away Player Version 26/27</image:title>
+      <image:caption>Manchester United Away Player Version 26/27 — Manchester United match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/liverpool-away-2627-master-version</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/liverpool-away-2627-master-version" />
+    <lastmod>2026-08-25</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/liverpool-away-26-27-master-version-0.webp</image:loc>
+      <image:title>Liverpool Away 26/27 Master Version</image:title>
+      <image:caption>Liverpool Away 26/27 Master Version — Liverpool FC match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/liverpool-away-26-27-master-version-1.webp</image:loc>
+      <image:title>Liverpool Away 26/27 Master Version</image:title>
+      <image:caption>Liverpool Away 26/27 Master Version — Liverpool FC match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/portugal-black-special-wc-2026-full-sleeves</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/portugal-black-special-wc-2026-full-sleeves" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/portugal-black-special-wc-2026-full-sleeves-0.webp</image:loc>
+      <image:title>Portugal Black Special WC 2026 (Full Sleeves)</image:title>
+      <image:caption>Portugal Black Special WC 2026 (Full Sleeves) — Portugal match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/portugal-black-special-wc-2026-full-sleeves-1.webp</image:loc>
+      <image:title>Portugal Black Special WC 2026 (Full Sleeves)</image:title>
+      <image:caption>Portugal Black Special WC 2026 (Full Sleeves) — Portugal match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/worldcup/argentina-away-player-version-2627</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/argentina-away-player-version-2627" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/argentina-away-player-version-26-27-0.webp</image:loc>
+      <image:title>Argentina Away Player Version 26/27</image:title>
+      <image:caption>Argentina Away Player Version 26/27 — Argentina match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/argentina-away-player-version-26-27-1.webp</image:loc>
+      <image:title>Argentina Away Player Version 26/27</image:title>
+      <image:caption>Argentina Away Player Version 26/27 — Argentina match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -1847,23 +2514,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/cricket/india-odi-cricket-jersey</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/india-odi-cricket-jersey" />
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/india-odi-cricket-jersey-0.webp</image:loc>
-      <image:title>INDIA ODI Cricket Jersey</image:title>
-      <image:caption>INDIA ODI Cricket Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/india-odi-cricket-jersey-1.webp</image:loc>
-      <image:title>INDIA ODI Cricket Jersey</image:title>
-      <image:caption>INDIA ODI Cricket Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
     <loc>https://velocewear.shop/cricket/rajasthan-royals-home-kit</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/rajasthan-royals-home-kit" />
     <lastmod>2026-07-28</lastmod>
@@ -1878,83 +2528,6 @@
       <image:loc>https://velocewear.shop/products/uniform/rajasthan-royals-1.webp</image:loc>
       <image:title>Rajasthan Royals Home Kit</image:title>
       <image:caption>Rajasthan Royals Home Kit — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/bayern-munich-men-authentic-long-sleeved-jersey-home-2627</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/bayern-munich-men-authentic-long-sleeved-jersey-home-2627" />
-    <lastmod>2026-07-29</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/ronaldo-version-real-madrid-away-11-12-kit</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/ronaldo-version-real-madrid-away-11-12-kit" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/ronaldo-version-real-madrid-away-11-12-kit-0.webp</image:loc>
-      <image:title>Ronaldo Version - Real Madrid Away 11-12 Kit</image:title>
-      <image:caption>Ronaldo Version - Real Madrid Away 11-12 Kit — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/ronaldo-version-real-madrid-away-11-12-kit-1.webp</image:loc>
-      <image:title>Ronaldo Version - Real Madrid Away 11-12 Kit</image:title>
-      <image:caption>Ronaldo Version - Real Madrid Away 11-12 Kit — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/bayern-munich-men-authentic-long-sleeve-jersey-away-2627</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/bayern-munich-men-authentic-long-sleeve-jersey-away-2627" />
-    <lastmod>2026-07-29</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/arsenal-adidas-2627-authentic-away-long-sleeved-shirt</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/arsenal-adidas-2627-authentic-away-long-sleeved-shirt" />
-    <lastmod>2026-07-29</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/arsenal-adidas-26-27-authentic-away-long-sleeved-shirt-0.webp</image:loc>
-      <image:title>Arsenal 26/27 Away Long Sleeved Shirt</image:title>
-      <image:caption>Arsenal 26/27 Away Long Sleeved Shirt — Arsenal FC match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/arsenal-adidas-26-27-authentic-away-long-sleeved-shirt-1.webp</image:loc>
-      <image:title>Arsenal 26/27 Away Long Sleeved Shirt</image:title>
-      <image:caption>Arsenal 26/27 Away Long Sleeved Shirt — Arsenal FC match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/germany-home-1990-retro</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/germany-home-1990-retro" />
-    <lastmod>2026-07-23</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/germany-home-1990-retro-0.webp</image:loc>
-      <image:title>Germany Home 1990 Retro</image:title>
-      <image:caption>Germany Home 1990 Retro — Germany match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/germany-home-1990-retro-1.webp</image:loc>
-      <image:title>Germany Home 1990 Retro</image:title>
-      <image:caption>Germany Home 1990 Retro — Germany match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/cricket/indian-cricket-jersey-t20-jersey</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/indian-cricket-jersey-t20-jersey" />
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/indian-cricket-jersey-t20-jersey-0.webp</image:loc>
-      <image:title>Indian Cricket Jersey - T20 Jersey</image:title>
-      <image:caption>Indian Cricket Jersey - T20 Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -2026,23 +2599,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/football/manchester-city-home-player-version-2526</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/manchester-city-home-player-version-2526" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/manchester-city-home-player-version-25-26-0.webp</image:loc>
-      <image:title>Manchester City Home Player Version 25/26</image:title>
-      <image:caption>Manchester City Home Player Version 25/26 — Manchester City match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/manchester-city-home-player-version-25-26-1.webp</image:loc>
-      <image:title>Manchester City Home Player Version 25/26</image:title>
-      <image:caption>Manchester City Home Player Version 25/26 — Manchester City match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
     <loc>https://velocewear.shop/worldcup/kane-version-england-home-jersey-2627</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/kane-version-england-home-jersey-2627" />
     <lastmod>2026-07-28</lastmod>
@@ -2074,23 +2630,6 @@
       <image:loc>https://velocewear.shop/products/uniform/netherlands-home-player-version-26-27-1.webp</image:loc>
       <image:title>Netherlands Home Player Version 26/27</image:title>
       <image:caption>Netherlands Home Player Version 26/27 — Netherlands match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/manchester-city-away-player-version-2526</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/manchester-city-away-player-version-2526" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/manchester-city-away-player-version-25-26-0.webp</image:loc>
-      <image:title>Manchester City Away Player Version 25/26</image:title>
-      <image:caption>Manchester City Away Player Version 25/26 — Manchester City match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/manchester-city-away-player-version-25-26-1.webp</image:loc>
-      <image:title>Manchester City Away Player Version 25/26</image:title>
-      <image:caption>Manchester City Away Player Version 25/26 — Manchester City match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -2145,40 +2684,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/cricket/puma-x-rcb-2026-mens-official-match-jersey-green</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/puma-x-rcb-2026-mens-official-match-jersey-green" />
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/puma-x-rcb-2026-men-s-official-match-jersey-green-0.webp</image:loc>
-      <image:title>RCB 2026 Men&apos;s Match Jersey Green</image:title>
-      <image:caption>RCB 2026 Men&apos;s Match Jersey Green — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/puma-x-rcb-2026-men-s-official-match-jersey-green-1.webp</image:loc>
-      <image:title>RCB 2026 Men&apos;s Match Jersey Green</image:title>
-      <image:caption>RCB 2026 Men&apos;s Match Jersey Green — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/aston-villa-home-player-version-26-27</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/aston-villa-home-player-version-26-27" />
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/aston-villa-home-player-version-26-27-0.webp</image:loc>
-      <image:title>Aston Villa Home Player Version 26/27</image:title>
-      <image:caption>Aston Villa Home Player Version 26/27 — Aston Villa match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/aston-villa-home-player-version-26-27-1.webp</image:loc>
-      <image:title>Aston Villa Home Player Version 26/27</image:title>
-      <image:caption>Aston Villa Home Player Version 26/27 — Aston Villa match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
     <loc>https://velocewear.shop/football/manchester-city-third-player-version-2526</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/manchester-city-third-player-version-2526" />
     <lastmod>2026-07-22</lastmod>
@@ -2230,23 +2735,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/football/al-nassr-third-player-version-26-27</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/al-nassr-third-player-version-26-27" />
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/al-nassr-third-player-version-26-27-0.webp</image:loc>
-      <image:title>Al Nassr Third Player Version 26/27</image:title>
-      <image:caption>Al Nassr Third Player Version 26/27 — Al-Nassr match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/al-nassr-third-player-version-26-27-1.webp</image:loc>
-      <image:title>Al Nassr Third Player Version 26/27</image:title>
-      <image:caption>Al Nassr Third Player Version 26/27 — Al-Nassr match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
     <loc>https://velocewear.shop/football/belgium-away-player-version-2425</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/belgium-away-player-version-2425" />
     <lastmod>2026-07-28</lastmod>
@@ -2261,57 +2749,6 @@
       <image:loc>https://velocewear.shop/products/uniform/belgium-away-player-version-24-25-1.webp</image:loc>
       <image:title>Belgium Away Player Version 24/25</image:title>
       <image:caption>Belgium Away Player Version 24/25 — Belgium match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/cricket/puma-x-dc-2026-mens-fan-jersey</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/puma-x-dc-2026-mens-fan-jersey" />
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/puma-x-dc-2026-men-s-fan-jersey-0.webp</image:loc>
-      <image:title>DC 2026 Men&apos;s Fan Jersey</image:title>
-      <image:caption>DC 2026 Men&apos;s Fan Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/puma-x-dc-2026-men-s-fan-jersey-1.webp</image:loc>
-      <image:title>DC 2026 Men&apos;s Fan Jersey</image:title>
-      <image:caption>DC 2026 Men&apos;s Fan Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/cricket/puma-x-rcb-2026-mens-relaxed-fit-shirt</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/puma-x-rcb-2026-mens-relaxed-fit-shirt" />
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/puma-x-rcb-2026-men-s-relaxed-fit-shirt-0.webp</image:loc>
-      <image:title>RCB 2026 Men&apos;s Relaxed Fit Shirt</image:title>
-      <image:caption>RCB 2026 Men&apos;s Relaxed Fit Shirt — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/puma-x-rcb-2026-men-s-relaxed-fit-shirt-1.webp</image:loc>
-      <image:title>RCB 2026 Men&apos;s Relaxed Fit Shirt</image:title>
-      <image:caption>RCB 2026 Men&apos;s Relaxed Fit Shirt — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/cricket/puma-x-rcb-2026-mens-jb02-replica-jersey</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/puma-x-rcb-2026-mens-jb02-replica-jersey" />
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/puma-x-rcb-2026-men-s-jb02-replica-jersey-0.webp</image:loc>
-      <image:title>RCB 2026 Men&apos;s JB02 Jersey</image:title>
-      <image:caption>RCB 2026 Men&apos;s JB02 Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/puma-x-rcb-2026-men-s-jb02-replica-jersey-1.webp</image:loc>
-      <image:title>RCB 2026 Men&apos;s JB02 Jersey</image:title>
-      <image:caption>RCB 2026 Men&apos;s JB02 Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -2366,57 +2803,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/cricket/puma-x-dc-2026-mens-replica-jersey</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/puma-x-dc-2026-mens-replica-jersey" />
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/puma-x-dc-2026-men-s-replica-jersey-0.webp</image:loc>
-      <image:title>DC 2026 Men&apos;s Jersey</image:title>
-      <image:caption>DC 2026 Men&apos;s Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/puma-x-dc-2026-men-s-replica-jersey-1.webp</image:loc>
-      <image:title>DC 2026 Men&apos;s Jersey</image:title>
-      <image:caption>DC 2026 Men&apos;s Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/al-nassr-home-player-version-26-27</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/al-nassr-home-player-version-26-27" />
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/al-nassr-home-player-version-26-27-0.webp</image:loc>
-      <image:title>Al Nassr Home Player Version 26/27</image:title>
-      <image:caption>Al Nassr Home Player Version 26/27 — Al-Nassr match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/al-nassr-home-player-version-26-27-1.webp</image:loc>
-      <image:title>Al Nassr Home Player Version 26/27</image:title>
-      <image:caption>Al Nassr Home Player Version 26/27 — Al-Nassr match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/manchester-city-home-player-version-2425</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/manchester-city-home-player-version-2425" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/manchester-city-home-player-version-24-25-0.webp</image:loc>
-      <image:title>Manchester City Home Player Version 24/25</image:title>
-      <image:caption>Manchester City Home Player Version 24/25 — Manchester City match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/manchester-city-home-player-version-24-25-1.webp</image:loc>
-      <image:title>Manchester City Home Player Version 24/25</image:title>
-      <image:caption>Manchester City Home Player Version 24/25 — Manchester City match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
     <loc>https://velocewear.shop/cricket/mumbai-indians-home-kit-2026</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/mumbai-indians-home-kit-2026" />
     <lastmod>2026-07-28</lastmod>
@@ -2431,23 +2817,6 @@
       <image:loc>https://velocewear.shop/products/uniform/mumbai-indians-home-kit-2026-1.webp</image:loc>
       <image:title>Mumbai Indians Home Kit 2026</image:title>
       <image:caption>Mumbai Indians Home Kit 2026 — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/al-nassr-away-player-version-26-27</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/al-nassr-away-player-version-26-27" />
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/al-nassr-away-player-version-26-27-0.webp</image:loc>
-      <image:title>Al Nassr Away Player Version 26/27</image:title>
-      <image:caption>Al Nassr Away Player Version 26/27 — Al-Nassr match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/al-nassr-away-player-version-26-27-1.webp</image:loc>
-      <image:title>Al Nassr Away Player Version 26/27</image:title>
-      <image:caption>Al Nassr Away Player Version 26/27 — Al-Nassr match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -2482,40 +2851,6 @@
       <image:loc>https://velocewear.shop/products/uniform/italy-away-player-version-24-25-1.webp</image:loc>
       <image:title>Italy Away Player Version 24/25</image:title>
       <image:caption>Italy Away Player Version 24/25 — Italy match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/cricket/delhi-capitals-official-fan-jersey</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/delhi-capitals-official-fan-jersey" />
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/delhi-capitals-official-fan-jersey-0.webp</image:loc>
-      <image:title>DELHI CAPITALS FAN Jersey</image:title>
-      <image:caption>DELHI CAPITALS FAN Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/delhi-capitals-official-fan-jersey-1.webp</image:loc>
-      <image:title>DELHI CAPITALS FAN Jersey</image:title>
-      <image:caption>DELHI CAPITALS FAN Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/cricket/india-t20-home-kit-2021</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/india-t20-home-kit-2021" />
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/india-t20-home-kit-2021-0.webp</image:loc>
-      <image:title>India T20 Home Kit 2021</image:title>
-      <image:caption>India T20 Home Kit 2021 — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/india-t20-home-kit-2021-1.webp</image:loc>
-      <image:title>India T20 Home Kit 2021</image:title>
-      <image:caption>India T20 Home Kit 2021 — match-grade cricket jersey at Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -2638,57 +2973,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/football/netherland-home-player-version-2425</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/netherland-home-player-version-2425" />
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/netherland-home-player-version-24-25-0.webp</image:loc>
-      <image:title>Netherland Home Player Version 24/25</image:title>
-      <image:caption>Netherland Home Player Version 24/25 — Netherlands match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/netherland-home-player-version-24-25-1.webp</image:loc>
-      <image:title>Netherland Home Player Version 24/25</image:title>
-      <image:caption>Netherland Home Player Version 24/25 — Netherlands match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/netherland-away-player-version-2425</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/netherland-away-player-version-2425" />
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/netherland-away-player-version-24-25-0.webp</image:loc>
-      <image:title>Netherland Away Player Version 24/25</image:title>
-      <image:caption>Netherland Away Player Version 24/25 — Netherlands match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/netherland-away-player-version-24-25-1.webp</image:loc>
-      <image:title>Netherland Away Player Version 24/25</image:title>
-      <image:caption>Netherland Away Player Version 24/25 — Netherlands match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/manchester-united-away-player-version-2425</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/manchester-united-away-player-version-2425" />
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/manchester-united-away-player-version-24-25-0.webp</image:loc>
-      <image:title>Manchester United Away Player Version 24/25</image:title>
-      <image:caption>Manchester United Away Player Version 24/25 — Manchester United match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/manchester-united-away-player-version-24-25-1.webp</image:loc>
-      <image:title>Manchester United Away Player Version 24/25</image:title>
-      <image:caption>Manchester United Away Player Version 24/25 — Manchester United match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
     <loc>https://velocewear.shop/football/manchester-united-third-player-version-2425</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/manchester-united-third-player-version-2425" />
     <lastmod>2026-07-28</lastmod>
@@ -2720,40 +3004,6 @@
       <image:loc>https://velocewear.shop/products/uniform/ac-milan-home-player-version-25-26-1.webp</image:loc>
       <image:title>Ac Milan Home Player Version 25/26</image:title>
       <image:caption>Ac Milan Home Player Version 25/26 — AC Milan match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/lamine-yamal-version-fc-barcelona-home-jersey-26-27</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/lamine-yamal-version-fc-barcelona-home-jersey-26-27" />
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/lamine-yamal-version-fc-barcelona-home-jersey-26-27-0.webp</image:loc>
-      <image:title>Lamine Yamal Version - FC. Barcelona Home Jersey 26/27</image:title>
-      <image:caption>Lamine Yamal Version - FC. Barcelona Home Jersey 26/27 — FC Barcelona match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/lamine-yamal-version-fc-barcelona-home-jersey-26-27-1.webp</image:loc>
-      <image:title>Lamine Yamal Version - FC. Barcelona Home Jersey 26/27</image:title>
-      <image:caption>Lamine Yamal Version - FC. Barcelona Home Jersey 26/27 — FC Barcelona match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/mbapp-version-real-madrid-home-jersey-26-27</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/mbapp-version-real-madrid-home-jersey-26-27" />
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/mbapp-version-real-madrid-home-jersey-26-27-0.webp</image:loc>
-      <image:title>Mbappé Version - Real Madrid Home Jersey 26/27</image:title>
-      <image:caption>Mbappé Version - Real Madrid Home Jersey 26/27 — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/mbapp-version-real-madrid-home-jersey-26-27-1.webp</image:loc>
-      <image:title>Mbappé Version - Real Madrid Home Jersey 26/27</image:title>
-      <image:caption>Mbappé Version - Real Madrid Home Jersey 26/27 — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -2842,23 +3092,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/football/mbapp-version-real-madrid-third-jersey-26-27</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/mbapp-version-real-madrid-third-jersey-26-27" />
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/mbapp-version-real-madrid-third-jersey-26-27-0.webp</image:loc>
-      <image:title>Mbappé Version - Real Madrid Third Jersey 26/27</image:title>
-      <image:caption>Mbappé Version - Real Madrid Third Jersey 26/27 — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/mbapp-version-real-madrid-third-jersey-26-27-1.webp</image:loc>
-      <image:title>Mbappé Version - Real Madrid Third Jersey 26/27</image:title>
-      <image:caption>Mbappé Version - Real Madrid Third Jersey 26/27 — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
     <loc>https://velocewear.shop/football/juventus-home-player-version-2526</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/juventus-home-player-version-2526" />
     <lastmod>2026-07-22</lastmod>
@@ -2924,23 +3157,6 @@
       <image:loc>https://velocewear.shop/products/uniform/inter-milan-home-player-version-24-25-1.webp</image:loc>
       <image:title>Inter Milan Home Player Version 24/25</image:title>
       <image:caption>Inter Milan Home Player Version 24/25 — Inter Milan match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/manchester-united-home-kit-full-sleeves</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/manchester-united-home-kit-full-sleeves" />
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/manchester-united-home-kit-full-sleeves-0.webp</image:loc>
-      <image:title>Manchester United Home Kit (Full Sleeves)</image:title>
-      <image:caption>Manchester United Home Kit (Full Sleeves) — Manchester United match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/manchester-united-home-kit-full-sleeves-1.webp</image:loc>
-      <image:title>Manchester United Home Kit (Full Sleeves)</image:title>
-      <image:caption>Manchester United Home Kit (Full Sleeves) — Manchester United match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -3029,23 +3245,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/football/juventus-third-player-version-26-27</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/juventus-third-player-version-26-27" />
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/juventus-third-player-version-26-27-0.webp</image:loc>
-      <image:title>Juventus Third Player Version 26/27</image:title>
-      <image:caption>Juventus Third Player Version 26/27 — Juventus match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/juventus-third-player-version-26-27-1.webp</image:loc>
-      <image:title>Juventus Third Player Version 26/27</image:title>
-      <image:caption>Juventus Third Player Version 26/27 — Juventus match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
     <loc>https://velocewear.shop/worldcup/alvarez-version-argentina-home-jersey-2627</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/alvarez-version-argentina-home-jersey-2627" />
     <lastmod>2026-07-22</lastmod>
@@ -3077,23 +3276,6 @@
       <image:loc>https://velocewear.shop/products/uniform/liverpool-home-player-version-24-25-1.webp</image:loc>
       <image:title>Liverpool Home Player Version 24/25</image:title>
       <image:caption>Liverpool Home Player Version 24/25 — Liverpool FC match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/cricket/puma-x-rcb-2026-mens-stylized-jacket</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/puma-x-rcb-2026-mens-stylized-jacket" />
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/puma-x-rcb-2026-men-s-stylized-jacket-0.webp</image:loc>
-      <image:title>RCB 2026 Men&apos;s Stylized Jacket</image:title>
-      <image:caption>RCB 2026 Men&apos;s Stylized Jacket — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/puma-x-rcb-2026-men-s-stylized-jacket-1.webp</image:loc>
-      <image:title>RCB 2026 Men&apos;s Stylized Jacket</image:title>
-      <image:caption>RCB 2026 Men&apos;s Stylized Jacket — match-grade cricket jersey at Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -3342,23 +3524,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/football/juventus-away-player-version-2425</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/juventus-away-player-version-2425" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/juventus-away-player-version-24-25-0.webp</image:loc>
-      <image:title>Juventus Away Player Version 24/25</image:title>
-      <image:caption>Juventus Away Player Version 24/25 — Juventus match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/juventus-away-player-version-24-25-1.webp</image:loc>
-      <image:title>Juventus Away Player Version 24/25</image:title>
-      <image:caption>Juventus Away Player Version 24/25 — Juventus match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
     <loc>https://velocewear.shop/football/real-madrid-mens-third-authentic-jersey-pink-2627</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/real-madrid-mens-third-authentic-jersey-pink-2627" />
     <lastmod>2026-08-22</lastmod>
@@ -3390,18 +3555,6 @@
       <image:loc>https://velocewear.shop/products/uniform/a-c-milan-home-26-27-master-version-1.webp</image:loc>
       <image:title>A.C. Milan Home 26/27 Master Version</image:title>
       <image:caption>A.C. Milan Home 26/27 Master Version — AC Milan match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/chelsea-home-2012-full-sleeves</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/chelsea-home-2012-full-sleeves" />
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/chelsea-home-2012-full-sleeves-0.webp</image:loc>
-      <image:title>Chelsea Home 2012 (Full Sleeves)</image:title>
-      <image:caption>Chelsea Home 2012 (Full Sleeves) — Chelsea FC match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -3439,23 +3592,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/football/real-madrid-mens-home-authentic-long-sleeve-jersey-2627-white</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/real-madrid-mens-home-authentic-long-sleeve-jersey-2627-white" />
-    <lastmod>2026-07-29</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/real-madrid-mens-home-authentic-long-sleeve-jersey-26-27-white-0.webp</image:loc>
-      <image:title>Real Madrid Mens Home Long Sleeve Jersey 26/27 White</image:title>
-      <image:caption>Real Madrid Mens Home Long Sleeve Jersey 26/27 White — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/real-madrid-mens-home-authentic-long-sleeve-jersey-26-27-white-1.webp</image:loc>
-      <image:title>Real Madrid Mens Home Long Sleeve Jersey 26/27 White</image:title>
-      <image:caption>Real Madrid Mens Home Long Sleeve Jersey 26/27 White — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
     <loc>https://velocewear.shop/football/argentina-home-2006-retro</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/argentina-home-2006-retro" />
     <lastmod>2026-07-22</lastmod>
@@ -3470,23 +3606,6 @@
       <image:loc>https://velocewear.shop/products/uniform/argentina-home-2006-retro-1.webp</image:loc>
       <image:title>Argentina Home 2006 Retro</image:title>
       <image:caption>Argentina Home 2006 Retro — Argentina match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/portugal-away-player-version-2526</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/portugal-away-player-version-2526" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/portugal-away-player-version-25-26-0.webp</image:loc>
-      <image:title>Portugal Away Player Version 25/26</image:title>
-      <image:caption>Portugal Away Player Version 25/26 — Portugal match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/portugal-away-player-version-25-26-1.webp</image:loc>
-      <image:title>Portugal Away Player Version 25/26</image:title>
-      <image:caption>Portugal Away Player Version 25/26 — Portugal match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -3521,23 +3640,6 @@
       <image:loc>https://velocewear.shop/products/uniform/fc-barcelona-third-player-version-26-27-1.webp</image:loc>
       <image:title>FC Barcelona Third Player Version 26/27</image:title>
       <image:caption>FC Barcelona Third Player Version 26/27 — FC Barcelona match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/arsenal-adidas-2627-home-long-sleeved-shirt</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/arsenal-adidas-2627-home-long-sleeved-shirt" />
-    <lastmod>2026-07-29</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/arsenal-adidas-26-27-home-long-sleeved-shirt-0.webp</image:loc>
-      <image:title>Arsenal 26/27 Home Long Sleeved Shirt</image:title>
-      <image:caption>Arsenal 26/27 Home Long Sleeved Shirt — Arsenal FC match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/arsenal-adidas-26-27-home-long-sleeved-shirt-1.webp</image:loc>
-      <image:title>Arsenal 26/27 Home Long Sleeved Shirt</image:title>
-      <image:caption>Arsenal 26/27 Home Long Sleeved Shirt — Arsenal FC match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -3592,57 +3694,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://velocewear.shop/football/argentina-away-player-version-2425</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/argentina-away-player-version-2425" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/argentina-away-player-version-24-25-0.webp</image:loc>
-      <image:title>Argentina Away Player Version 24/25</image:title>
-      <image:caption>Argentina Away Player Version 24/25 — Argentina match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/argentina-away-player-version-24-25-1.webp</image:loc>
-      <image:title>Argentina Away Player Version 24/25</image:title>
-      <image:caption>Argentina Away Player Version 24/25 — Argentina match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/manchester-united-away-player-version-2627</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/manchester-united-away-player-version-2627" />
-    <lastmod>2026-08-25</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/manchester-united-away-player-version-26-27-0.webp</image:loc>
-      <image:title>Manchester United Away Player Version 26/27</image:title>
-      <image:caption>Manchester United Away Player Version 26/27 — Manchester United match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/manchester-united-away-player-version-26-27-1.webp</image:loc>
-      <image:title>Manchester United Away Player Version 26/27</image:title>
-      <image:caption>Manchester United Away Player Version 26/27 — Manchester United match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/liverpool-away-2627-master-version</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/liverpool-away-2627-master-version" />
-    <lastmod>2026-08-25</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/liverpool-away-26-27-master-version-0.webp</image:loc>
-      <image:title>Liverpool Away 26/27 Master Version</image:title>
-      <image:caption>Liverpool Away 26/27 Master Version — Liverpool FC match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/liverpool-away-26-27-master-version-1.webp</image:loc>
-      <image:title>Liverpool Away 26/27 Master Version</image:title>
-      <image:caption>Liverpool Away 26/27 Master Version — Liverpool FC match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
     <loc>https://velocewear.shop/football/arsenal-third-2627-master-version</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/arsenal-third-2627-master-version" />
     <lastmod>2026-08-25</lastmod>
@@ -3657,23 +3708,6 @@
       <image:loc>https://velocewear.shop/products/uniform/arsenal-third-26-27-master-version-1.webp</image:loc>
       <image:title>Arsenal Third 26/27 Master Version</image:title>
       <image:caption>Arsenal Third 26/27 Master Version — Arsenal FC match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/cricket/rcb-2026-mens-virat18-jersey</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/rcb-2026-mens-virat18-jersey" />
-    <lastmod>2026-07-28</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/puma-x-rcb-2026-men-s-vk18-official-jersey-0.webp</image:loc>
-      <image:title>RCB 2026 Men&apos;s Virat18 Jersey</image:title>
-      <image:caption>RCB 2026 Men&apos;s Virat18 Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/puma-x-rcb-2026-men-s-vk18-official-jersey-1.webp</image:loc>
-      <image:title>RCB 2026 Men&apos;s Virat18 Jersey</image:title>
-      <image:caption>RCB 2026 Men&apos;s Virat18 Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -3788,108 +3822,6 @@
       <image:loc>https://velocewear.shop/products/uniform/fc-barcelona-third-player-version-24-25-1.webp</image:loc>
       <image:title>FC Barcelona Third 24/25</image:title>
       <image:caption>FC Barcelona Third 24/25 — FC Barcelona match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/worldcup/argentina-away-player-version-2627</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/argentina-away-player-version-2627" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/argentina-away-player-version-26-27-0.webp</image:loc>
-      <image:title>Argentina Away Player Version 26/27</image:title>
-      <image:caption>Argentina Away Player Version 26/27 — Argentina match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/argentina-away-player-version-26-27-1.webp</image:loc>
-      <image:title>Argentina Away Player Version 26/27</image:title>
-      <image:caption>Argentina Away Player Version 26/27 — Argentina match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/portugal-black-special-wc-2026-full-sleeves</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/portugal-black-special-wc-2026-full-sleeves" />
-    <lastmod>2026-07-22</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/portugal-black-special-wc-2026-full-sleeves-0.webp</image:loc>
-      <image:title>Portugal Black Special WC 2026 (Full Sleeves)</image:title>
-      <image:caption>Portugal Black Special WC 2026 (Full Sleeves) — Portugal match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/portugal-black-special-wc-2026-full-sleeves-1.webp</image:loc>
-      <image:title>Portugal Black Special WC 2026 (Full Sleeves)</image:title>
-      <image:caption>Portugal Black Special WC 2026 (Full Sleeves) — Portugal match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/worldcup/germany-home-wc-2026-full-sleeves</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/worldcup/germany-home-wc-2026-full-sleeves" />
-    <lastmod>2026-07-23</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/germany-home-wc-2026-full-sleeves-0.webp</image:loc>
-      <image:title>Germany Home WC 2026 (Full Sleeves)</image:title>
-      <image:caption>Germany Home WC 2026 (Full Sleeves) — Germany match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/germany-home-wc-2026-full-sleeves-1.webp</image:loc>
-      <image:title>Germany Home WC 2026 (Full Sleeves)</image:title>
-      <image:caption>Germany Home WC 2026 (Full Sleeves) — Germany match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/real-madrid-mens-away-authentic-jersey-long-sleeve-green-2627</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/real-madrid-mens-away-authentic-jersey-long-sleeve-green-2627" />
-    <lastmod>2026-07-29</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/real-madrid-mens-away-authentic-jersey-long-sleeve-green-26-27-0.webp</image:loc>
-      <image:title>Real Madrid Mens Away Jersey Long Sleeve Green 26/27</image:title>
-      <image:caption>Real Madrid Mens Away Jersey Long Sleeve Green 26/27 — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/real-madrid-mens-away-authentic-jersey-long-sleeve-green-26-27-1.webp</image:loc>
-      <image:title>Real Madrid Mens Away Jersey Long Sleeve Green 26/27</image:title>
-      <image:caption>Real Madrid Mens Away Jersey Long Sleeve Green 26/27 — Real Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/football/psg-nike-home-stadium-long-sleeve-shirt-2627</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/psg-nike-home-stadium-long-sleeve-shirt-2627" />
-    <lastmod>2026-07-29</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/psg-nike-home-stadium-long-sleeve-shirt-26-27-0.webp</image:loc>
-      <image:title>PSG Home Stadium Long Sleeve Shirt 26/27</image:title>
-      <image:caption>PSG Home Stadium Long Sleeve Shirt 26/27 — Paris Saint-Germain match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/psg-nike-home-stadium-long-sleeve-shirt-26-27-1.webp</image:loc>
-      <image:title>PSG Home Stadium Long Sleeve Shirt 26/27</image:title>
-      <image:caption>PSG Home Stadium Long Sleeve Shirt 26/27 — Paris Saint-Germain match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://velocewear.shop/cricket/lsg-jersey-2026-golden-stripes</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/lsg-jersey-2026-golden-stripes" />
-    <lastmod>2026-10-13</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/lsg-jersey-2026-golden-stripes-0.webp</image:loc>
-      <image:title>LSG Jersey 2026 – Golden Stripes</image:title>
-      <image:caption>LSG Jersey 2026 – Golden Stripes — match-grade cricket jersey at Veloce Wear.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://velocewear.shop/products/uniform/lsg-jersey-2026-golden-stripes-1.webp</image:loc>
-      <image:title>LSG Jersey 2026 – Golden Stripes</image:title>
-      <image:caption>LSG Jersey 2026 – Golden Stripes — match-grade cricket jersey at Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
@@ -4111,6 +4043,74 @@
       <image:loc>https://velocewear.shop/products/uniform/sanju-samson-csk-match-jersey-1.webp</image:loc>
       <image:title>Sanju Samson - CSK Match Jersey</image:title>
       <image:caption>Sanju Samson - CSK Match Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/atletico-madrid-home-player-version-2425</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/atletico-madrid-home-player-version-2425" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/atl-tico-madrid-home-player-version-24-25-0.webp</image:loc>
+      <image:title>Atlético Madrid Home Player Version 24/25</image:title>
+      <image:caption>Atlético Madrid Home Player Version 24/25 — Atletico Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/atl-tico-madrid-home-player-version-24-25-1.webp</image:loc>
+      <image:title>Atlético Madrid Home Player Version 24/25</image:title>
+      <image:caption>Atlético Madrid Home Player Version 24/25 — Atletico Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/football/atletico-madrid-away-player-version-2425</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/football/atletico-madrid-away-player-version-2425" />
+    <lastmod>2026-07-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/atl-tico-madrid-away-player-version-24-25-0.webp</image:loc>
+      <image:title>Atlético Madrid Away Player Version 24/25</image:title>
+      <image:caption>Atlético Madrid Away Player Version 24/25 — Atletico Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/atl-tico-madrid-away-player-version-24-25-1.webp</image:loc>
+      <image:title>Atlético Madrid Away Player Version 24/25</image:title>
+      <image:caption>Atlético Madrid Away Player Version 24/25 — Atletico Madrid match-grade football jersey shipped worldwide by Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/cricket/puma-x-rcb-2026-mens-jb02-replica-jersey</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/puma-x-rcb-2026-mens-jb02-replica-jersey" />
+    <lastmod>2026-07-28</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/puma-x-rcb-2026-men-s-jb02-replica-jersey-0.webp</image:loc>
+      <image:title>RCB 2026 Men&apos;s JB02 Jersey</image:title>
+      <image:caption>RCB 2026 Men&apos;s JB02 Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/puma-x-rcb-2026-men-s-jb02-replica-jersey-1.webp</image:loc>
+      <image:title>RCB 2026 Men&apos;s JB02 Jersey</image:title>
+      <image:caption>RCB 2026 Men&apos;s JB02 Jersey — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/cricket/lsg-jersey-2026-golden-stripes</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/cricket/lsg-jersey-2026-golden-stripes" />
+    <lastmod>2026-10-13</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/lsg-jersey-2026-golden-stripes-0.webp</image:loc>
+      <image:title>LSG Jersey 2026 – Golden Stripes</image:title>
+      <image:caption>LSG Jersey 2026 – Golden Stripes — match-grade cricket jersey at Veloce Wear.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://velocewear.shop/products/uniform/lsg-jersey-2026-golden-stripes-1.webp</image:loc>
+      <image:title>LSG Jersey 2026 – Golden Stripes</image:title>
+      <image:caption>LSG Jersey 2026 – Golden Stripes — match-grade cricket jersey at Veloce Wear.</image:caption>
     </image:image>
   </url>
   <url>
