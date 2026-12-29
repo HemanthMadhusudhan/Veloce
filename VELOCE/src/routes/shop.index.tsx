@@ -26,7 +26,7 @@ export const Route = createFileRoute("/shop/")({
         <h2>Explore Football, World Cup, Retro &amp; Cricket Jerseys</h2>
         <p>
           Shop our complete match-grade jersey catalog starting from ₹799 with free express shipping and COD across India.
-          Jump straight into <a href="/under-699">jerseys under ₹699</a>, <a href="/new-kits">26/27 new season drops</a>,{" "}
+          Jump straight into <a href="/under-799">jerseys under ₹799</a>, <a href="/under-899">under ₹899</a>, <a href="/under-1399">under ₹1,399</a>, <a href="/new-kits">26/27 new season drops</a>,{" "}
           <a href="/player-version">player version kits</a>, <a href="/customised">custom printing</a>, or browse all{" "}
           <a href="/teams">club &amp; country collections</a>.
         </p>

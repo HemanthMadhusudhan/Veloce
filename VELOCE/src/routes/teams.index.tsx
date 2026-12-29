@@ -97,8 +97,14 @@ function TeamsIndexPage() {
               cricket teams — with free express shipping across India and easy 4-day exchanges.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
-              <Link to="/under-699" className="border border-[#151919] bg-[#151919] text-[#eceae7] px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider">
-                Under ₹699 Deals
+              <Link to="/under-799" className="border border-[#151919] bg-[#151919] text-[#eceae7] px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider">
+                Under ₹799
+              </Link>
+              <Link to="/under-899" className="border border-[#151919]/30 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider hover:border-[#151919]">
+                Under ₹899
+              </Link>
+              <Link to="/under-1399" className="border border-[#151919]/30 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider hover:border-[#151919]">
+                Under ₹1,399
               </Link>
               <Link to="/new-kits" className="border border-[#151919]/30 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider hover:border-[#151919]">
                 26/27 Season Kits

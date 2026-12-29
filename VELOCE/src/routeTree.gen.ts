@@ -10,7 +10,10 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WishlistRouteImport } from './routes/wishlist'
+import { Route as Under899RouteImport } from './routes/under-899'
+import { Route as Under799RouteImport } from './routes/under-799'
 import { Route as Under699RouteImport } from './routes/under-699'
+import { Route as Under1399RouteImport } from './routes/under-1399'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -44,9 +47,24 @@ const WishlistRoute = WishlistRouteImport.update({
   path: '/wishlist',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Under899Route = Under899RouteImport.update({
+  id: '/under-899',
+  path: '/under-899',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Under799Route = Under799RouteImport.update({
+  id: '/under-799',
+  path: '/under-799',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Under699Route = Under699RouteImport.update({
   id: '/under-699',
   path: '/under-699',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Under1399Route = Under1399RouteImport.update({
+  id: '/under-1399',
+  path: '/under-1399',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShopRoute = ShopRouteImport.update({
@@ -197,7 +215,10 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/shop': typeof ShopRouteWithChildren
+  '/under-1399': typeof Under1399Route
   '/under-699': typeof Under699Route
+  '/under-799': typeof Under799Route
+  '/under-899': typeof Under899Route
   '/wishlist': typeof WishlistRoute
   '/$category/$slug': typeof CategorySlugRoute
   '/auth/callback': typeof AuthCallbackRoute
@@ -227,7 +248,10 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/under-1399': typeof Under1399Route
   '/under-699': typeof Under699Route
+  '/under-799': typeof Under799Route
+  '/under-899': typeof Under899Route
   '/wishlist': typeof WishlistRoute
   '/$category/$slug': typeof CategorySlugRoute
   '/auth/callback': typeof AuthCallbackRoute
@@ -259,7 +283,10 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/shop': typeof ShopRouteWithChildren
+  '/under-1399': typeof Under1399Route
   '/under-699': typeof Under699Route
+  '/under-799': typeof Under799Route
+  '/under-899': typeof Under899Route
   '/wishlist': typeof WishlistRoute
   '/$category/$slug': typeof CategorySlugRoute
   '/auth/callback': typeof AuthCallbackRoute
@@ -292,7 +319,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/search'
     | '/shop'
+    | '/under-1399'
     | '/under-699'
+    | '/under-799'
+    | '/under-899'
     | '/wishlist'
     | '/$category/$slug'
     | '/auth/callback'
@@ -322,7 +352,10 @@ export interface FileRouteTypes {
     | '/profile'
     | '/reset-password'
     | '/search'
+    | '/under-1399'
     | '/under-699'
+    | '/under-799'
+    | '/under-899'
     | '/wishlist'
     | '/$category/$slug'
     | '/auth/callback'
@@ -353,7 +386,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/search'
     | '/shop'
+    | '/under-1399'
     | '/under-699'
+    | '/under-799'
+    | '/under-899'
     | '/wishlist'
     | '/$category/$slug'
     | '/auth/callback'
@@ -385,7 +421,10 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SearchRoute: typeof SearchRoute
   ShopRoute: typeof ShopRouteWithChildren
+  Under1399Route: typeof Under1399Route
   Under699Route: typeof Under699Route
+  Under799Route: typeof Under799Route
+  Under899Route: typeof Under899Route
   WishlistRoute: typeof WishlistRoute
   CategorySlugRoute: typeof CategorySlugRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
@@ -406,11 +445,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WishlistRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/under-899': {
+      id: '/under-899'
+      path: '/under-899'
+      fullPath: '/under-899'
+      preLoaderRoute: typeof Under899RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/under-799': {
+      id: '/under-799'
+      path: '/under-799'
+      fullPath: '/under-799'
+      preLoaderRoute: typeof Under799RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/under-699': {
       id: '/under-699'
       path: '/under-699'
       fullPath: '/under-699'
       preLoaderRoute: typeof Under699RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/under-1399': {
+      id: '/under-1399'
+      path: '/under-1399'
+      fullPath: '/under-1399'
+      preLoaderRoute: typeof Under1399RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shop': {
@@ -641,7 +701,10 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SearchRoute: SearchRoute,
   ShopRoute: ShopRouteWithChildren,
+  Under1399Route: Under1399Route,
   Under699Route: Under699Route,
+  Under799Route: Under799Route,
+  Under899Route: Under899Route,
   WishlistRoute: WishlistRoute,
   CategorySlugRoute: CategorySlugRoute,
   AuthCallbackRoute: AuthCallbackRoute,

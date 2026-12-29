@@ -176,10 +176,22 @@ function TeamCollectionPage() {
                 </Link>
               ))}
               <Link
-                to="/under-699"
+                to="/under-799"
                 className="border border-[#151919]/40 bg-[#f4f3f1] px-3 py-1.5 text-xs font-semibold text-[#151919] hover:border-[#151919] transition-colors"
               >
-                Under ₹699
+                Under ₹799
+              </Link>
+              <Link
+                to="/under-899"
+                className="border border-[#151919]/40 bg-[#f4f3f1] px-3 py-1.5 text-xs font-semibold text-[#151919] hover:border-[#151919] transition-colors"
+              >
+                Under ₹899
+              </Link>
+              <Link
+                to="/under-1399"
+                className="border border-[#151919]/40 bg-[#f4f3f1] px-3 py-1.5 text-xs font-semibold text-[#151919] hover:border-[#151919] transition-colors"
+              >
+                Under ₹1,399
               </Link>
               <Link
                 to="/customised"

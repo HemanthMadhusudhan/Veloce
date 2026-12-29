@@ -311,7 +311,10 @@ function RootShell({ children }: { children: ReactNode }) {
     rawPath.startsWith("/cricket/") ||
     rawPath.startsWith("/badminton/") ||
     rawPath.startsWith("/teams") ||
-    rawPath === "/under-699";
+    rawPath === "/under-699" ||
+    rawPath === "/under-799" ||
+    rawPath === "/under-899" ||
+    rawPath === "/under-1399";
 
   const breadcrumbData = {
     "@context": "https://schema.org",

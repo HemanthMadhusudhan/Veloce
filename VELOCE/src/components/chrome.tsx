@@ -385,7 +385,9 @@ export function SiteFooter() {
       title: "SHOP",
       links: [
         [t("nav.shop"), "/shop"],
-        ["Under ₹699", "/under-699"],
+        ["Under ₹799", "/under-799"],
+        ["Under ₹899", "/under-899"],
+        ["Under ₹1,399", "/under-1399"],
         ["Shop by Team", "/teams"],
         [t("nav.newSeason"), "/new-kits"],
         [t("nav.football"), "/shop/football"],

@@ -40,7 +40,7 @@ function NewKitsPage() {
           <a href="/teams/barcelona">FC Barcelona</a>, <a href="/teams/arsenal">Arsenal</a>,{" "}
           <a href="/teams/manchester-city">Manchester City</a>, <a href="/teams/manchester-united">Manchester United</a>,{" "}
           <a href="/teams/liverpool">Liverpool</a>, <a href="/teams/bayern-munich">Bayern Munich</a>, and{" "}
-          <a href="/teams/ac-milan">AC Milan</a>. Looking for budget deals? Explore <a href="/under-699">jerseys under ₹699</a>.
+          <a href="/teams/ac-milan">AC Milan</a>. Looking for budget deals? Explore <a href="/under-799">jerseys under ₹799</a>, <a href="/under-899">under ₹899</a>, and <a href="/under-1399">under ₹1,399</a>.
         </p>
       </div>
     </SiteChrome>

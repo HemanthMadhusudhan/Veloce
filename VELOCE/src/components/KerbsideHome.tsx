@@ -1121,7 +1121,9 @@ export function KerbsideHome({
           </p>
           <div className="flex flex-wrap gap-2">
             {[
-              ["Under ₹699", "/under-699"],
+              ["Under ₹799", "/under-799"],
+              ["Under ₹899", "/under-899"],
+              ["Under ₹1,399", "/under-1399"],
               ["26/27 Season Kits", "/new-kits"],
               ["Player Version", "/player-version"],
               ["Retro Jerseys", "/shop/retro"],
