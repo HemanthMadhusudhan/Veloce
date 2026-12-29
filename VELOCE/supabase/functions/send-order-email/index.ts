@@ -1,70 +1,227 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
-const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY') || 're_YxZ9842_placeholder';
+const RESEND_API_KEY = (Deno.env.get("RESEND_API_KEY") || "").trim();
+const SUPABASE_URL = (Deno.env.get("SUPABASE_URL") || "").trim().replace(/\/+$/, "");
+const SUPABASE_SERVICE_ROLE_KEY = (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "").trim();
+const ORDER_EMAIL_WEBHOOK_SECRET = (Deno.env.get("ORDER_EMAIL_WEBHOOK_SECRET") || "").trim();
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+const ALLOWED_ORIGINS = new Set([
+  "https://velocewear.shop",
+  "https://www.velocewear.shop",
+  "http://localhost:5173",
+  "http://localhost:3000",
+  "http://127.0.0.1:5173",
+]);
+
+function getCorsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get("origin") || "";
+  const allowOrigin = ALLOWED_ORIGINS.has(origin) ? origin : "https://velocewear.shop";
+  return {
+    "Access-Control-Allow-Origin": allowOrigin,
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-webhook-secret",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    Vary: "Origin",
+  };
+}
+
+function escapeHtml(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function safeImageUrl(value: unknown): string {
+  const raw = String(value ?? "").trim();
+  if (raw.startsWith("https://") || raw.startsWith("http://")) {
+    return escapeHtml(raw);
+  }
+  if (raw.startsWith("/")) {
+    return escapeHtml(`https://velocewear.shop${raw}`);
+  }
+  return "https://velocewear.shop/logo.png";
+}
+
+function timingSafeEqual(a: string, b: string): boolean {
+  if (!a || !b || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
 
 serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+  const corsHeaders = getCorsHeaders(req);
+
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "Method not allowed" }), {
+      headers: { "Content-Type": "application/json", ...corsHeaders },
+      status: 405,
+    });
   }
 
   try {
+    if (!RESEND_API_KEY || RESEND_API_KEY.includes("placeholder")) {
+      return new Response(JSON.stringify({ error: "Email service not configured" }), {
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+        status: 500,
+      });
+    }
+
     const payload = await req.json();
-    
-    if (payload.type !== 'INSERT' || !payload.record) {
-      return new Response(JSON.stringify({ error: 'Ignored payload' }), {
+    if (payload?.type !== "INSERT" || !payload?.record?.id) {
+      return new Response(JSON.stringify({ error: "Ignored payload" }), {
         headers: { "Content-Type": "application/json", ...corsHeaders },
         status: 200,
       });
     }
 
-    const order = payload.record;
-    
-    if (!order.customer || !order.customer.email) {
-      return new Response(JSON.stringify({ error: 'No customer email found in order' }), {
+    // Verify caller authenticity:
+    // Path 1: Database webhook with matching secret header
+    const providedSecret = (req.headers.get("x-webhook-secret") || "").trim();
+    const webhookAuthorized = Boolean(
+      ORDER_EMAIL_WEBHOOK_SECRET && timingSafeEqual(providedSecret, ORDER_EMAIL_WEBHOOK_SECRET),
+    );
+
+    // Fail closed: require service-role DB lookup so untrusted clients can NEVER relay arbitrary emails
+    if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+      if (!webhookAuthorized) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          headers: { "Content-Type": "application/json", ...corsHeaders },
+          status: 401,
+        });
+      }
+    }
+
+    let order = payload.record;
+    if (SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY) {
+      const orderIdParam = String(payload.record.id).trim();
+      const dbRes = await fetch(
+        `${SUPABASE_URL}/rest/v1/orders?id=eq.${encodeURIComponent(orderIdParam)}&select=*&limit=1`,
+        {
+          headers: {
+            apikey: SUPABASE_SERVICE_ROLE_KEY,
+            Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+          },
+        },
+      );
+      if (!dbRes.ok) {
+        return new Response(JSON.stringify({ error: "Order lookup failed" }), {
+          headers: { "Content-Type": "application/json", ...corsHeaders },
+          status: 502,
+        });
+      }
+      const rows = await dbRes.json();
+      const dbOrder = Array.isArray(rows) ? rows[0] : null;
+      if (!dbOrder) {
+        return new Response(JSON.stringify({ error: "Order not found" }), {
+          headers: { "Content-Type": "application/json", ...corsHeaders },
+          status: 404,
+        });
+      }
+
+      // If not invoked by the trusted DB webhook, require the order to be fresh (<= 15 min)
+      // and owned by the caller JWT when user_id is present.
+      if (!webhookAuthorized) {
+        const createdMs = new Date(dbOrder.created_at || 0).getTime();
+        if (!Number.isFinite(createdMs) || Date.now() - createdMs > 15 * 60 * 1000) {
+          return new Response(JSON.stringify({ error: "Order confirmation window expired" }), {
+            headers: { "Content-Type": "application/json", ...corsHeaders },
+            status: 403,
+          });
+        }
+
+        if (dbOrder.user_id) {
+          const authHeader = req.headers.get("authorization") || "";
+          const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+          if (!token) {
+            return new Response(JSON.stringify({ error: "Unauthorized" }), {
+              headers: { "Content-Type": "application/json", ...corsHeaders },
+              status: 401,
+            });
+          }
+          const userRes = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+            headers: {
+              apikey: SUPABASE_SERVICE_ROLE_KEY,
+              Authorization: `Bearer ${token}`,
+            },
+          });
+          if (!userRes.ok) {
+            return new Response(JSON.stringify({ error: "Unauthorized" }), {
+              headers: { "Content-Type": "application/json", ...corsHeaders },
+              status: 401,
+            });
+          }
+          const caller = await userRes.json();
+          if (caller?.id !== dbOrder.user_id) {
+            return new Response(JSON.stringify({ error: "Forbidden" }), {
+              headers: { "Content-Type": "application/json", ...corsHeaders },
+              status: 403,
+            });
+          }
+        }
+      }
+
+      // Always trust the DB row, never client-supplied email/amounts/items
+      order = dbOrder;
+    }
+
+    const rawEmail = String(order?.customer?.email || "").trim();
+    if (!rawEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
+      return new Response(JSON.stringify({ error: "No valid customer email found in order" }), {
         headers: { "Content-Type": "application/json", ...corsHeaders },
         status: 400,
       });
     }
 
-    const customerEmail = order.customer.email;
-    const customerName = order.customer.name || 'Valued Fan';
-    const subtotal = order.subtotal || order.total || 0;
-    const discount = order.discount || 0;
-    const total = order.total || 0;
-    const items = order.items || [];
-    const orderId = order.orderNumber || (order.id ? (order.id.startsWith('VEL-') ? order.id : 'VEL-' + order.id.split('-')[0].toUpperCase()) : `VEL-${Date.now().toString(36).toUpperCase()}`);
-    
-    // Accurate payment method formatting
-    let paymentMode = 'Online Prepaid (UPI / Cards / Netbanking)';
-    if (order.payment?.mode === 'cod' || order.payment?.method === 'cod') {
-      const codDue = order.payment?.codDue ?? (subtotal - discount - 80);
-      paymentMode = `Cash on Delivery (₹80 Advance Paid · Balance ₹${Math.max(0, codDue)} Due on Delivery)`;
-    } else if (order.payment?.mode === 'wallet' || order.payment?.method === 'wallet') {
-      paymentMode = 'Store Wallet (Full Payment)';
-    } else if (order.payment?.method === 'crypto') {
-      paymentMode = `Cryptocurrency (${order.payment?.vpa || 'On-Chain Verified'})`;
+    const customerName = escapeHtml(order.customer?.name || "Valued Fan");
+    const subtotal = Number(order.subtotal || order.total || 0);
+    const discount = Number(order.discount || 0);
+    const total = Number(order.total || 0);
+    const items = Array.isArray(order.items) ? order.items : [];
+    const orderIdRaw =
+      order.orderNumber ||
+      (order.id
+        ? String(order.id).startsWith("VEL-")
+          ? String(order.id)
+          : "VEL-" + String(order.id).split("-")[0].toUpperCase()
+        : `VEL-${Date.now().toString(36).toUpperCase()}`);
+    const orderId = escapeHtml(orderIdRaw);
+
+    let paymentMode = "Online Prepaid (UPI / Cards / Netbanking)";
+    if (order.payment?.mode === "cod" || order.payment?.method === "cod") {
+      const codDue = Number(order.payment?.codDue ?? subtotal - discount - 80);
+      paymentMode = `Cash on Delivery (₹80 Advance Paid · Balance ₹${Math.max(0, codDue).toLocaleString("en-IN")} Due on Delivery)`;
+    } else if (order.payment?.mode === "wallet" || order.payment?.method === "wallet") {
+      paymentMode = "Store Wallet (Full Payment)";
+    } else if (order.payment?.method === "crypto") {
+      paymentMode = `Cryptocurrency (${escapeHtml(order.payment?.vpa || "On-Chain Verified")})`;
     }
-    const rawPhone = String(order.customer?.phone || '');
-    const formattedPhone = rawPhone.trim().startsWith('+') ? rawPhone : `+91-${rawPhone}`;
+
+    const rawPhone = String(order.customer?.phone || "").trim();
+    const formattedPhone = escapeHtml(rawPhone.startsWith("+") ? rawPhone : `+91-${rawPhone}`);
     const shippingAmount = Number(order.shipping || 0);
 
-    // Generate Items HTML with proper images, names, customization, and prices
-    const itemsHtml = items.map((item: any) => {
-      const itemName = item.name || 'Official Veloce Matchwear';
-      const itemImg = item.image || item.images?.[0] || 'https://velocewear.shop/logo.png';
-      const itemPrice = item.price || Math.round(total / (items.length || 1));
-      const itemQty = item.qty || 1;
-      const itemSize = item.size || 'M';
-      const customInfo = (item.customName || item.customNumber) 
-        ? `<div style="font-size: 11px; color: #d32f2f; margin-top: 2px;">Custom: ${item.customName || ''} ${item.customNumber ? '#' + item.customNumber : ''}</div>` 
-        : '';
+    const itemsHtml = items
+      .map((item: any) => {
+        const itemName = escapeHtml(item?.name || "Veloce Matchwear");
+        const itemImg = safeImageUrl(item?.image || item?.images?.[0]);
+        const itemPrice = Number(item?.price || Math.round(total / (items.length || 1)));
+        const itemQty = Math.max(1, Number(item?.qty || 1));
+        const itemSize = escapeHtml(item?.size || "M");
+        const customInfo =
+          item?.customName || item?.customNumber
+            ? `<div style="font-size: 11px; color: #d32f2f; margin-top: 2px;">Custom: ${escapeHtml(item?.customName || "")} ${item?.customNumber ? "#" + escapeHtml(item.customNumber) : ""}</div>`
+            : "";
 
-      return `
+        return `
         <tr>
           <td style="padding: 12px; border-bottom: 1px solid #e5e5e5; width: 70px; vertical-align: middle;">
             <img src="${itemImg}" alt="${itemName}" style="width: 60px; height: 60px; border-radius: 8px; object-fit: contain; background: #f7f7f7; display: block; border: 1px solid #eee;" />
@@ -75,11 +232,17 @@ serve(async (req) => {
             ${customInfo}
           </td>
           <td style="padding: 12px; border-bottom: 1px solid #e5e5e5; text-align: right; vertical-align: middle; font-weight: 700; color: #000; font-size: 14px;">
-            ₹${(itemPrice * itemQty).toLocaleString('en-IN')}
+            ₹${(itemPrice * itemQty).toLocaleString("en-IN")}
           </td>
         </tr>
       `;
-    }).join('');
+      })
+      .join("");
+
+    const addressHtml = escapeHtml(order.customer?.address || "");
+    const cityHtml = escapeHtml(order.customer?.city || "");
+    const stateHtml = order.customer?.state ? `, ${escapeHtml(order.customer.state)}` : "";
+    const pincodeHtml = escapeHtml(order.customer?.pincode || "");
 
     const html = `
       <!DOCTYPE html>
@@ -97,9 +260,6 @@ serve(async (req) => {
           .table { width: 100%; border-collapse: collapse; margin-top: 16px; }
           .total-row td { padding: 8px 12px; text-align: right; font-size: 13px; color: #52525b; }
           .grand-total td { padding: 14px 12px 6px; text-align: right; font-weight: 800; font-size: 17px; color: #09090b; border-top: 2px solid #18181b; }
-          .card-grid { display: flex; gap: 12px; margin-top: 24px; }
-          .info-card { flex: 1; background: #fbfbfb; border: 1px solid #e4e4e7; border-radius: 12px; padding: 14px; font-size: 12px; }
-          .info-card h4 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #71717a; font-weight: 700; }
           .footer { text-align: center; padding: 20px; font-size: 11px; color: #a1a1aa; border-top: 1px solid #f4f4f5; }
         </style>
       </head>
@@ -132,20 +292,24 @@ serve(async (req) => {
               <tfoot>
                 <tr class="total-row">
                   <td colspan="2">Subtotal</td>
-                  <td style="font-weight: 600; color: #18181b;">₹${subtotal.toLocaleString('en-IN')}</td>
+                  <td style="font-weight: 600; color: #18181b;">₹${subtotal.toLocaleString("en-IN")}</td>
                 </tr>
-                ${discount > 0 ? `
+                ${
+                  discount > 0
+                    ? `
                 <tr class="total-row">
                   <td colspan="2" style="color: #15803d; font-weight: 600;">Promo / Discount</td>
-                  <td style="color: #15803d; font-weight: 700;">- ₹${discount.toLocaleString('en-IN')}</td>
-                </tr>` : ''}
+                  <td style="color: #15803d; font-weight: 700;">- ₹${discount.toLocaleString("en-IN")}</td>
+                </tr>`
+                    : ""
+                }
                 <tr class="total-row">
                   <td colspan="2">Shipping</td>
-                  <td style="color: ${shippingAmount > 0 ? '#18181b' : '#15803d'}; font-weight: 700;">${shippingAmount > 0 ? `₹${shippingAmount.toLocaleString('en-IN')}` : 'FREE'}</td>
+                  <td style="color: ${shippingAmount > 0 ? "#18181b" : "#15803d"}; font-weight: 700;">${shippingAmount > 0 ? `₹${shippingAmount.toLocaleString("en-IN")}` : "FREE"}</td>
                 </tr>
                 <tr class="grand-total">
                   <td colspan="2">Amount Paid</td>
-                  <td>₹${total.toLocaleString('en-IN')}</td>
+                  <td>₹${total.toLocaleString("en-IN")}</td>
                 </tr>
               </tfoot>
             </table>
@@ -155,8 +319,8 @@ serve(async (req) => {
                 <td style="width: 50%; vertical-align: top; background: #fafafa; border: 1px solid #e5e5e5; border-radius: 12px; padding: 14px; font-size: 12px; color: #3f3f46;">
                   <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #71717a; margin-bottom: 6px;">Shipping Address</div>
                   <strong>${customerName}</strong><br/>
-                  ${order.customer.address}<br/>
-                  ${order.customer.city}${order.customer.state ? `, ${order.customer.state}` : ''} ${order.customer.pincode || ''}<br/>
+                  ${addressHtml}<br/>
+                  ${cityHtml}${stateHtml} ${pincodeHtml}<br/>
                   Phone: ${formattedPhone}
                 </td>
                 <td style="width: 50%; vertical-align: top; background: #fafafa; border: 1px solid #e5e5e5; border-radius: 12px; padding: 14px; font-size: 12px; color: #3f3f46;">
@@ -176,29 +340,30 @@ serve(async (req) => {
       </html>
     `;
 
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
         Authorization: `Bearer ${RESEND_API_KEY}`,
       },
       body: JSON.stringify({
-        from: 'orders@velocewear.shop',
-        to: [customerEmail],
-        bcc: ['hemanthmadhusudhan@gmail.com'],
-        subject: `Order Confirmation #${orderId}`,
-        html: html,
+        from: "orders@velocewear.shop",
+        to: [rawEmail],
+        bcc: ["hemanthmadhusudhan@gmail.com"],
+        subject: `Order Confirmation #${orderIdRaw.replace(/[\r\n]+/g, " ")}`,
+        html,
       }),
     });
 
     const data = await res.json();
 
-    return new Response(JSON.stringify(data), {
+    return new Response(JSON.stringify({ ok: res.ok }), {
       headers: { "Content-Type": "application/json", ...corsHeaders },
       status: res.ok ? 200 : 400,
     });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    console.error("send-order-email error:", error);
+    return new Response(JSON.stringify({ error: "Internal email error" }), {
       headers: { "Content-Type": "application/json", ...corsHeaders },
       status: 500,
     });

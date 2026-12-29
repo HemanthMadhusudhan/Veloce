@@ -1,12 +1,16 @@
 import { supabase, type AppUser } from "@/integrations/supabase/client";
 
+function getOwnerEmail(): string {
+  return (import.meta.env.VITE_OWNER_EMAIL || "hemanthmadhusudhan@gmail.com").toLowerCase().trim();
+}
+
 async function assertAdmin() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) throw new Error("Forbidden: admin only");
 
-  const ownerEmail = (import.meta.env.VITE_OWNER_EMAIL || "hemanthmadhusudhan@gmail.com").toLowerCase().trim();
+  const ownerEmail = getOwnerEmail();
   const userEmail = (user.email || "").toLowerCase().trim();
   const isOwner = userEmail === "hemanthmadhusudhan@gmail.com" || userEmail === ownerEmail;
 
@@ -75,10 +79,10 @@ export async function setUserRole({
     data: { user },
   } = await supabase.auth.getUser();
 
-  const ownerEmail = import.meta.env.VITE_OWNER_EMAIL?.toLowerCase().trim();
+  const ownerEmail = getOwnerEmail();
   
   if (user?.email?.toLowerCase().trim() !== ownerEmail) {
-    throw new Error(`Only the owner can manage admin roles (user: ${user?.email}, owner: ${ownerEmail})`);
+    throw new Error("Only the owner can manage admin roles");
   }
 
   if (!data.grant && data.role === "admin" && data.userId === user?.id) {
@@ -104,10 +108,10 @@ export async function deleteUser({ data }: { data: { userId: string } }) {
   } = await supabase.auth.getUser();
   if (data.userId === user?.id) throw new Error("You cannot delete your own account");
 
-  const ownerEmail = import.meta.env.VITE_OWNER_EMAIL?.toLowerCase().trim();
+  const ownerEmail = getOwnerEmail();
   const { data: targetUser } = await supabase.from("users").select("email").eq("id", data.userId).single();
-  if (ownerEmail && targetUser?.email?.toLowerCase().trim() === ownerEmail) {
-    throw new Error(`You cannot delete the owner account`);
+  if (targetUser?.email?.toLowerCase().trim() === ownerEmail) {
+    throw new Error("You cannot delete the owner account");
   }
 
   const { error } = await supabase.rpc("delete_user_admin", { target_user_id: data.userId });
@@ -122,10 +126,10 @@ export async function setUserDisabled({ data }: { data: { userId: string; disabl
   } = await supabase.auth.getUser();
   if (data.userId === user?.id) throw new Error("You cannot disable your own account");
 
-  const ownerEmail = import.meta.env.VITE_OWNER_EMAIL?.toLowerCase().trim();
+  const ownerEmail = getOwnerEmail();
   const { data: targetUser } = await supabase.from("users").select("email").eq("id", data.userId).single();
-  if (ownerEmail && targetUser?.email?.toLowerCase().trim() === ownerEmail && data.disabled) {
-    throw new Error(`You cannot disable the owner account`);
+  if (targetUser?.email?.toLowerCase().trim() === ownerEmail && data.disabled) {
+    throw new Error("You cannot disable the owner account");
   }
 
   const { error } = await supabase

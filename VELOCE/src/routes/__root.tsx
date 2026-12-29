@@ -83,7 +83,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
             ? "A new version of Veloce Wear was deployed. Refreshing your page..."
             : "Something went wrong on our end. You can try refreshing or head back home."}
         </p>
-        {!isChunkError && (
+        {!isChunkError && import.meta.env.DEV && (
           <div className="mt-4 p-4 bg-red-500/10 border border-red-500/20 rounded-md text-left overflow-auto max-h-48 text-xs text-red-600 font-mono">
             <div className="font-bold">{error.name}: {error.message}</div>
             <div className="mt-2 whitespace-pre-wrap opacity-80">{error.stack}</div>

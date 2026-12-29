@@ -5,7 +5,11 @@ import { formatOrderId } from "@/lib/format";
 import { useCatalog } from "@/lib/catalog-store";
 import { SiteChrome } from "@/components/chrome";
 import { ProductCardMedia } from "@/components/ProductCard";
-import { createRazorpayOrder, verifyRazorpayPayment } from "@/lib/razorpay";
+import {
+  createRazorpayOrder,
+  verifyRazorpayPayment,
+  creditVerifiedWalletTopup,
+} from "@/lib/razorpay";
 import {
   User,
   Package,
@@ -842,8 +846,21 @@ function WalletTab({
       const res = await loadRazorpay();
       if (!res) throw new Error("Razorpay SDK failed to load");
 
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData?.session?.access_token;
+      if (!accessToken) {
+        toast.error("Please sign in to add money to your wallet");
+        return;
+      }
+
       const orderData = await createRazorpayOrder({
-        data: { amount: amtNum * 100, currency: "INR", receipt: "wallet_" + Date.now() },
+        data: {
+          mode: "wallet_topup",
+          topupAmountInr: amtNum,
+          isIndia: true,
+          accessToken,
+          receipt: "wallet_" + Date.now(),
+        },
       });
 
       const options = {
@@ -860,18 +877,19 @@ function WalletTab({
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_signature: response.razorpay_signature,
+                expectedAmountPaise: orderData.amount,
               },
             });
-            await addWalletBalance(amtNum, "Added money via Razorpay");
-            toast.success(`Successfully added ₹${amtNum} to your wallet!`);
-
-            const { data } = await supabase
-              .from("wallet_transactions")
-              .select("*")
-              .eq("user_id", profile?.id)
-              .order("created_at", { ascending: false })
-              .limit(20);
-            if (data) setTxns(data);
+            const creditRes = await creditVerifiedWalletTopup({
+              data: {
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                accessToken,
+              },
+            });
+            toast.success(`Successfully added ₹${creditRes.creditedInr} to your wallet!`);
+            window.location.reload();
           } catch {
             toast.error("Payment verification failed");
           }

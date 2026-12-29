@@ -260,11 +260,10 @@ export function ShopProvider({ children }: { children: ReactNode }) {
               walletBalance: data.wallet_balance || 0,
             };
 
-            // Keep user fields in sync with Supabase
-            if (!data.email || !data.full_name || (isThisOwner && data.role !== "admin")) {
+            // Keep safe profile fields in sync with Supabase (never write role/wallet_balance from client)
+            if (!data.email || !data.full_name) {
               supabase.from("users").update({
                 email: uEmail || data.email,
-                role: isThisOwner ? "admin" : data.role,
                 full_name: userProfile.fullName,
               }).eq("id", uId).then(() => {});
             }
@@ -279,22 +278,19 @@ export function ShopProvider({ children }: { children: ReactNode }) {
               phone: user.user_metadata?.phone || "",
               cart: [],
               wishlist: [],
-              walletBalance: 200,
+              walletBalance: 0,
             };
 
-            // Auto-upsert new user into public.users so they appear in Admin immediately
+            // Auto-upsert non-privileged profile row; DB trigger assigns default role & welcome wallet bonus
             supabase.from("users").upsert({
               id: uId,
               email: uEmail || "",
-              role: isThisOwner ? "admin" : "user",
-              disabled: false,
               full_name: rawName,
               phone: user.user_metadata?.phone || "",
               cart: [],
               wishlist: [],
-              wallet_balance: 200,
               created_at: user.created_at || new Date().toISOString(),
-            }, { onConflict: "id" }).then(() => {});
+            }, { onConflict: "id", ignoreDuplicates: true }).then(() => {});
           }
 
           const isUserAdmin = isThisOwner || userProfile.role === "admin";
@@ -302,24 +298,6 @@ export function ShopProvider({ children }: { children: ReactNode }) {
           setProfile(userProfile);
           setIsAdmin(isUserAdmin);
           setIsOwner(isThisOwner);
-
-          if (user.created_at) {
-            const createdAt = new Date(user.created_at).getTime();
-            const isNewUser = Date.now() - createdAt < 7 * 24 * 60 * 60 * 1000; // 7-day new user window
-            const claimedKey = `signupBonus200_${uId}`;
-            const hasClaimed = localStorage.getItem(claimedKey);
-            
-            if (isNewUser && hasClaimed !== 'true') {
-               localStorage.setItem(claimedKey, 'true');
-               // Credit ₹200 welcome bonus for new signups
-               if ((userProfile.walletBalance || 0) === 0) {
-                 userProfile.walletBalance = 200;
-                 supabase.from("users").update({ wallet_balance: 200 }).eq("id", uId).then(() => {
-                   toast.success("₹200 Welcome Bonus added to your Veloce Wallet!");
-                 });
-               }
-            }
-          }
         } catch (err) {
           console.error("Failed to fetch user profile:", err);
         }

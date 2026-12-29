@@ -1,4 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
+import {
+  computeServerOrderPricing,
+  getSupabaseServerConfig,
+  type SpinTokenPayload,
+} from "./razorpay";
 
 export type CryptoCoin = "USDT" | "BTC" | "ETH";
 
@@ -10,7 +15,6 @@ export const CRYPTO_NETWORK_LABELS: Record<CryptoCoin, string> = {
 
 const USD_PER_INR = 0.012;
 const INTL_SHIPPING_USD = 2;
-const CUSTOM_PRINT_INR = 100;
 
 function getEnvVar(viteKey: string, serverKey: string): string {
   const proc = (typeof process !== "undefined" ? process.env : {}) || {};
@@ -85,45 +89,6 @@ async function fetchUsdSpotPrice(coin: CryptoCoin): Promise<number> {
   throw new Error("Unable to fetch live coin price right now. Please retry in a few seconds.");
 }
 
-/**
- * Recomputes the authoritative USD order total on the server straight from Supabase product prices
- * so a malicious client cannot tamper with expectedUsd.
- */
-async function computeAuthoritativeUsd(
-  items: { id: string; qty: number; customName?: string }[],
-  isIndia: boolean,
-  sbUrl: string,
-  sbKey: string,
-): Promise<number | null> {
-  if (!items.length || !sbUrl || !sbKey) return null;
-
-  const ids = Array.from(new Set(items.map((i) => i.id).filter(Boolean)));
-  if (!ids.length) return null;
-
-  const inList = ids.map((id) => `"${encodeURIComponent(id)}"`).join(",");
-  const res = await fetch(
-    `${sbUrl}/rest/v1/products?select=id,price&id=in.(${inList})`,
-    { headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` } },
-  );
-  if (!res.ok) return null;
-  const rows: { id: string; price: number }[] = await res.json();
-  const priceMap = new Map(rows.map((r) => [r.id, Number(r.price)]));
-
-  let subtotalInr = 0;
-  for (const item of items) {
-    const qty = Math.max(1, Math.min(50, Math.floor(Number(item.qty) || 0)));
-    const unit = priceMap.get(item.id);
-    if (!Number.isFinite(unit) || (unit ?? 0) <= 0) return null;
-    subtotalInr += (unit! + (item.customName ? CUSTOM_PRINT_INR : 0)) * qty;
-  }
-
-  // Note: allow up to 30% discount headroom only if verified server-side coupon isn't passed;
-  // base check enforces exact region multiplier + shipping before coupon/promo logic.
-  const mult = isIndia ? 1 : 2;
-  const shipUsd = isIndia ? 0 : INTL_SHIPPING_USD;
-  return subtotalInr * mult * USD_PER_INR + shipUsd;
-}
-
 export const verifyCryptoTx = createServerFn({ method: "POST" })
   .validator(
     (data: {
@@ -131,7 +96,10 @@ export const verifyCryptoTx = createServerFn({ method: "POST" })
       txid: string;
       expectedUsd: number;
       isIndia?: boolean;
-      items?: { id: string; qty: number; customName?: string }[];
+      items: { id: string; qty: number; customName?: string }[];
+      couponCode?: string;
+      accessToken?: string;
+      spinToken?: SpinTokenPayload | null;
     }) => data,
   )
   .handler(async ({ data }): Promise<{
@@ -155,6 +123,10 @@ export const verifyCryptoTx = createServerFn({ method: "POST" })
       };
     }
 
+    if (!Array.isArray(data.items) || data.items.length === 0) {
+      return { verified: false, message: "Order items are required for payment verification." };
+    }
+
     if (!Number.isFinite(expectedUsd) || expectedUsd <= 0) {
       return { verified: false, message: "Invalid order total." };
     }
@@ -168,45 +140,54 @@ export const verifyCryptoTx = createServerFn({ method: "POST" })
     }
 
     try {
-      const sbUrl = getEnvVar("VITE_SUPABASE_URL", "SUPABASE_URL").replace(/\/+$/, "");
-      const sbKey = getEnvVar("VITE_SUPABASE_ANON_KEY", "SUPABASE_ANON_KEY");
+      const { url: sbUrl, key: sbKey, isServiceRole } = getSupabaseServerConfig();
 
-      // 1. Server-side minimum price sanity check against Supabase catalog (blocks $0.01 tampering!)
-      if (Array.isArray(data.items) && data.items.length > 0 && sbUrl && sbKey) {
-        const authUsd = await computeAuthoritativeUsd(
-          data.items,
-          Boolean(data.isIndia),
-          sbUrl,
-          sbKey,
-        );
-        if (authUsd !== null) {
-          // Minimum allowed after legitimate B2G1 / max 50% promo / wallet split is never below 45% of base
-          // unless wallet applied. Enforce strict floor to reject tampered client totals.
-          const minReasonableUsd = Math.max(1, authUsd * 0.45);
-          if (expectedUsd < minReasonableUsd) {
-            return {
-              verified: false,
-              message: `Order amount ($${expectedUsd.toFixed(2)}) failed server price validation (minimum expected $${minReasonableUsd.toFixed(2)}).`,
-            };
-          }
-        }
+      // 1. Strict server-side authoritative price calculation (blocks client tampering)
+      if (!sbUrl || !sbKey) {
+        return { verified: false, message: "Server pricing configuration missing." };
+      }
+
+      const isIndia = Boolean(data.isIndia);
+      const pricing = await computeServerOrderPricing({
+        items: data.items,
+        couponCode: data.couponCode,
+        isIndia,
+        mode: "crypto",
+        accessToken: data.accessToken,
+        spinToken: data.spinToken,
+      });
+
+      const authoritativeUsd = isIndia
+        ? Math.max(0, pricing.subtotal - pricing.discount) * USD_PER_INR
+        : Math.max(0, pricing.subtotal - pricing.discount) * 2 * USD_PER_INR + INTL_SHIPPING_USD;
+
+      if (!Number.isFinite(authoritativeUsd) || authoritativeUsd <= 0) {
+        return { verified: false, message: "Could not compute authoritative order total." };
+      }
+
+      // Allow only 2% FX rounding variance below the authoritative server total
+      if (expectedUsd < authoritativeUsd * 0.98) {
+        expectedUsd = authoritativeUsd;
       }
 
       // 2. Anti-replay check (case-insensitive) against Supabase orders
-      if (sbUrl && sbKey) {
-        const dupRes = await fetch(
-          `${sbUrl}/rest/v1/orders?select=id&payment->>txnId=ilike.${encodeURIComponent(txid)}&limit=1`,
-          { headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` } },
-        );
-        if (dupRes.ok) {
-          const dups = await dupRes.json();
-          if (Array.isArray(dups) && dups.length > 0) {
-            return {
-              verified: false,
-              message: "Security block: this transaction hash has already been claimed on another order.",
-            };
-          }
+      const dupRes = await fetch(
+        `${sbUrl}/rest/v1/orders?select=id&payment->>txnId=ilike.${encodeURIComponent(txid)}&limit=1`,
+        { headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` } },
+      );
+      if (dupRes.ok) {
+        const dups = await dupRes.json();
+        if (Array.isArray(dups) && dups.length > 0) {
+          return {
+            verified: false,
+            message: "Security block: this transaction hash has already been claimed on another order.",
+          };
         }
+      } else if (isServiceRole) {
+        return {
+          verified: false,
+          message: "Could not verify transaction uniqueness right now. Please retry.",
+        };
       }
 
       // 3. On-chain verification

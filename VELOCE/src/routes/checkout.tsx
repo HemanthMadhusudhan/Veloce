@@ -17,7 +17,11 @@ import { formatFlatShippingINR, formatINR, formatOrderTotal } from "@/lib/format
 import { POSTAL_RULES, validatePostalCode, lookupPostalCode } from "@/lib/postal";
 import { ProductCard, ProductCardMedia } from "@/components/ProductCard";
 import { OrderReceiptPrinter } from "@/components/ReceiptPrinter";
-import { createRazorpayOrder, verifyRazorpayPayment } from "@/lib/razorpay";
+import {
+  createRazorpayOrder,
+  verifyRazorpayPayment,
+  type SpinTokenPayload,
+} from "@/lib/razorpay";
 import { CryptoGateway } from "@/components/CryptoGateway";
 import { verifyCryptoTx, type CryptoCoin } from "@/lib/crypto";
 import { INTL_SHIPPING_INR_BASE } from "@/lib/format";
@@ -281,8 +285,8 @@ function CheckoutPage() {
   // Wallet balance
   const walletBalance = profile?.walletBalance ?? 0;
 
-  // Prepaid 10% discount (applied when prepaid is chosen and no custom percentage coupon is active)
-  const prepaidDiscount = paymentOption === "prepaid" && !appliedCustomOffer ? Math.round((subtotal - discount) * 0.10) : 0;
+  // Prepaid 5% discount (applied when prepaid is chosen and no custom percentage coupon is active)
+  const prepaidDiscount = paymentOption === "prepaid" && !appliedCustomOffer ? Math.round((subtotal - discount) * 0.05) : 0;
 
   // Wallet deduction
   const basePayable = Math.max(0, total - prepaidDiscount);
@@ -354,7 +358,7 @@ function CheckoutPage() {
 
         {appliedPrepaid > 0 && (
           <div className="flex justify-between text-[#0fa958] font-bold">
-            <span>10% Prepaid Offer</span>
+            <span>5% Prepaid Offer</span>
             <span className="font-mono">- {formatINR(appliedPrepaid)}</span>
           </div>
         )}
@@ -856,16 +860,23 @@ function CheckoutPage() {
       }
 
       const advanceAmount = 80;
+      const serverItems = lines.map((l) => ({
+        id: l.product.id,
+        qty: l.item.qty,
+        customName: l.item.customName,
+      }));
       const orderRes = await createRazorpayOrder({
         data: {
-          amount: advanceAmount * 100,
-          currency: "INR",
+          mode: "cod",
+          items: serverItems,
+          isIndia: true,
           receipt: `rcpt_cod_${Date.now().toString(36)}`,
         },
       });
       if (!orderRes?.order_id) {
         throw new Error("Server did not return a payment order ID");
       }
+      const authoritativePaise = orderRes.amount || advanceAmount * 100;
 
       const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID;
       if (!razorpayKey) {
@@ -876,7 +887,7 @@ function CheckoutPage() {
 
       const razorpayInstance = new (window as any).Razorpay({
         key: razorpayKey,
-        amount: advanceAmount * 100,
+        amount: authoritativePaise,
         currency: "INR",
         name: "Veloce Wear",
         description: "COD Advance Deposit (₹80)",
@@ -896,7 +907,7 @@ function CheckoutPage() {
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_signature: response.razorpay_signature,
-                expectedAmountPaise: advanceAmount * 100,
+                expectedAmountPaise: authoritativePaise,
               },
             });
             await finishDomesticCodOrder(response.razorpay_payment_id);
@@ -930,6 +941,53 @@ function CheckoutPage() {
       setIsProcessing(false);
       toast.error("Could not initialize secure COD advance payment. Please try again.");
     }
+  };
+
+  const readSpinToken = (code?: string): SpinTokenPayload | null => {
+    if (!code || typeof window === "undefined") return null;
+    try {
+      const raw = localStorage.getItem("veloce_last_prize");
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.code === code && parsed.sig && parsed.percent && parsed.exp) {
+        return {
+          code: String(parsed.code),
+          label: String(parsed.label || ""),
+          percent: Number(parsed.percent),
+          exp: Number(parsed.exp),
+          sig: String(parsed.sig),
+        };
+      }
+    } catch {}
+    return null;
+  };
+
+  const deductWalletAuthoritatively = async (amount: number, description: string): Promise<number> => {
+    const { data: newBal, error } = await supabase.rpc("deduct_own_wallet", {
+      p_amount: amount,
+      p_description: description,
+    });
+    if (!error) {
+      return Number(newBal ?? Math.max(0, walletBalance - amount));
+    }
+    // Temporary transition fallback before SECURITY_LOCKDOWN_RLS.sql is applied
+    if (error.code === "PGRST202" || error.code === "42883") {
+      if (!userId) throw new Error("Please sign in to use your wallet");
+      const remainingWallet = Math.max(0, (walletBalance || 0) - amount);
+      const { error: updErr } = await supabase
+        .from("users")
+        .update({ wallet_balance: remainingWallet })
+        .eq("id", userId);
+      if (updErr) throw updErr;
+      await supabase.from("wallet_transactions").insert({
+        user_id: userId,
+        amount,
+        type: "debit",
+        description,
+      });
+      return remainingWallet;
+    }
+    throw error;
   };
 
   // ================================================================
@@ -982,6 +1040,7 @@ function CheckoutPage() {
           qty: l.item.qty,
           customName: l.item.customName,
         }));
+        const { data: sessionData } = await supabase.auth.getSession();
         const recheck = await verifyCryptoTx({
           data: {
             coin: cryptoCoin,
@@ -989,6 +1048,9 @@ function CheckoutPage() {
             expectedUsd: expectedUsdNow,
             isIndia,
             items: serverItems,
+            couponCode: appliedCoupon || undefined,
+            accessToken: sessionData?.session?.access_token,
+            spinToken: readSpinToken(appliedCoupon),
           },
         });
         if (!recheck.verified || !recheck.txid) {
@@ -1035,20 +1097,33 @@ function CheckoutPage() {
           return;
         }
 
-        // FAIL-CLOSED: MUST obtain server-created Razorpay order_id before opening checkout
+        // FAIL-CLOSED: MUST obtain server-created Razorpay order_id with server-computed price
+        const serverItems = lines.map((l) => ({
+          id: l.product.id,
+          qty: l.item.qty,
+          customName: l.item.customName,
+        }));
+        const { data: sessionData } = await supabase.auth.getSession();
+        const serverMode = paymentOption === "wallet" ? "wallet_split" : "prepaid";
         let razorpayOrderId = "";
+        let authoritativePaise = Math.round(amountToPay * 100);
         try {
           const orderRes = await createRazorpayOrder({
             data: {
-              amount: Math.round(amountToPay * 100),
-              currency: "INR",
+              mode: serverMode,
+              items: serverItems,
+              couponCode: appliedCoupon || undefined,
+              isIndia: true,
+              accessToken: sessionData?.session?.access_token,
+              spinToken: readSpinToken(appliedCoupon),
               receipt: `rcpt_${Date.now().toString(36)}`,
             },
           });
-          if (!orderRes?.order_id) {
+          if (!orderRes?.order_id || !Number.isFinite(orderRes.amount)) {
             throw new Error("Server did not return a payment order ID");
           }
           razorpayOrderId = orderRes.order_id;
+          authoritativePaise = Math.round(orderRes.amount);
         } catch (e: any) {
           console.error("Server order init failed:", e);
           toast.error("Could not initialize secure payment order. Please try again.");
@@ -1065,12 +1140,12 @@ function CheckoutPage() {
 
         const paymentDescription =
           paymentOption === "wallet"
-            ? `Remaining Balance (₹${amountToPay}) [₹${walletUsed} Wallet Applied]`
+            ? `Remaining Balance (₹${Math.round(authoritativePaise / 100)}) [₹${walletUsed} Wallet Applied]`
             : "Jersey Order Payment";
 
         const options = {
           key: razorpayKey,
-          amount: Math.round(amountToPay * 100),
+          amount: authoritativePaise,
           currency: "INR",
           name: "Veloce Wear",
           description: paymentDescription,
@@ -1091,7 +1166,7 @@ function CheckoutPage() {
                   razorpay_order_id: response.razorpay_order_id,
                   razorpay_payment_id: response.razorpay_payment_id,
                   razorpay_signature: response.razorpay_signature,
-                  expectedAmountPaise: Math.round(amountToPay * 100),
+                  expectedAmountPaise: authoritativePaise,
                 },
               });
               await finishOrder(response.razorpay_payment_id, false);
@@ -1130,13 +1205,24 @@ function CheckoutPage() {
           toast.error("Failed to open Razorpay payment window. Please try again.");
         }
       } else {
-        // 100% Pure Wallet payment (ONLY allowed when walletBalance >= basePayable AND isIndia)
+        // 100% Pure Wallet payment (ONLY allowed when server walletBalance >= basePayable AND isIndia)
         if (!isIndia || walletUsed < basePayable || finalPayable > 0) {
           setIsProcessing(false);
           toast.error("Insufficient wallet balance. Please complete payment first.");
           return;
         }
-        await finishOrder(`WALLET_${Date.now()}`, false);
+        try {
+          const remaining = await deductWalletAuthoritatively(
+            walletUsed,
+            `Order Payment (Full wallet ₹${walletUsed})`,
+          );
+          updateProfile({ walletBalance: remaining });
+        } catch (wErr: any) {
+          setIsProcessing(false);
+          toast.error(wErr?.message || "Wallet verification failed. Order was NOT placed.");
+          return;
+        }
+        await finishOrder(`WALLET_${Date.now()}`, false, true);
       }
     } catch (err) {
       setIsProcessing(false);
@@ -1144,7 +1230,11 @@ function CheckoutPage() {
     }
   };
 
-  const finishOrder = async (paymentId: string, cryptoServerVerified = false) => {
+  const finishOrder = async (
+    paymentId: string,
+    cryptoServerVerified = false,
+    walletAlreadyDeducted = false,
+  ) => {
     // Defense-in-depth: never create an order without a verified payment ID
     if (!paymentId || (paymentOption === "crypto" && !cryptoServerVerified)) {
       setIsProcessing(false);
@@ -1179,17 +1269,13 @@ function CheckoutPage() {
         status: "pending",
       });
 
-      // Deduct wallet balance if wallet was used
-      if (paymentOption === "wallet" && walletUsed > 0 && userId) {
+      // Deduct wallet balance for wallet-split orders (full-wallet orders already deducted atomically beforehand)
+      if (paymentOption === "wallet" && walletUsed > 0 && userId && !walletAlreadyDeducted) {
         try {
-          const remainingWallet = Math.max(0, (walletBalance || 0) - walletUsed);
-          await supabase.from("users").update({ wallet_balance: remainingWallet }).eq("id", userId);
-          await supabase.from("wallet_transactions").insert({
-            user_id: userId,
-            amount: walletUsed,
-            type: "debit",
-            description: `Order Payment for #${created.id} (Wallet applied ₹${walletUsed})`
-          });
+          const remainingWallet = await deductWalletAuthoritatively(
+            walletUsed,
+            `Order Payment for #${created.id} (Wallet applied ₹${walletUsed})`,
+          );
           updateProfile({ walletBalance: remainingWallet });
         } catch (wErr) {
           console.error("Wallet deduction error:", wErr);
@@ -1917,10 +2003,16 @@ function CheckoutPage() {
                         <div className="leading-tight">
                           <div className="flex items-center gap-2">
                             <h4 className="text-[15px] font-bold text-[#151919]">UPI, Cards &amp; More</h4>
-                            <span className="bg-[#e2ece7] border border-[#b8cfc4] text-[#0fa958] text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5">10% OFF</span>
+                            {!appliedCustomOffer ? (
+                              <span className="bg-[#e2ece7] border border-[#b8cfc4] text-[#0fa958] text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5">5% OFF</span>
+                            ) : (
+                              <span className="bg-[#e3e0dc] border border-[#d2cfca] text-[#565957] text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5">Promo Active</span>
+                            )}
                           </div>
                           <p className="text-[12px] text-[#565957] font-medium mt-0.5">
-                            Get 10% instant discount on all prepaid payments
+                            {!appliedCustomOffer
+                              ? "Get 5% instant discount on all prepaid payments"
+                              : "Active offer applied (5% prepaid discount doesn't stack)"}
                           </p>
                         </div>
                       </div>
@@ -2025,7 +2117,6 @@ function CheckoutPage() {
                     {paymentOption === "crypto" && (
                       <div className="px-4 pb-4 sm:px-5 sm:pb-5">
                         <CryptoGateway
-                          compact
                           coin={cryptoCoin}
                           onCoinChange={(c) => {
                             setCryptoCoin(c);
@@ -2040,6 +2131,8 @@ function CheckoutPage() {
                             qty: l.item.qty,
                             customName: l.item.customName,
                           }))}
+                          couponCode={appliedCoupon || undefined}
+                          spinToken={readSpinToken(appliedCoupon)}
                           txid={cryptoTxid}
                           onTxidChange={(v) => {
                             setCryptoTxid(v);
@@ -2081,6 +2174,8 @@ function CheckoutPage() {
                       qty: l.item.qty,
                       customName: l.item.customName,
                     }))}
+                    couponCode={appliedCoupon || undefined}
+                    spinToken={readSpinToken(appliedCoupon)}
                     txid={cryptoTxid}
                     onTxidChange={(v) => {
                       setCryptoTxid(v);

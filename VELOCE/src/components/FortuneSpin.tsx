@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { X, Gift } from "lucide-react";
+import { spinFortuneWheel } from "@/lib/razorpay";
 
 export type Prize = {
   label: string;
@@ -62,35 +63,42 @@ export function FortuneSpin({ open, onClose }: { open: boolean; onClose: () => v
 
   if (!open) return null;
 
-  const handleSpin = () => {
+  const handleSpin = async () => {
     if (!canSpin || spinning) return;
 
     setSpinning(true);
     setShowResult(false);
 
-    // Weighted random selection
-    const totalWeight = PRIZES.reduce((sum, p) => sum + p.weight, 0);
-    let randomVal = Math.random() * totalWeight;
-    let winIndex = 0;
-    
-    for (let i = 0; i < PRIZES.length; i++) {
-      randomVal -= PRIZES[i].weight;
-      if (randomVal <= 0) {
-        winIndex = i;
-        break;
-      }
+    let spinResult: {
+      winIndex: number;
+      label: string;
+      code: string;
+      percent: number;
+      exp: number;
+      sig: string;
+    };
+    try {
+      spinResult = await spinFortuneWheel();
+    } catch {
+      setSpinning(false);
+      return;
     }
 
-    // Generate a unique random code for this user's spin (unless it's NO LUCK)
-    const isNoLuck = PRIZES[winIndex].label === "NO LUCK";
-    const uniqueCode = isNoLuck ? "NONE" : "VL-" + Math.random().toString(36).substring(2, 8).toUpperCase();
-    const winPrize = { ...PRIZES[winIndex], code: uniqueCode };
+    const winIndex = Math.max(0, Math.min(PRIZES.length - 1, spinResult.winIndex));
+    const winPrize = {
+      ...PRIZES[winIndex],
+      label: spinResult.label,
+      code: spinResult.code,
+      percent: spinResult.percent,
+      exp: spinResult.exp,
+      sig: spinResult.sig,
+    };
 
     // Calculate rotation:
     const sliceAngle = 360 / PRIZES.length;
     const extraSpins = 360 * 5;
-    const targetAngle = extraSpins + (360 - (winIndex * sliceAngle)) + (Math.random() * 20 - 10); 
-    
+    const targetAngle = extraSpins + (360 - (winIndex * sliceAngle)) + (Math.random() * 20 - 10);
+
     const newRotation = rotation + targetAngle;
     setRotation(newRotation);
 
@@ -101,7 +109,7 @@ export function FortuneSpin({ open, onClose }: { open: boolean; onClose: () => v
       setCanSpin(false);
       localStorage.setItem("veloce_last_spin", Date.now().toString());
       localStorage.setItem("veloce_last_prize", JSON.stringify(winPrize));
-    }, 5000); 
+    }, 5000);
   };
 
   const handleCopy = () => {

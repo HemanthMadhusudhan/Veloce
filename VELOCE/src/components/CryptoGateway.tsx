@@ -18,6 +18,7 @@ import {
   getCryptoWalletAddress,
   type CryptoCoin,
 } from "@/lib/crypto";
+import type { SpinTokenPayload } from "@/lib/razorpay";
 
 const COIN_META: Record<
   CryptoCoin,
@@ -49,6 +50,9 @@ export function CryptoGateway({
   expectedUsd,
   isIndia = false,
   items = [],
+  couponCode,
+  accessToken,
+  spinToken,
   txid,
   onTxidChange,
   verifiedTxid,
@@ -62,6 +66,9 @@ export function CryptoGateway({
   expectedUsd: number;
   isIndia?: boolean;
   items?: { id: string; qty: number; customName?: string }[];
+  couponCode?: string;
+  accessToken?: string;
+  spinToken?: SpinTokenPayload | null;
   txid: string;
   onTxidChange: (v: string) => void;
   verifiedTxid: string | null;
@@ -177,6 +184,9 @@ export function CryptoGateway({
           expectedUsd,
           isIndia,
           items,
+          couponCode,
+          accessToken,
+          spinToken,
         },
       });
       if (res.verified) {
