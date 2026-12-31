@@ -357,6 +357,7 @@ CREATE POLICY "Admins can delete storage objects" ON storage.objects
 -- ============================================================================
 
 -- Safe atomic wallet deduction for the currently signed-in user (prevents overdraft / client tampering)
+DROP FUNCTION IF EXISTS public.deduct_own_wallet(numeric, text);
 CREATE OR REPLACE FUNCTION public.deduct_own_wallet(p_amount numeric, p_description text DEFAULT 'Order payment')
 RETURNS numeric
 LANGUAGE plpgsql
@@ -402,6 +403,7 @@ REVOKE ALL ON FUNCTION public.deduct_own_wallet(numeric, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.deduct_own_wallet(numeric, text) TO authenticated, service_role;
 
 -- Admin-only arbitrary wallet adjustment RPC
+DROP FUNCTION IF EXISTS public.update_wallet_balance(uuid, numeric);
 CREATE OR REPLACE FUNCTION public.update_wallet_balance(p_user_id uuid, p_amount numeric)
 RETURNS void
 LANGUAGE plpgsql
@@ -427,6 +429,7 @@ REVOKE ALL ON FUNCTION public.update_wallet_balance(uuid, numeric) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.update_wallet_balance(uuid, numeric) TO authenticated, service_role;
 
 -- Admin-only delete user RPC (revoke anon!)
+DROP FUNCTION IF EXISTS public.delete_user_admin(uuid);
 CREATE OR REPLACE FUNCTION public.delete_user_admin(target_user_id uuid)
 RETURNS void
 LANGUAGE plpgsql
@@ -457,6 +460,7 @@ REVOKE ALL ON FUNCTION public.delete_user_admin(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.delete_user_admin(uuid) TO authenticated, service_role;
 
 -- Harden deduct_product_stock (authenticated + service_role only, bounded qty)
+DROP FUNCTION IF EXISTS public.deduct_product_stock(jsonb);
 CREATE OR REPLACE FUNCTION public.deduct_product_stock(p_items jsonb)
 RETURNS void
 LANGUAGE plpgsql
