@@ -33,6 +33,12 @@ import { useRegion } from "@/lib/region";
 import { pickRelatedProducts, useRecommendationSeed } from "@/lib/recommendations";
 import { useShop } from "@/lib/store";
 import { TEAM_LOGOS } from "@/lib/logos";
+import { SLEEVE_PATCHES, getPatchFee, isFootballCategory, REAL_PHOTOS_DRIVE_URL } from "@/lib/addons";
+import { PincodeEstimator } from "@/components/PincodeEstimator";
+import { ProductReviews } from "@/components/ProductReviews";
+import { RestockAlert } from "@/components/RestockAlert";
+import { SizeFinderModal } from "@/components/SizeFinderModal";
+import { trackAddToCart, trackViewContent } from "@/components/Analytics";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/product/$id")({
@@ -573,10 +579,11 @@ function Pdp() {
     );
   }
 
-  const { addToCart, toggleWishlist, wishlist, isAdmin } = useShop();
+  const { addToCart, toggleWishlist, wishlist, isAdmin, userId, profile } = useShop();
   const [size, setSize] = useState<string>("");
   const [sizeError, setSizeError] = useState(false);
   const [qty, setQty] = useState(1);
+  const [patch, setPatch] = useState("");
   const [activeAccordion, setActiveAccordion] = useState<string | null>("description");
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
@@ -585,6 +592,15 @@ function Pdp() {
   const inlineAddRef = useRef<HTMLDivElement>(null);
   const sizeSectionRef = useRef<HTMLDivElement>(null);
   const reviewsRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    trackViewContent({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      category: product.category,
+    });
+  }, [product.id, product.name, product.price, product.category]);
 
   useEffect(() => {
     const el = inlineAddRef.current;
@@ -637,9 +653,16 @@ function Pdp() {
     }
     setSizeError(false);
     addToCart(
-      { id: product.id, qty, size, color },
+      { id: product.id, qty, size, color, patch: patch || undefined },
       product.stockBySize?.[size] !== undefined ? product.stockBySize[size] : product.stock,
     );
+    trackAddToCart({
+      id: product.id,
+      name: product.name,
+      price: product.price + getPatchFee(patch),
+      qty,
+      category: product.category,
+    });
   };
 
   const ratingRows = [
@@ -797,6 +820,19 @@ function Pdp() {
                     ? "Free express delivery across India (4–5 days) · 4-day easy exchange"
                     : region.shippingNote}
                 </p>
+                {isFootballCategory(product.category) && (
+                  <p className="mt-2.5 text-[13px] font-medium text-[#151919]">
+                    <a
+                      href={REAL_PHOTOS_DRIVE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold text-[#e85d38] hover:underline"
+                    >
+                      Click here
+                    </a>{" "}
+                    to view Real-time Sample Jerseys
+                  </p>
+                )}
               </div>
 
               {/* Size Selector Grid */}
@@ -842,6 +878,41 @@ function Pdp() {
                   })}
                 </div>
               </div>
+
+              {/* Sleeve Patch Add-On (Football kits only) */}
+              {isFootballCategory(product.category) && (
+                <div className="pt-1 border-t border-[#d2cfca]">
+                  <div className="flex items-center justify-between mb-2 pt-3">
+                    <span className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#151919]">
+                      Sleeve Patch Add-On
+                    </span>
+                    {getPatchFee(patch) > 0 && (
+                      <span className="text-[11px] font-mono font-bold text-[#0fa958]">
+                        +₹{getPatchFee(patch)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {SLEEVE_PATCHES.map((opt) => {
+                      const selected = opt.feeInr === 0 ? !patch : patch === opt.label;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setPatch(opt.feeInr === 0 ? "" : opt.label)}
+                          className={`px-2.5 py-1.5 text-[11px] font-bold border transition-colors cursor-pointer ${
+                            selected
+                              ? "border-[#151919] bg-[#151919] text-[#eceae7]"
+                              : "border-[#b8b5b0] bg-[#eceae7] text-[#151919] hover:border-[#151919]"
+                          }`}
+                        >
+                          {opt.shortLabel} {opt.feeInr > 0 ? `+₹${opt.feeInr}` : ""}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {/* Quantity & Stock */}
               <div className="flex items-center justify-between pt-1">
@@ -917,6 +988,12 @@ function Pdp() {
                 </button>
               </div>
 
+              {/* Out-of-Stock Alert & Pincode Delivery Estimator */}
+              {currentStock <= 0 && (
+                <RestockAlert productId={product.id} productName={product.name} size={size || "L"} />
+              )}
+              <PincodeEstimator />
+
               {/* Clean Editorial Accordions */}
               <div className="border-t border-[#d2cfca] pt-1">
                 <PdpAccordion id="description" title="Details" active={activeAccordion} toggle={toggleAccordion}>
@@ -942,56 +1019,15 @@ function Pdp() {
           </aside>
         </div>
 
-        {/* RATINGS & REVIEWS — Minimal Editorial Monochrome */}
-        <section ref={reviewsRef} id="reviews" className="mt-14 lg:mt-20 border-t border-[#d2cfca] pt-10 lg:pt-12 px-4 sm:px-6 lg:px-0">
-          <div className="kb-label mb-2">
-            <span className="kb-square" />
-            <span>Ratings &amp; Reviews</span>
-          </div>
-          <h2 className="bk text-[24px] sm:text-[32px] tracking-[-0.025em] leading-none text-[#151919] mb-8">
-            Customer Ratings
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-start">
-            <div className="md:col-span-4 border border-[#d2cfca] bg-[#e3e0dc]/50 p-6 space-y-2">
-              <div className="flex items-baseline gap-2">
-                <span className="bk text-[48px] sm:text-[56px] leading-none text-[#151919] tabular-nums">
-                  {ratingVal.toFixed(1)}
-                </span>
-                <span className="text-[14px] font-bold text-[#565957]">/ 5.0</span>
-              </div>
-              <div className="flex items-center gap-1 pt-1">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className={`h-4 w-4 ${i < Math.round(ratingVal) ? "fill-[#151919] text-[#151919]" : "text-[#a9a7a3]"}`}
-                  />
-                ))}
-              </div>
-              <p className="text-[12px] font-semibold text-[#565957] pt-1">
-                Based on {reviewCount} verified customer reviews
-              </p>
-            </div>
-
-            <div className="md:col-span-8 space-y-3 py-1 max-w-xl">
-              {ratingRows.map((row) => (
-                <div key={row.stars} className="flex items-center gap-3.5">
-                  <span className="w-9 text-[12px] font-bold font-mono text-[#151919] shrink-0">
-                    {row.stars} ★
-                  </span>
-                  <div className="flex-1 h-[6px] bg-[#d2cfca] overflow-hidden">
-                    <div
-                      className="h-full bg-[#151919] transition-all duration-500"
-                      style={{ width: `${row.pct}%` }}
-                    />
-                  </div>
-                  <span className="w-10 text-right text-[12px] font-mono font-bold text-[#565957] shrink-0">
-                    {row.pct}%
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
+        {/* REAL PHOTO REVIEWS & GOOGLE DRIVE GALLERY */}
+        <section ref={reviewsRef} id="reviews" className="px-4 sm:px-6 lg:px-0">
+          <ProductReviews
+            productId={product.id}
+            productName={product.name}
+            category={product.category}
+            userId={userId}
+            userName={profile?.fullName}
+          />
         </section>
 
         {/* YOU MAY ALSO LIKE */}
@@ -1049,7 +1085,17 @@ function Pdp() {
         </div>
       )}
 
-      <SizeGuideModal open={sizeGuideOpen} onClose={() => setSizeGuideOpen(false)} />
+      <SizeFinderModal
+        open={sizeGuideOpen}
+        onClose={() => setSizeGuideOpen(false)}
+        isPlayerVersion={String(product.name || "").toLowerCase().includes("player version")}
+        availableSizes={sizesList}
+        onSelectSize={(s) => {
+          setSize(s);
+          setSizeError(false);
+          setQty(1);
+        }}
+      />
       <ImageLightbox
         images={images}
         index={lightboxIdx}

@@ -13,6 +13,7 @@ import {
 import {
   User,
   Package,
+  PackageSearch,
   Heart,
   NotebookTabs,
   SlidersHorizontal,
@@ -168,6 +169,7 @@ function ProfilePage() {
   const menuItems: { id: string; label: string; icon: typeof User; to?: string }[] = [
     { id: "overview", label: "Account Overview", icon: User },
     { id: "orders", label: "My Orders", icon: Package },
+    { id: "track", label: "Track Order", icon: PackageSearch, to: "/track-order" },
     { id: "wishlist", label: "Wishlist", icon: Heart, to: "/wishlist" },
     { id: "address", label: "Addresses", icon: NotebookTabs },
     { id: "wallet", label: "Veloce Wallet", icon: Wallet },
@@ -383,7 +385,17 @@ function ProfilePage() {
               >
                 <ArrowLeft className="h-4 w-4 stroke-[2.5]" /> Back to My Orders
               </button>
-              <span className={STATUS_BADGE_CLASSES}>{viewingOrder.status || "PENDING"}</span>
+              <div className="flex items-center gap-3">
+                <Link
+                  to="/track-order"
+                  search={{ orderId: formatOrderId(viewingOrder.id) }}
+                  className="inline-flex items-center gap-1.5 border border-[#151919] bg-[#151919] text-[#eceae7] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider hover:bg-[#151919]/85 transition-colors"
+                >
+                  <PackageSearch className="h-3.5 w-3.5" />
+                  <span>Track Order</span>
+                </Link>
+                <span className={STATUS_BADGE_CLASSES}>{viewingOrder.status || "PENDING"}</span>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 border border-[#d2cfca] divide-y sm:divide-y-0 sm:divide-x divide-gray-200 text-[13px]">

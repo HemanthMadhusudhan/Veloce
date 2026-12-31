@@ -8,6 +8,7 @@ import { useRegion } from "@/lib/region";
 import { useFestival } from "@/components/FestivalProvider";
 import { FestivalHeroBackdrop, FestivalHeroStage } from "@/components/FestivalLayer";
 import { CRICKET_RUNWAY_LOOKS, type RunwayLookOverride } from "./FootballRunway";
+import { MYSTERY_BOXES } from "@/lib/addons";
 import generatedModels from "@/lib/generated-models.json";
 
 const GENERATED_MODEL_MAP: Record<string, string> = generatedModels;
@@ -983,6 +984,78 @@ export function KerbsideHome({
                 }}
               />
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ====================================================================
+          SECTION 3B: MYSTERY BOXES — 6 Curated Bundle Tiers (1 to 5 Kits)
+         ==================================================================== */}
+      <section
+        id="mystery-boxes"
+        className="w-full bg-[#eceae7] text-[#151919] py-16 sm:py-24 px-5 sm:px-8 lg:px-12 border-t border-[#d2cfca]"
+      >
+        <div className="w-full max-w-[1440px] mx-auto">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 sm:mb-12">
+            <div>
+              <div className="kb-label mb-2">
+                <span className="kb-square" />
+                <span>MYSTERY BOXES</span>
+              </div>
+              <h2 className="bk text-[34px] sm:text-[52px] tracking-[-0.03em] leading-[0.95] text-[#151919]">
+                UNBOX THE DROP.
+              </h2>
+              <p className="mt-2.5 max-w-xl text-[13.5px] sm:text-[15px] text-[#565957]">
+                From 1-kit starter surprises to our 5-jersey Starting Five bundle — zero duplicates, exclude rival clubs, free shipping &amp; COD across India.
+              </p>
+            </div>
+            <Link
+              to="/mystery-box"
+              className="kb-btn kb-btn-solid self-start sm:self-auto px-6 h-[46px] text-[11px] justify-center shrink-0"
+            >
+              <span>Explore All 6 Boxes</span>
+              <ChevronRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            {MYSTERY_BOXES.map((box) => (
+              <Link
+                key={box.id}
+                to="/mystery-box"
+                className="group border border-[#d2cfca] bg-[#f4f3f1] hover:border-[#151919] transition-colors flex flex-col overflow-hidden"
+              >
+                <div className="relative aspect-square w-full bg-[#eceae7] overflow-hidden">
+                  <img
+                    src={box.image}
+                    alt={`${box.name} — ${box.kitCount} ${box.kitCount === 1 ? "model" : "models"} wearing mystery football kits`}
+                    loading="lazy"
+                    className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                  <span className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 bg-[#151919] text-[#eceae7] px-2 sm:px-2.5 py-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.14em]">
+                    {box.badge}
+                  </span>
+                </div>
+                <div className="p-3.5 sm:p-5 flex-1 flex flex-col justify-between gap-2">
+                  <div>
+                    <h3 className="font-bold text-[14px] sm:text-[18px] leading-tight text-[#151919] group-hover:underline">
+                      {box.name}
+                    </h3>
+                    <p className="mt-1 text-[11.5px] sm:text-[13px] text-[#565957] line-clamp-2">
+                      {box.tagline}
+                    </p>
+                  </div>
+                  <div className="flex items-baseline gap-2 pt-1.5">
+                    <span className="font-mono text-[15px] sm:text-[19px] font-bold text-[#151919]">
+                      {formatINR(box.price)}
+                    </span>
+                    <span className="font-mono text-[11px] sm:text-[12px] text-[#7a7c7b] line-through">
+                      {formatINR(box.compareAt)}
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
       </section>

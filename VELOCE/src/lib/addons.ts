@@ -39,6 +39,7 @@ export type MysteryBoxDef = {
   id: string;
   slug: string;
   name: string;
+  kitCount: number;
   tagline: string;
   price: number;
   compareAt: number;
@@ -54,10 +55,11 @@ export const MYSTERY_BOXES: MysteryBoxDef[] = [
     id: "mystery-box-club",
     slug: "mystery-box-club",
     name: "Club Kit Mystery Box",
+    kitCount: 1,
     tagline: "1 surprise European club jersey from our 26/27 & fan collection",
     price: 799,
     compareAt: 1999,
-    badge: "Best Seller",
+    badge: "1 Kit · Starter",
     description:
       "Receive 1 curated match-grade football jersey from top European clubs (La Liga, Premier League, Serie A, Bundesliga & more). Tell us clubs to avoid before checkout.",
     highlights: [
@@ -65,17 +67,18 @@ export const MYSTERY_BOXES: MysteryBoxDef[] = [
       "Exclude up to 2 rival clubs",
       "Free express shipping across India & COD",
     ],
-    image: "/products/uniform/fc-barcelona-home-26-27-player-version-0.webp",
+    image: "/mystery-box/club-1.webp",
     sizes: ["S", "M", "L", "XL", "XXL"],
   },
   {
     id: "mystery-box-retro",
     slug: "mystery-box-retro",
     name: "Retro Icon Mystery Box",
+    kitCount: 1,
     tagline: "1 classic vintage-era club or World Cup shirt",
     price: 899,
     compareAt: 2299,
-    badge: "Limited",
+    badge: "1 Kit · Retro",
     description:
       "Unbox an iconic 90s or 2000s heritage football jersey — styled for matchdays and streetwear alike.",
     highlights: [
@@ -83,17 +86,18 @@ export const MYSTERY_BOXES: MysteryBoxDef[] = [
       "Relaxed streetwear drape",
       "5% extra OFF on prepaid UPI / cards",
     ],
-    image: "/products/uniform/a-c-milan-home-26-27-player-version-0.webp",
+    image: "/mystery-box/retro-1.webp",
     sizes: ["S", "M", "L", "XL", "XXL"],
   },
   {
     id: "mystery-box-duo",
     slug: "mystery-box-duo",
     name: "2-Jersey Matchday Bundle",
-    tagline: "2 different curated jerseys at ₹749.50 each",
+    kitCount: 2,
+    tagline: "2 different curated jerseys (₹750 each)",
     price: 1499,
     compareAt: 3998,
-    badge: "Best Value",
+    badge: "2 Kits · Save 16%",
     description:
       "Double the drop — get 2 completely different match-grade jerseys in your size (guaranteed no duplicates).",
     highlights: [
@@ -101,7 +105,64 @@ export const MYSTERY_BOXES: MysteryBoxDef[] = [
       "Guaranteed zero duplicate kits",
       "Optional avoid-club preferences",
     ],
-    image: "/runway/hero-duo.webp",
+    image: "/mystery-box/bundle-2.webp",
+    sizes: ["S", "M", "L", "XL", "XXL"],
+  },
+  {
+    id: "mystery-box-trio",
+    slug: "mystery-box-trio",
+    name: "3-Jersey Hat-Trick Bundle",
+    kitCount: 3,
+    tagline: "3 different curated jerseys (₹716 each)",
+    price: 2149,
+    compareAt: 5997,
+    badge: "3 Kits · Popular",
+    description:
+      "Hat-trick rotation — unbox 3 distinct club, retro, or international football jerseys with zero repeats.",
+    highlights: [
+      "3 distinct match-grade jerseys",
+      "Guaranteed zero duplicates",
+      "Free express shipping across India & COD",
+    ],
+    image: "/mystery-box/bundle-3.webp",
+    sizes: ["S", "M", "L", "XL", "XXL"],
+  },
+  {
+    id: "mystery-box-quad",
+    slug: "mystery-box-quad",
+    name: "4-Jersey Squad Bundle",
+    kitCount: 4,
+    tagline: "4 different curated jerseys (₹700 each)",
+    price: 2799,
+    compareAt: 7996,
+    badge: "4 Kits · Save 22%",
+    description:
+      "Built for die-hard collectors or splitting with your 5-a-side crew — 4 unique jerseys in one drop.",
+    highlights: [
+      "4 unique club & national jerseys",
+      "Guaranteed zero duplicates",
+      "5% extra OFF on prepaid UPI / cards",
+    ],
+    image: "/mystery-box/bundle-4.webp",
+    sizes: ["S", "M", "L", "XL", "XXL"],
+  },
+  {
+    id: "mystery-box-five",
+    slug: "mystery-box-five",
+    name: "5-Jersey Starting Five Bundle",
+    kitCount: 5,
+    tagline: "5 different curated jerseys (₹680 each)",
+    price: 3399,
+    compareAt: 9995,
+    badge: "5 Kits · Best Value",
+    description:
+      "Our biggest drop — 5 completely different match-grade jerseys at our lowest per-shirt price ever.",
+    highlights: [
+      "5 unique jerseys (lowest price per kit: ₹680)",
+      "Guaranteed zero duplicate designs",
+      "Free express shipping across India & COD",
+    ],
+    image: "/mystery-box/bundle-5.webp",
     sizes: ["S", "M", "L", "XL", "XXL"],
   },
 ];

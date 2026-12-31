@@ -55,7 +55,7 @@ function BoxCard({ box }: { box: MysteryBoxDef }) {
 
   return (
     <article className="border border-[#d2cfca] bg-[#f4f3f1] flex flex-col">
-      <div className="relative aspect-[4/5] bg-[#eceae7] overflow-hidden flex items-center justify-center p-4">
+      <div className="relative aspect-square bg-[#eceae7] overflow-hidden flex items-center justify-center">
         <img
           src={box.image}
           alt={box.name}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PackageSearch, Loader2, CheckCircle2, Truck, Clock, XCircle } from "lucide-react";
 import { SiteChrome } from "@/components/chrome";
@@ -6,6 +6,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatINR } from "@/lib/format";
 
 export const Route = createFileRoute("/track-order")({
+  validateSearch: (search: Record<string, unknown>): { orderId?: string } => ({
+    orderId: typeof search.orderId === "string" ? search.orderId : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Track Your Order | Veloce Wear" },
@@ -47,11 +50,16 @@ function getStepIndex(status: string): number {
 }
 
 function TrackOrderPage() {
-  const [orderRef, setOrderRef] = useState("");
+  const search = Route.useSearch();
+  const [orderRef, setOrderRef] = useState(search.orderId || "");
   const [contact, setContact] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<TrackResult | null>(null);
+
+  useEffect(() => {
+    if (search.orderId) setOrderRef(search.orderId);
+  }, [search.orderId]);
 
   const handleTrack = async (e: React.FormEvent) => {
     e.preventDefault();

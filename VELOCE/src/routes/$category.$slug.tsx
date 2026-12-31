@@ -33,7 +33,7 @@ import { useShop } from "@/lib/store";
 import { useSiteImage } from "@/lib/site-images";
 import { TEAM_LOGOS } from "@/lib/logos";
 import { getLiveTeamLogo } from "@/lib/teams";
-import { SLEEVE_PATCHES, getPatchFee, isFootballCategory } from "@/lib/addons";
+import { SLEEVE_PATCHES, getPatchFee, isFootballCategory, REAL_PHOTOS_DRIVE_URL } from "@/lib/addons";
 import { PincodeEstimator } from "@/components/PincodeEstimator";
 import { ProductReviews } from "@/components/ProductReviews";
 import { RestockAlert } from "@/components/RestockAlert";
@@ -339,6 +339,19 @@ function MobilePdp({
              <span className="text-[13px] font-medium text-[#7a7c7b] line-through decoration-gray-300">{formatINR(product.compareAt)}</span>
            )}
         </div>
+        {isFootballCategory(product.category) && (
+          <p className="mt-3 text-[13px] font-medium text-[#151919]">
+            <a
+              href={REAL_PHOTOS_DRIVE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-[#e85d38] hover:underline"
+            >
+              Click here
+            </a>{" "}
+            to view Real-time Sample Jerseys
+          </p>
+        )}
         
         
       </div>
@@ -906,6 +919,19 @@ function Pdp() {
                 </div>
               )}
             </div>
+            {isFootballCategory(product.category) && (
+              <p className="mt-3 text-[13px] font-medium text-[#151919]">
+                <a
+                  href={REAL_PHOTOS_DRIVE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-[#e85d38] hover:underline"
+                >
+                  Click here
+                </a>{" "}
+                to view Real-time Sample Jerseys
+              </p>
+            )}
 
             <div className="mt-6">
               <div className="mb-2 text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
