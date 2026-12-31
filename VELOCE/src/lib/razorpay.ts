@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { findFestivalCoupon, type FestivalGlobalOverride } from "./festivals";
+import { getPatchFee, MYSTERY_BOX_PRICE_MAP } from "./addons";
 
 export type SpinTokenPayload = {
   code: string;
@@ -13,6 +14,7 @@ export type CartItemPricingInput = {
   id: string;
   qty: number;
   customName?: string;
+  patch?: string;
 };
 
 export type ServerOrderMode = "prepaid" | "cod" | "wallet_split" | "crypto" | "wallet_topup";
@@ -221,20 +223,35 @@ export async function computeServerOrderPricing(params: {
     if (!id || qty < 1 || qty > 50) {
       throw new Error("Invalid cart item");
     }
-    return { id, qty, customName: it.customName ? String(it.customName).trim().slice(0, 24) : "" };
+    return {
+      id,
+      qty,
+      customName: it.customName ? String(it.customName).trim().slice(0, 24) : "",
+      patch: it.patch ? String(it.patch).trim().slice(0, 60) : "",
+    };
   });
 
-  const uniqueIds = Array.from(new Set(sanitizedItems.map((i) => i.id)));
-  const inList = uniqueIds.map((id) => `"${encodeURIComponent(id)}"`).join(",");
-  const prodRes = await fetch(
-    `${url}/rest/v1/products?select=id,price&id=in.(${inList})`,
-    { headers: { apikey: key, Authorization: `Bearer ${key}` } },
+  const dbIds = Array.from(
+    new Set(sanitizedItems.map((i) => i.id).filter((id) => !MYSTERY_BOX_PRICE_MAP[id])),
   );
-  if (!prodRes.ok) {
-    throw new Error("Could not verify product prices on server");
+  const priceMap = new Map<string, number>();
+  for (const [boxId, boxPrice] of Object.entries(MYSTERY_BOX_PRICE_MAP)) {
+    priceMap.set(boxId, boxPrice);
   }
-  const prodRows: { id: string; price: number }[] = await prodRes.json();
-  const priceMap = new Map(prodRows.map((r) => [String(r.id), Number(r.price)]));
+  if (dbIds.length > 0) {
+    const inList = dbIds.map((id) => `"${encodeURIComponent(id)}"`).join(",");
+    const prodRes = await fetch(
+      `${url}/rest/v1/products?select=id,price&id=in.(${inList})`,
+      { headers: { apikey: key, Authorization: `Bearer ${key}` } },
+    );
+    if (!prodRes.ok) {
+      throw new Error("Could not verify product prices on server");
+    }
+    const prodRows: { id: string; price: number }[] = await prodRes.json();
+    for (const r of prodRows) {
+      priceMap.set(String(r.id), Number(r.price));
+    }
+  }
 
   let subtotal = 0;
   for (const item of sanitizedItems) {
@@ -242,7 +259,7 @@ export async function computeServerOrderPricing(params: {
     if (!Number.isFinite(unitPrice) || (unitPrice ?? 0) <= 0) {
       throw new Error("One or more products could not be verified");
     }
-    subtotal += (unitPrice! + (item.customName ? CUSTOM_PRINT_INR : 0)) * item.qty;
+    subtotal += (unitPrice! + (item.customName ? CUSTOM_PRINT_INR : 0) + getPatchFee(item.patch)) * item.qty;
   }
 
   const verifiedUser = await fetchVerifiedUser(url, anonKey, params.accessToken);

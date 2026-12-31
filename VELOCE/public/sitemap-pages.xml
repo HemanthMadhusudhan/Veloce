@@ -316,6 +316,20 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://velocewear.shop/mystery-box</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/mystery-box" />
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://velocewear.shop/track-order</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/track-order" />
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://velocewear.shop/shop/cricket</loc>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velocewear.shop/shop/cricket" />
     <lastmod>2026-12-31</lastmod>

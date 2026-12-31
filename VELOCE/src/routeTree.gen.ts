@@ -14,12 +14,14 @@ import { Route as Under899RouteImport } from './routes/under-899'
 import { Route as Under799RouteImport } from './routes/under-799'
 import { Route as Under699RouteImport } from './routes/under-699'
 import { Route as Under1399RouteImport } from './routes/under-1399'
+import { Route as TrackOrderRouteImport } from './routes/track-order'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PlayerVersionRouteImport } from './routes/player-version'
 import { Route as NewKitsRouteImport } from './routes/new-kits'
+import { Route as MysteryBoxRouteImport } from './routes/mystery-box'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as CustomisedRouteImport } from './routes/customised'
 import { Route as CheckoutRouteImport } from './routes/checkout'
@@ -67,6 +69,11 @@ const Under1399Route = Under1399RouteImport.update({
   path: '/under-1399',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrackOrderRoute = TrackOrderRouteImport.update({
+  id: '/track-order',
+  path: '/track-order',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
   path: '/shop',
@@ -95,6 +102,11 @@ const PlayerVersionRoute = PlayerVersionRouteImport.update({
 const NewKitsRoute = NewKitsRouteImport.update({
   id: '/new-kits',
   path: '/new-kits',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MysteryBoxRoute = MysteryBoxRouteImport.update({
+  id: '/mystery-box',
+  path: '/mystery-box',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -209,12 +221,14 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof CheckoutRoute
   '/customised': typeof CustomisedRoute
   '/login': typeof LoginRoute
+  '/mystery-box': typeof MysteryBoxRoute
   '/new-kits': typeof NewKitsRoute
   '/player-version': typeof PlayerVersionRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/shop': typeof ShopRouteWithChildren
+  '/track-order': typeof TrackOrderRoute
   '/under-1399': typeof Under1399Route
   '/under-699': typeof Under699Route
   '/under-799': typeof Under799Route
@@ -243,11 +257,13 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutRoute
   '/customised': typeof CustomisedRoute
   '/login': typeof LoginRoute
+  '/mystery-box': typeof MysteryBoxRoute
   '/new-kits': typeof NewKitsRoute
   '/player-version': typeof PlayerVersionRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/track-order': typeof TrackOrderRoute
   '/under-1399': typeof Under1399Route
   '/under-699': typeof Under699Route
   '/under-799': typeof Under799Route
@@ -277,12 +293,14 @@ export interface FileRoutesById {
   '/checkout': typeof CheckoutRoute
   '/customised': typeof CustomisedRoute
   '/login': typeof LoginRoute
+  '/mystery-box': typeof MysteryBoxRoute
   '/new-kits': typeof NewKitsRoute
   '/player-version': typeof PlayerVersionRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/shop': typeof ShopRouteWithChildren
+  '/track-order': typeof TrackOrderRoute
   '/under-1399': typeof Under1399Route
   '/under-699': typeof Under699Route
   '/under-799': typeof Under799Route
@@ -313,12 +331,14 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/customised'
     | '/login'
+    | '/mystery-box'
     | '/new-kits'
     | '/player-version'
     | '/profile'
     | '/reset-password'
     | '/search'
     | '/shop'
+    | '/track-order'
     | '/under-1399'
     | '/under-699'
     | '/under-799'
@@ -347,11 +367,13 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/customised'
     | '/login'
+    | '/mystery-box'
     | '/new-kits'
     | '/player-version'
     | '/profile'
     | '/reset-password'
     | '/search'
+    | '/track-order'
     | '/under-1399'
     | '/under-699'
     | '/under-799'
@@ -380,12 +402,14 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/customised'
     | '/login'
+    | '/mystery-box'
     | '/new-kits'
     | '/player-version'
     | '/profile'
     | '/reset-password'
     | '/search'
     | '/shop'
+    | '/track-order'
     | '/under-1399'
     | '/under-699'
     | '/under-799'
@@ -415,12 +439,14 @@ export interface RootRouteChildren {
   CheckoutRoute: typeof CheckoutRoute
   CustomisedRoute: typeof CustomisedRoute
   LoginRoute: typeof LoginRoute
+  MysteryBoxRoute: typeof MysteryBoxRoute
   NewKitsRoute: typeof NewKitsRoute
   PlayerVersionRoute: typeof PlayerVersionRoute
   ProfileRoute: typeof ProfileRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SearchRoute: typeof SearchRoute
   ShopRoute: typeof ShopRouteWithChildren
+  TrackOrderRoute: typeof TrackOrderRoute
   Under1399Route: typeof Under1399Route
   Under699Route: typeof Under699Route
   Under799Route: typeof Under799Route
@@ -473,6 +499,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Under1399RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/track-order': {
+      id: '/track-order'
+      path: '/track-order'
+      fullPath: '/track-order'
+      preLoaderRoute: typeof TrackOrderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shop': {
       id: '/shop'
       path: '/shop'
@@ -513,6 +546,13 @@ declare module '@tanstack/react-router' {
       path: '/new-kits'
       fullPath: '/new-kits'
       preLoaderRoute: typeof NewKitsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mystery-box': {
+      id: '/mystery-box'
+      path: '/mystery-box'
+      fullPath: '/mystery-box'
+      preLoaderRoute: typeof MysteryBoxRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -695,12 +735,14 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutRoute: CheckoutRoute,
   CustomisedRoute: CustomisedRoute,
   LoginRoute: LoginRoute,
+  MysteryBoxRoute: MysteryBoxRoute,
   NewKitsRoute: NewKitsRoute,
   PlayerVersionRoute: PlayerVersionRoute,
   ProfileRoute: ProfileRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SearchRoute: SearchRoute,
   ShopRoute: ShopRouteWithChildren,
+  TrackOrderRoute: TrackOrderRoute,
   Under1399Route: Under1399Route,
   Under699Route: Under699Route,
   Under799Route: Under799Route,

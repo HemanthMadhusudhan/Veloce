@@ -21,6 +21,7 @@ import { RegionSwitcherModal } from "@/components/RegionSwitcherModal";
 import { FestivalProvider } from "@/components/FestivalProvider";
 import { FestivalAmbientCanvas } from "@/components/FestivalLayer";
 import { SiteBootCurtain } from "@/components/SiteBootCurtain";
+import { AnalyticsScripts } from "@/components/Analytics";
 
 import { Toaster } from "@/components/ui/sonner";
 import { NotFoundPage } from "@/components/NotFoundPage";
@@ -211,6 +212,17 @@ function RootShell({ children }: { children: ReactNode }) {
     if (typeof window !== "undefined" && window.location.hostname === "www.velocewear.shop") {
       window.location.replace(`https://velocewear.shop${window.location.pathname}${window.location.search}`);
     }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const ref = params.get("ref")?.trim().toUpperCase();
+      if (ref && /^VEL[A-F0-9]{6}$/.test(ref)) {
+        localStorage.setItem("veloce_referral_code", ref);
+      }
+    } catch {}
   }, []);
 
   useEffect(() => {
@@ -450,6 +462,7 @@ function RootComponent() {
               <SiteImagesProvider>
                 <TeamsProvider>
                   <ScrollToTop />
+                  <AnalyticsScripts />
                   <AnimatedRouteContent />
                   <FestivalAmbientCanvas />
                   <SiteBootCurtain />

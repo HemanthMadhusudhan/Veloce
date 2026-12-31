@@ -35,6 +35,7 @@ export type CartItem = {
   compareAt?: number;
   customName?: string;
   customNumber?: string;
+  patch?: string;
 };
 
 export type OrderStatus =
@@ -298,6 +299,17 @@ export function ShopProvider({ children }: { children: ReactNode }) {
           setProfile(userProfile);
           setIsAdmin(isUserAdmin);
           setIsOwner(isThisOwner);
+
+          // Link pending referral code (if user signed up via ?ref=VELXXXXXX)
+          if (typeof window !== "undefined") {
+            try {
+              const pendingRef = localStorage.getItem("veloce_referral_code");
+              if (pendingRef && /^VEL[A-F0-9]{6}$/.test(pendingRef)) {
+                localStorage.removeItem("veloce_referral_code");
+                supabase.rpc("register_referral", { p_code: pendingRef }).then(() => {});
+              }
+            } catch {}
+          }
         } catch (err) {
           console.error("Failed to fetch user profile:", err);
         }
@@ -432,7 +444,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
           (x) =>
             x.id === i.id &&
             x.size === i.size &&
-            x.color === i.color,
+            x.color === i.color &&
+            (x.patch || "") === (i.patch || ""),
         );
         if (idx >= 0) {
           const copy = [...prev];

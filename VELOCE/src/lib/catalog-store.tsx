@@ -53,6 +53,7 @@ const NATURAL_IMG_MAP: Record<string, string[]> = {};
 });
 
 import { generateProductSlug, slugify } from "./slugify";
+import { getMysteryBoxAsProduct } from "./addons";
 
 // Strip third-party sportswear brand names & restricted copy/authentic/original/official claims
 const BRAND_NAME_RE = /\b(?:adidas|addidas|nike|puma|new\s+balance|kappa|umbro|macron|castore|joma|hummel|under\s+armour|reebok|asics|mizuno)\b/gi;
@@ -609,7 +610,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 
   const value: Ctx = {
     products,
-    getById: (id) => products.find((p) => p.id === id),
+    getById: (id) => products.find((p) => p.id === id) || getMysteryBoxAsProduct(id),
     updateProduct,
     addProduct,
     removeProduct,

@@ -14,6 +14,8 @@ import { computeCart } from "@/lib/pricing";
 import { useRegion } from "@/lib/region";
 import { pickRelatedProducts, useRecommendationSeed } from "@/lib/recommendations";
 import { formatFlatShippingINR, formatINR, formatOrderTotal } from "@/lib/format";
+import { getPatchFee } from "@/lib/addons";
+import { trackBeginCheckout, trackPurchase } from "@/components/Analytics";
 import { POSTAL_RULES, validatePostalCode, lookupPostalCode } from "@/lib/postal";
 import { ProductCard, ProductCardMedia } from "@/components/ProductCard";
 import { OrderReceiptPrinter } from "@/components/ReceiptPrinter";
@@ -299,7 +301,7 @@ function CheckoutPage() {
   const mrpTotal = useMemo(
     () =>
       lines.reduce((sum, { item, product: p }) => {
-        const customFee = item.customName ? 100 : 0;
+        const customFee = (item.customName ? 100 : 0) + getPatchFee(item.patch);
         const unitMrp = (p.compareAt && p.compareAt > p.price ? p.compareAt : p.price) + customFee;
         return sum + unitMrp * item.qty;
       }, 0),
@@ -764,6 +766,7 @@ function CheckoutPage() {
       color: l.item.color,
       customName: l.item.customName,
       customNumber: l.item.customNumber,
+      patch: l.item.patch,
     }));
 
   const buildBaseCustomer = () => ({
@@ -795,6 +798,7 @@ function CheckoutPage() {
     clearCart();
     setCompletedOrder(created);
     setIsProcessing(false);
+    trackPurchase(created.id, created.total, itemCount);
     toast.success(successMessage);
   };
 
@@ -864,6 +868,7 @@ function CheckoutPage() {
         id: l.product.id,
         qty: l.item.qty,
         customName: l.item.customName,
+        patch: l.item.patch,
       }));
       const orderRes = await createRazorpayOrder({
         data: {
@@ -1039,6 +1044,7 @@ function CheckoutPage() {
           id: l.product.id,
           qty: l.item.qty,
           customName: l.item.customName,
+          patch: l.item.patch,
         }));
         const { data: sessionData } = await supabase.auth.getSession();
         const recheck = await verifyCryptoTx({
@@ -1102,6 +1108,7 @@ function CheckoutPage() {
           id: l.product.id,
           qty: l.item.qty,
           customName: l.item.customName,
+          patch: l.item.patch,
         }));
         const { data: sessionData } = await supabase.auth.getSession();
         const serverMode = paymentOption === "wallet" ? "wallet_split" : "prepaid";
@@ -1451,12 +1458,12 @@ function CheckoutPage() {
                             </h3>
                             <div className="text-right shrink-0 font-sans">
                               <div className="font-bold text-[14px] sm:text-[15px] text-[#151919]">
-                                {formatINR((p.price + (item.customName ? 100 : 0)) * item.qty)}
+                                {formatINR((p.price + (item.customName ? 100 : 0) + getPatchFee(item.patch)) * item.qty)}
                               </div>
                               {p.compareAt && p.compareAt > p.price && (
                                 <div className="flex items-center justify-end gap-1.5 mt-0.5">
                                   <span className="text-[12px] text-[#7a7c7b] line-through">
-                                    {formatINR((p.compareAt + (item.customName ? 100 : 0)) * item.qty)}
+                                    {formatINR((p.compareAt + (item.customName ? 100 : 0) + getPatchFee(item.patch)) * item.qty)}
                                   </span>
                                   <span className="text-[11px] font-bold text-[#4f7fae]">
                                     Save {Math.round((1 - p.price / p.compareAt) * 100)}%
@@ -1479,6 +1486,12 @@ function CheckoutPage() {
                                 {item.customName && (
                                   <span className="text-[#eceae7]/75 font-mono">(+{formatINR(100)})</span>
                                 )}
+                              </span>
+                            )}
+                            {item.patch && getPatchFee(item.patch) > 0 && (
+                              <span className="inline-flex items-center gap-1 bg-[#e2ece7] border border-[#b8cfc4] text-[#0fa958] px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.06em]">
+                                <span>{item.patch}</span>
+                                <span className="font-mono">(+{formatINR(getPatchFee(item.patch))})</span>
                               </span>
                             )}
                             {(() => {
@@ -2130,6 +2143,7 @@ function CheckoutPage() {
                             id: l.product.id,
                             qty: l.item.qty,
                             customName: l.item.customName,
+                            patch: l.item.patch,
                           }))}
                           couponCode={appliedCoupon || undefined}
                           spinToken={readSpinToken(appliedCoupon)}
@@ -2173,6 +2187,7 @@ function CheckoutPage() {
                       id: l.product.id,
                       qty: l.item.qty,
                       customName: l.item.customName,
+                      patch: l.item.patch,
                     }))}
                     couponCode={appliedCoupon || undefined}
                     spinToken={readSpinToken(appliedCoupon)}

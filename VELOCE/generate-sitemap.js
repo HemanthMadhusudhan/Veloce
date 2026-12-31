@@ -179,6 +179,8 @@ async function generateSitemap() {
       { path: '/new-kits', changefreq: 'daily', priority: '0.9' },
       { path: '/player-version', changefreq: 'daily', priority: '0.9' },
       { path: '/customised', changefreq: 'weekly', priority: '0.85' },
+      { path: '/mystery-box', changefreq: 'weekly', priority: '0.85' },
+      { path: '/track-order', changefreq: 'monthly', priority: '0.6' },
       { path: '/shop/cricket', changefreq: 'weekly', priority: '0.8' },
       { path: '/blog', changefreq: 'weekly', priority: '0.7' },
       ...blogRoutes.map((p) => ({ path: p, changefreq: 'monthly', priority: '0.65' })),

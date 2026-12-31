@@ -25,6 +25,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { type AppUser, supabase } from "@/integrations/supabase/client";
+import { ReferralCard } from "@/components/ReferralCard";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/profile")({
@@ -170,6 +171,7 @@ function ProfilePage() {
     { id: "wishlist", label: "Wishlist", icon: Heart, to: "/wishlist" },
     { id: "address", label: "Addresses", icon: NotebookTabs },
     { id: "wallet", label: "Veloce Wallet", icon: Wallet },
+    { id: "referrals", label: "Refer & Earn", icon: Gift },
     { id: "settings", label: "Account Settings", icon: SlidersHorizontal },
   ];
 
@@ -685,6 +687,15 @@ function ProfilePage() {
               </button>
             </div>
           </div>
+        </div>
+      );
+    }
+
+    if (section === "referrals" && profile?.id) {
+      return (
+        <div className="space-y-6">
+          <h2 className="text-2xl font-bold text-[#151919] tracking-tight">Refer &amp; Earn</h2>
+          <ReferralCard userId={profile.id} />
         </div>
       );
     }

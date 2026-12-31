@@ -1,6 +1,7 @@
 import type { CartItem } from "./store";
 import type { Product } from "./catalog";
 import { getActiveCurrency, INTL_SHIPPING_INR_BASE } from "./format";
+import { getPatchFee, MYSTERY_BOX_PRICE_MAP } from "./addons";
 
 export type CartLine = {
   item: CartItem;
@@ -43,11 +44,22 @@ export function computeCart(
   isIndiaOverride?: boolean,
 ): CartTotals {
   const enriched = cart
-    .map((c) => ({ item: c, product: lookup(c.id) }))
-    .filter((x): x is { item: CartItem; product: Product } => !!x.product);
+    .map((c) => {
+      const p = lookup(c.id);
+      if (!p) return null;
+      const lockedPrice = MYSTERY_BOX_PRICE_MAP[c.id];
+      return { item: c, product: lockedPrice ? { ...p, price: lockedPrice } : p };
+    })
+    .filter((x): x is { item: CartItem; product: Product } => !!x);
 
   const itemCount = enriched.reduce((a, b) => a + b.item.qty, 0);
-  const subtotal = enriched.reduce((a, b) => a + (b.product.price + (b.item.customName ? 100 : 0)) * b.item.qty, 0);
+  const subtotal = enriched.reduce(
+    (a, b) =>
+      a +
+      (b.product.price + (b.item.customName ? 100 : 0) + getPatchFee(b.item.patch)) *
+        b.item.qty,
+    0,
+  );
 
   // Check for unique Fortune Spin coupon codes
   let fortuneDiscount = 0;
@@ -112,7 +124,7 @@ export function computeCart(
   const lines: CartLine[] = enriched.map(({ item, product }) => {
     const k = `${item.id}|${item.size}|${item.color}`;
     const freeUnits = freeCountByKey.get(k) ?? 0;
-    const unitPrice = product.price + (item.customName ? 100 : 0);
+    const unitPrice = product.price + (item.customName ? 100 : 0) + getPatchFee(item.patch);
     const lineSubtotal = unitPrice * item.qty;
 
     let lineDiscount = 0;

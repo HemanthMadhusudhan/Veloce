@@ -395,12 +395,13 @@ export function SiteFooter() {
         [t("nav.worldCup"), "/shop/worldcup"],
         [t("nav.playerVersion"), "/player-version"],
         [t("nav.customised"), "/customised"],
+        ["Mystery Boxes", "/mystery-box"],
       ],
     },
     {
       title: "HELP & SUPPORT",
       links: [
-        ["Track Order", "/profile?tab=orders"],
+        ["Track Order", "/track-order"],
         ["Shipping Policy", "/info/shipping"],
         ["Returns & Exchange", "/info/returns"],
         ["FAQ", "/info/faq"],

@@ -33,6 +33,12 @@ import { useShop } from "@/lib/store";
 import { useSiteImage } from "@/lib/site-images";
 import { TEAM_LOGOS } from "@/lib/logos";
 import { getLiveTeamLogo } from "@/lib/teams";
+import { SLEEVE_PATCHES, getPatchFee, isFootballCategory } from "@/lib/addons";
+import { PincodeEstimator } from "@/components/PincodeEstimator";
+import { ProductReviews } from "@/components/ProductReviews";
+import { RestockAlert } from "@/components/RestockAlert";
+import { SizeFinderModal } from "@/components/SizeFinderModal";
+import { trackAddToCart, trackViewContent } from "@/components/Analytics";
 
 export const Route = createFileRoute("/$category/$slug")({
   loader: ({ params }) => ({ slug: params.slug, product: getLiveProductBySlug(params.slug) ?? null }),
@@ -264,6 +270,7 @@ function MobilePdp({
   color, size, setSize, qty, setQty,
   canCustomise, customiseOpen, setCustomiseOpen,
   customName, setCustomName, customNumber, setCustomNumber,
+  patch, setPatch, userId, userName,
   inlineAddRef, sizeGuideOpen, setSizeGuideOpen, related, showStickyAdd
 }: any) {
   const wished = wishlist.includes(product.id);
@@ -366,6 +373,39 @@ function MobilePdp({
           })}
         </div>
 
+        {/* SLEEVE PATCH ADD-ON (Football kits only) */}
+        {isFootballCategory(product.category) && (
+          <div className="mt-5 pt-4 border-t border-[#d2cfca]">
+            <div className="flex items-center justify-between mb-2.5">
+              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#565957]">
+                Sleeve Patch Add-On
+              </span>
+              {getPatchFee(patch) > 0 && (
+                <span className="text-[11px] font-mono font-bold text-[#0fa958]">+₹{getPatchFee(patch)}</span>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {SLEEVE_PATCHES.map((opt) => {
+                const selected = opt.feeInr === 0 ? !patch : patch === opt.label;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setPatch(opt.feeInr === 0 ? "" : opt.label)}
+                    className={`px-3 py-1.5 text-[11px] font-bold border transition-colors ${
+                      selected
+                        ? "border-[#151919] bg-[#151919] text-[#eceae7]"
+                        : "border-[#d2cfca] bg-[#eceae7] text-[#151919]"
+                    }`}
+                  >
+                    {opt.shortLabel} {opt.feeInr > 0 ? `+₹${opt.feeInr}` : ""}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* QUANTITY AND STOCK */}
         <div className="mt-6 flex items-center gap-4">
           <div className="flex items-center border border-[#d2cfca] rounded-full h-[42px] w-[110px]">
@@ -416,9 +456,18 @@ function MobilePdp({
                   return;
                 }
                 addToCart(
-                  { id: product.id, qty, size, color, customName: canCustomise && customiseOpen && customName.trim() ? customName.trim().toUpperCase() : undefined, customNumber: canCustomise && customiseOpen && customNumber.trim() ? customNumber.trim() : undefined },
+                  {
+                    id: product.id,
+                    qty,
+                    size,
+                    color,
+                    patch: patch || undefined,
+                    customName: canCustomise && customiseOpen && customName.trim() ? customName.trim().toUpperCase() : undefined,
+                    customNumber: canCustomise && customiseOpen && customNumber.trim() ? customNumber.trim() : undefined,
+                  },
                   product.stockBySize?.[size] !== undefined ? product.stockBySize[size] : product.stock
-                )
+                );
+                trackAddToCart({ id: product.id, name: product.name, price: product.price + getPatchFee(patch), qty, category: product.category });
               }}
               className="flex-1 h-[56px] bg-[#1a1a1a] text-white flex items-center justify-center font-bold text-[14px] tracking-widest uppercase rounded-[4px] active:scale-[0.98] transition-all duration-300 shadow-md"
             >
@@ -426,6 +475,14 @@ function MobilePdp({
             </button>
           )
         )}
+      </div>
+
+      {/* PINCODE DELIVERY ESTIMATOR & RESTOCK ALERT */}
+      <div className="bg-[#eceae7] px-5 pb-6">
+        {(product.stock <= 0 || (size && (product.stockBySize?.[size] ?? product.stock) <= 0)) && (
+          <RestockAlert productId={product.id} productName={product.name} size={size} />
+        )}
+        <PincodeEstimator />
       </div>
 
       {/* ACCORDIONS (no unprofessional 4-box trust grid) */}
@@ -447,6 +504,17 @@ function MobilePdp({
         <MobileAccordion id="care" title="Care Instructions" active={activeAccordion} toggle={toggleAccordion}>
           Machine wash cold. Do not iron on print. Do not tumble dry. Wash inside out to preserve badge and sponsor quality.
         </MobileAccordion>
+      </div>
+
+      {/* REAL PHOTO REVIEWS & GOOGLE DRIVE GALLERY */}
+      <div className="bg-[#eceae7] px-5 pb-8">
+        <ProductReviews
+          productId={product.id}
+          productName={product.name}
+          category={product.category}
+          userId={userId}
+          userName={userName}
+        />
       </div>
 
       {/* RELATED */}
@@ -486,9 +554,18 @@ function MobilePdp({
                   return;
                 }
                 addToCart(
-                  { id: product.id, qty, size, color, customName: canCustomise && customiseOpen && customName.trim() ? customName.trim().toUpperCase() : undefined, customNumber: canCustomise && customiseOpen && customNumber.trim() ? customNumber.trim() : undefined },
+                  {
+                    id: product.id,
+                    qty,
+                    size,
+                    color,
+                    patch: patch || undefined,
+                    customName: canCustomise && customiseOpen && customName.trim() ? customName.trim().toUpperCase() : undefined,
+                    customNumber: canCustomise && customiseOpen && customNumber.trim() ? customNumber.trim() : undefined,
+                  },
                   product.stockBySize?.[size] !== undefined ? product.stockBySize[size] : product.stock
-                )
+                );
+                trackAddToCart({ id: product.id, name: product.name, price: product.price + getPatchFee(patch), qty, category: product.category });
               }}
               className="flex-1 h-[56px] bg-[#1a1a1a] text-white flex items-center justify-center font-bold text-[14px] tracking-widest uppercase rounded-[4px] active:scale-[0.98] transition-all duration-300 shadow-md"
             >
@@ -498,37 +575,17 @@ function MobilePdp({
         )}
       </div>
 
-      {/* SIZE GUIDE MODAL */}
-      {sizeGuideOpen && (
-        <div id="size-guide-modal" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-[#eceae7] rounded-[16px] w-full max-w-sm overflow-hidden flex flex-col shadow-2xl">
-            <div className="flex items-center justify-between p-5 border-b border-gray-100">
-              <h3 className="font-bold text-[15px] uppercase tracking-widest">Size Guide</h3>
-              <button onClick={() => setSizeGuideOpen(false)} className="p-1 rounded-full bg-[#e3e0dc] active:scale-95 transition-transform">
-                <X className="w-4 h-4 text-[#565957]" />
-              </button>
-            </div>
-            <div className="p-5 overflow-auto max-h-[60vh]">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-[#d2cfca]">
-                    <th className="pb-3 font-bold text-[#565957]">Size</th>
-                    <th className="pb-3 font-bold text-[#565957]">Chest (in)</th>
-                    <th className="pb-3 font-bold text-[#565957]">Length (in)</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  <tr><td className="py-3 font-bold">S</td><td className="py-3 text-[#565957]">38</td><td className="py-3 text-[#565957]">27</td></tr>
-                  <tr><td className="py-3 font-bold">M</td><td className="py-3 text-[#565957]">40</td><td className="py-3 text-[#565957]">28</td></tr>
-                  <tr><td className="py-3 font-bold">L</td><td className="py-3 text-[#565957]">42</td><td className="py-3 text-[#565957]">29</td></tr>
-                  <tr><td className="py-3 font-bold">XL</td><td className="py-3 text-[#565957]">44</td><td className="py-3 text-[#565957]">30</td></tr>
-                  <tr><td className="py-3 font-bold">XXL</td><td className="py-3 text-[#565957]">46</td><td className="py-3 text-[#565957]">31</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* SIZE GUIDE & FINDER MODAL */}
+      <SizeFinderModal
+        open={sizeGuideOpen}
+        onClose={() => setSizeGuideOpen(false)}
+        isPlayerVersion={String(product.name || "").toLowerCase().includes("player version")}
+        availableSizes={product.sizes}
+        onSelectSize={(s) => {
+          setSize(s);
+          setQty(1);
+        }}
+      />
     </div>
   );
 }
@@ -557,15 +614,25 @@ function Pdp() {
       </div>
     );
   }
-  const { addToCart, toggleWishlist, wishlist, isAdmin } = useShop();
+  const { addToCart, toggleWishlist, wishlist, isAdmin, userId, profile } = useShop();
   const [active, setActive] = useState(0);
   const [color, setColor] = useState(product.colors[0]);
   const [size, setSize] = useState(product.sizes.includes("S") ? "S" : product.sizes[0]);
   const [qty, setQty] = useState(1);
+  const [patch, setPatch] = useState("");
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
   const [rot, setRot] = useState(0);
   const [spin, setSpin] = useState(false);
   const dragRef = useRef<{ x: number; r: number } | null>(null);
+
+  useEffect(() => {
+    trackViewContent({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      category: product.category,
+    });
+  }, [product.id, product.name, product.price, product.category]);
 
   const [customName, setCustomName] = useState("");
   const [customNumber, setCustomNumber] = useState("");
@@ -648,6 +715,10 @@ function Pdp() {
         setCustomName={setCustomName}
         customNumber={customNumber}
         setCustomNumber={setCustomNumber}
+        patch={patch}
+        setPatch={setPatch}
+        userId={userId}
+        userName={profile?.fullName}
         inlineAddRef={inlineAddRef}
         sizeGuideOpen={sizeGuideOpen}
         setSizeGuideOpen={setSizeGuideOpen}
@@ -896,6 +967,39 @@ function Pdp() {
               </div>
             )}
 
+            {/* DESKTOP SLEEVE PATCH ADD-ON (Football kits only) */}
+            {isFootballCategory(product.category) && (
+              <div className="mt-5 pt-4 border-t border-border/50">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-foreground">
+                    Sleeve Patch Add-On
+                  </span>
+                  {getPatchFee(patch) > 0 && (
+                    <span className="text-xs font-mono font-bold text-[#0fa958]">+₹{getPatchFee(patch)}</span>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {SLEEVE_PATCHES.map((opt) => {
+                    const selected = opt.feeInr === 0 ? !patch : patch === opt.label;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setPatch(opt.feeInr === 0 ? "" : opt.label)}
+                        className={`px-3 py-1.5 text-[11px] font-bold border transition-colors cursor-pointer ${
+                          selected
+                            ? "border-[#151919] bg-[#151919] text-[#eceae7]"
+                            : "border-border/70 bg-card text-foreground hover:border-foreground"
+                        }`}
+                      >
+                        {opt.shortLabel} {opt.feeInr > 0 ? `+₹${opt.feeInr}` : ""}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             <div className="mt-5 flex items-center gap-3">
               <div className="inline-flex items-center rounded-full border border-border/70">
                 <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="px-3 py-2">
@@ -944,21 +1048,23 @@ function Pdp() {
                     </div>
                   ) : (
                     <button
-                      onClick={() =>
+                      onClick={() => {
                         addToCart(
                           {
                             id: product.id,
                             qty,
                             size,
                             color,
+                            patch: patch || undefined,
                             customName: canCustomise && customiseOpen && customName.trim() ? customName.trim().toUpperCase() : undefined,
                             customNumber: canCustomise && customiseOpen && customNumber.trim() ? customNumber.trim() : undefined,
                           },
                           product.stockBySize?.[size] !== undefined
                             ? product.stockBySize[size]
                             : product.stock,
-                        )
-                      }
+                        );
+                        trackAddToCart({ id: product.id, name: product.name, price: product.price + getPatchFee(patch), qty, category: product.category });
+                      }}
                       className="flex h-[52px] flex-1 items-center justify-center bg-[#151919] text-[15px] font-bold uppercase tracking-widest text-white transition hover:bg-black active:bg-black rounded-sm"
                     >
                       ADD TO CART
@@ -967,6 +1073,12 @@ function Pdp() {
                 </div>
               )}
             </div>
+
+            {/* DESKTOP RESTOCK ALERT & PINCODE ESTIMATOR */}
+            {(product.stock <= 0 || (size && (product.stockBySize?.[size] ?? product.stock) <= 0)) && (
+              <RestockAlert productId={product.id} productName={product.name} size={size} />
+            )}
+            <PincodeEstimator />
 
             <ul className="mt-6 space-y-3 border-t border-border/50 pt-5 text-xs text-muted-foreground">
               <li className="flex items-center gap-3">
@@ -1087,9 +1199,18 @@ function Pdp() {
                   return;
                 }
                 addToCart(
-                  { id: product.id, qty, size, color, customName: canCustomise && customiseOpen && customName.trim() ? customName.trim().toUpperCase() : undefined, customNumber: canCustomise && customiseOpen && customNumber.trim() ? customNumber.trim() : undefined },
+                  {
+                    id: product.id,
+                    qty,
+                    size,
+                    color,
+                    patch: patch || undefined,
+                    customName: canCustomise && customiseOpen && customName.trim() ? customName.trim().toUpperCase() : undefined,
+                    customNumber: canCustomise && customiseOpen && customNumber.trim() ? customNumber.trim() : undefined,
+                  },
                   product.stockBySize?.[size] !== undefined ? product.stockBySize[size] : product.stock
-                )
+                );
+                trackAddToCart({ id: product.id, name: product.name, price: product.price + getPatchFee(patch), qty, category: product.category });
               }}
               className="flex-1 h-[56px] bg-[#1a1a1a] text-white flex items-center justify-center font-bold text-[14px] tracking-widest uppercase rounded-[4px] active:scale-[0.98] transition-all duration-300 shadow-md"
             >
@@ -1099,37 +1220,26 @@ function Pdp() {
         )}
       </div>
 
-      {/* SIZE GUIDE MODAL */}
-      {sizeGuideOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in">
-          <div className="relative w-full max-w-md rounded-2xl bg-background border border-border/50 shadow-2xl p-6 animate-in zoom-in-95">
-            <button onClick={() => setSizeGuideOpen(false)} className="absolute right-4 top-4 rounded-full p-2 hover:bg-surface text-muted-foreground hover:text-foreground transition">
-              <X className="h-4 w-4" />
-            </button>
-            <h3 className="text-xl font-bold font-display uppercase tracking-wider mb-4">Size Guide</h3>
-            <p className="text-sm text-muted-foreground mb-6">Measurements are in inches. For player versions, we recommend going one size up as they have a tighter, athletic fit.</p>
-            
-            <div className="overflow-hidden rounded-xl border border-border/50">
-              <table className="w-full text-sm">
-                <thead className="bg-surface text-muted-foreground">
-                  <tr>
-                    <th className="py-3 px-4 text-left font-medium uppercase text-[10px] tracking-widest">Size</th>
-                    <th className="py-3 px-4 text-left font-medium uppercase text-[10px] tracking-widest">Chest</th>
-                    <th className="py-3 px-4 text-left font-medium uppercase text-[10px] tracking-widest">Length</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/50">
-                  <tr><td className="py-3 px-4 font-bold">S</td><td className="py-3 px-4 text-muted-foreground">38"</td><td className="py-3 px-4 text-muted-foreground">27"</td></tr>
-                  <tr><td className="py-3 px-4 font-bold">M</td><td className="py-3 px-4 text-muted-foreground">40"</td><td className="py-3 px-4 text-muted-foreground">28"</td></tr>
-                  <tr><td className="py-3 px-4 font-bold">L</td><td className="py-3 px-4 text-muted-foreground">42"</td><td className="py-3 px-4 text-muted-foreground">29"</td></tr>
-                  <tr><td className="py-3 px-4 font-bold">XL</td><td className="py-3 px-4 text-muted-foreground">44"</td><td className="py-3 px-4 text-muted-foreground">30"</td></tr>
-                  <tr><td className="py-3 px-4 font-bold">XXL</td><td className="py-3 px-4 text-muted-foreground">46"</td><td className="py-3 px-4 text-muted-foreground">31"</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* DESKTOP REAL PHOTO REVIEWS & DRIVE GALLERY */}
+      <ProductReviews
+        productId={product.id}
+        productName={product.name}
+        category={product.category}
+        userId={userId}
+        userName={profile?.fullName}
+      />
+
+      {/* SIZE GUIDE & FINDER MODAL */}
+      <SizeFinderModal
+        open={sizeGuideOpen}
+        onClose={() => setSizeGuideOpen(false)}
+        isPlayerVersion={String(product.name || "").toLowerCase().includes("player version")}
+        availableSizes={product.sizes}
+        onSelectSize={(s) => {
+          setSize(s);
+          setQty(1);
+        }}
+      />
       </div>
     </>
   );

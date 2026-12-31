@@ -96,7 +96,7 @@ export const verifyCryptoTx = createServerFn({ method: "POST" })
       txid: string;
       expectedUsd: number;
       isIndia?: boolean;
-      items: { id: string; qty: number; customName?: string }[];
+      items: { id: string; qty: number; customName?: string; patch?: string }[];
       couponCode?: string;
       accessToken?: string;
       spinToken?: SpinTokenPayload | null;
