@@ -440,7 +440,14 @@ export function SiteFooter() {
         {/* Mobile Brand Header + Accordions */}
         <div className="sm:hidden">
           <div className={`px-6 py-8 border-b ${isHome ? "border-white/10" : "border-[#d2cfca]"}`}>
-            <Logo light={isHome} />
+            <div className="flex items-center gap-3">
+              <img
+                src={isHome ? "/brand-mark-light.webp" : "/brand-mark-dark.webp"}
+                alt="Veloce Wear emblem"
+                className="h-9 w-9 object-contain shrink-0"
+              />
+              <Logo light={isHome} />
+            </div>
             <p className={`mt-3 max-w-xs text-[13px] leading-relaxed ${isHome ? "text-[#a9a7a3]" : "text-[#565957]"}`}>
               {isIndia
                 ? "match-grade football & cricket kits built for the street and the pitch."
@@ -493,7 +500,14 @@ export function SiteFooter() {
         {/* Desktop Balanced 5-Column Grid (Brand + 4 Link Columns) */}
         <div className="hidden sm:grid gap-8 lg:gap-10 grid-cols-2 md:grid-cols-4 lg:grid-cols-12 px-6 lg:px-10 py-14 lg:py-16">
           <div className="col-span-2 md:col-span-4 lg:col-span-4 pr-0 lg:pr-8">
-            <Logo light={isHome} />
+            <div className="flex items-center gap-3">
+              <img
+                src={isHome ? "/brand-mark-light.webp" : "/brand-mark-dark.webp"}
+                alt="Veloce Wear emblem"
+                className="h-10 w-10 object-contain shrink-0"
+              />
+              <Logo light={isHome} />
+            </div>
             <p className={`mt-4 max-w-xs text-[13.5px] leading-relaxed ${isHome ? "text-[#a9a7a3]" : "text-[#565957]"}`}>
               {isIndia
                 ? "match-grade football & cricket kits built for the street and the pitch."

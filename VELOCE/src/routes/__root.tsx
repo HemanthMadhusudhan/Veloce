@@ -171,11 +171,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
-      { rel: "icon", href: "/favicon-48x48.png", type: "image/png", sizes: "48x48" },
-      { rel: "icon", href: "/favicon-96x96.png", type: "image/png", sizes: "96x96" },
-      { rel: "icon", href: "/favicon-192x192.png", type: "image/png", sizes: "192x192" },
-      { rel: "apple-touch-icon", href: "/favicon-192x192.png", sizes: "192x192" },
+      { rel: "icon", href: "/favicon-light-32x32.png", type: "image/png", sizes: "32x32", media: "(prefers-color-scheme: light)" },
+      { rel: "icon", href: "/favicon-light-48x48.png", type: "image/png", sizes: "48x48", media: "(prefers-color-scheme: light)" },
+      { rel: "icon", href: "/favicon-light-96x96.png", type: "image/png", sizes: "96x96", media: "(prefers-color-scheme: light)" },
+      { rel: "icon", href: "/favicon-light-192x192.png", type: "image/png", sizes: "192x192", media: "(prefers-color-scheme: light)" },
+      { rel: "icon", href: "/favicon-dark-32x32.png", type: "image/png", sizes: "32x32", media: "(prefers-color-scheme: dark)" },
+      { rel: "icon", href: "/favicon-dark-48x48.png", type: "image/png", sizes: "48x48", media: "(prefers-color-scheme: dark)" },
+      { rel: "icon", href: "/favicon-dark-96x96.png", type: "image/png", sizes: "96x96", media: "(prefers-color-scheme: dark)" },
+      { rel: "icon", href: "/favicon-dark-192x192.png", type: "image/png", sizes: "192x192", media: "(prefers-color-scheme: dark)" },
+      { rel: "shortcut icon", href: "/favicon.ico", sizes: "48x48" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -206,6 +211,27 @@ function RootShell({ children }: { children: ReactNode }) {
     if (typeof window !== "undefined" && window.location.hostname === "www.velocewear.shop") {
       window.location.replace(`https://velocewear.shop${window.location.pathname}${window.location.search}`);
     }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const syncFavicon = () => {
+      const theme = mq.matches ? "dark" : "light";
+      let link = document.querySelector<HTMLLinkElement>('link[rel="icon"][data-dynamic-favicon="true"]');
+      if (!link) {
+        link = document.createElement("link");
+        link.rel = "icon";
+        link.type = "image/png";
+        link.sizes = "48x48";
+        link.setAttribute("data-dynamic-favicon", "true");
+        document.head.appendChild(link);
+      }
+      link.href = `/favicon-${theme}-48x48.png`;
+    };
+    syncFavicon();
+    mq.addEventListener?.("change", syncFavicon);
+    return () => mq.removeEventListener?.("change", syncFavicon);
   }, []);
   
   const isProductIdRoute = rawPath.startsWith("/product/");
