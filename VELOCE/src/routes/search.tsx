@@ -142,7 +142,7 @@ function SearchPage() {
 
   return (
     <SiteChrome>
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 pt-5 sm:pt-6 pb-12 sm:px-6 lg:px-8">
         <div className="mb-10 text-center">
           <h1 className="font-display text-4xl font-black uppercase tracking-tight text-foreground md:text-5xl">
             {curatedTitle || "Search Results"}

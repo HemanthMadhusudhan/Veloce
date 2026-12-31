@@ -25,7 +25,7 @@ function CricketShopPage() {
   if (!showCricket) {
     return (
       <SiteChrome>
-        <main className="min-h-[75svh] w-full bg-[#eceae7] text-[#151919] flex items-center justify-center px-5 pt-28 pb-20">
+        <main className="min-h-[75svh] w-full bg-[#eceae7] text-[#151919] flex items-center justify-center px-5 pt-8 pb-20">
           <div className="max-w-[520px] text-center space-y-5">
             <div className="mx-auto h-12 w-12 rounded-full border border-[#d2cfca] flex items-center justify-center">
               <Globe className="h-5 w-5 text-[#4f7fae]" />

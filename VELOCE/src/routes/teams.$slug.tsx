@@ -108,8 +108,8 @@ function TeamCollectionPage() {
 
   return (
     <SiteChrome>
-      <main className="w-full bg-[#eceae7] text-[#151919] pt-20 pb-20">
-        <div className="border-b border-[#151919]/15 py-8 sm:py-10 bg-[#eceae7]">
+      <main className="w-full bg-[#eceae7] text-[#151919] pt-0 pb-20">
+        <div className="border-b border-[#151919]/15 py-5 sm:py-7 bg-[#eceae7]">
           <header className="mx-auto max-w-7xl px-5 sm:px-6 flex flex-col gap-2">
             <nav aria-label="Breadcrumb" className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#565957] flex items-center gap-2">
               <Link to="/" className="hover:text-[#151919]">Home</Link>

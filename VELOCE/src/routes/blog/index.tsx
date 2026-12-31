@@ -26,7 +26,7 @@ export const Route = createFileRoute("/blog/")({
 function BlogIndex() {
   return (
     <SiteChrome>
-      <div className="mx-auto max-w-7xl px-5 py-20 sm:px-6">
+      <div className="mx-auto max-w-7xl px-5 pt-6 sm:pt-8 pb-16 sm:px-6">
         <h1 className="text-4xl font-display font-bold mb-4">Veloce Wear Blog</h1>
         <p className="text-muted-foreground mb-12 max-w-2xl">
           Buying guides, sizing tips, retro kit picks, and custom printing advice for football supporters in India and worldwide.

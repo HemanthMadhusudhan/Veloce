@@ -80,7 +80,7 @@ function ResetPage() {
         </button>
       </div>
 
-      <div className="w-full max-w-md mx-auto pt-32 pb-16 px-6">
+      <div className="w-full max-w-md mx-auto pt-8 pb-16 px-6">
         <h1 className="text-[32px] sm:text-[40px] font-extrabold uppercase tracking-tight text-[#151919] leading-[1.1] mb-2">
           RESET PASSWORD
         </h1>

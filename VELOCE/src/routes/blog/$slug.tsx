@@ -68,7 +68,7 @@ function BlogPost() {
 
   return (
     <SiteChrome>
-      <article className="mx-auto max-w-3xl px-5 py-20 sm:px-6">
+      <article className="mx-auto max-w-3xl px-5 pt-6 sm:pt-8 pb-16 sm:px-6">
         <nav aria-label="Breadcrumb" className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#565957] flex items-center gap-2 mb-5">
           <Link to="/" className="hover:text-[#151919]">Home</Link>
           <span>/</span>

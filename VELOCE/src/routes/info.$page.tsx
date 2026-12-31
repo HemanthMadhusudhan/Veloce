@@ -575,7 +575,7 @@ function InfoPage() {
   if (!data) {
     return (
       <SiteChrome>
-        <div className="mx-auto max-w-3xl px-5 pt-32 pb-20 text-center">
+        <div className="mx-auto max-w-3xl px-5 pt-6 sm:pt-8 pb-20 text-center">
           <h1 className="font-display text-4xl font-bold">Page not found</h1>
           <p className="mt-4 text-muted-foreground">The page you're looking for doesn't exist.</p>
         </div>
@@ -587,7 +587,7 @@ function InfoPage() {
 
   return (
     <SiteChrome>
-      <div className="mx-auto max-w-3xl px-5 pt-32 pb-20 sm:px-6">
+      <div className="mx-auto max-w-3xl px-5 pt-6 sm:pt-8 pb-20 sm:px-6">
         <div className="mb-8">
           <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.28em] text-brand">
             <Icon className="h-3.5 w-3.5" /> {data.subtitle}

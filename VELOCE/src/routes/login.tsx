@@ -307,7 +307,7 @@ function LoginPage() {
         </button>
       </div>
 
-      <div className="mx-auto w-full max-w-[420px] px-6 pt-16 pb-24 sm:pt-20">
+      <div className="mx-auto w-full max-w-[420px] px-6 pt-6 pb-20 sm:pt-10">
         {/* Brand Logo & Name */}
         <div className="flex items-center gap-3 mb-10">
           <div className="font-display font-black text-2xl tracking-tighter text-brand">VELOCE WEAR</div>

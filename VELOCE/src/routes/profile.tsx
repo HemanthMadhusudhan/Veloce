@@ -740,7 +740,7 @@ function ProfilePage() {
       {/* ======================================================== */}
       {/* DESKTOP (lg+) — CLEAN PUMA-STYLE 2-COLUMN LAYOUT */}
       {/* ======================================================== */}
-      <div className="hidden lg:block mx-auto max-w-6xl px-8 py-10 pb-20">
+      <div className="hidden lg:block mx-auto max-w-6xl px-8 pt-6 pb-20">
         <div className="pb-6 mb-2 border-b border-[#d2cfca]">
           <h1 className="font-display text-3xl font-bold tracking-tight text-[#151919]">
             Hello, {greetingName}

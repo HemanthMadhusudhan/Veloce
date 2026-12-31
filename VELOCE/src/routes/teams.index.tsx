@@ -82,7 +82,7 @@ function TeamsIndexPage() {
 
   return (
     <SiteChrome>
-      <main className="w-full bg-[#eceae7] text-[#151919] pt-24 pb-20">
+      <main className="w-full bg-[#eceae7] text-[#151919] pt-6 sm:pt-8 pb-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-6">
           <div className="border-b border-[#151919]/15 pb-8 mb-10">
             <div className="kb-label">

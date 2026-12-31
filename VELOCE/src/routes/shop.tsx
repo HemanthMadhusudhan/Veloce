@@ -697,7 +697,7 @@ export function ShopInner({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="w-full border-b border-[#151919]/15 py-8 sm:py-10 bg-[#eceae7]"
+            className="w-full border-b border-[#151919]/15 py-5 sm:py-7 bg-[#eceae7]"
           >
             <header className="mx-auto max-w-7xl px-6 flex flex-col gap-2">
               <div className="kb-label">
