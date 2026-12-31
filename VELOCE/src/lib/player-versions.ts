@@ -11,7 +11,11 @@ export function usePlayerVersions() {
     }
   });
   const [loaded, setLoaded] = useState(() => {
-    return !!localStorage.getItem("veloce_player_versions");
+    try {
+      return typeof window !== "undefined" && !!localStorage.getItem("veloce_player_versions");
+    } catch {
+      return false;
+    }
   });
 
   useEffect(() => {

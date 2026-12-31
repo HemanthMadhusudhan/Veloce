@@ -311,6 +311,7 @@ function RootShell({ children }: { children: ReactNode }) {
     rawPath.startsWith("/cricket/") ||
     rawPath.startsWith("/badminton/") ||
     rawPath.startsWith("/teams") ||
+    rawPath.startsWith("/blog/") ||
     rawPath === "/under-699" ||
     rawPath === "/under-799" ||
     rawPath === "/under-899" ||

@@ -774,12 +774,11 @@ export function KerbsideHome({
 
         {/* Center Hero El Clasico Duo (true transparent WebP — zero boxes on iOS/Android/Desktop) */}
         <div
-          aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-[-16px] sm:bottom-[-12px] top-[150px] sm:top-[90px] lg:top-[34px] flex items-end justify-center z-[2] overflow-hidden"
         >
           <img
             src="/runway/hero-duo.webp"
-            alt=""
+            alt="Models wearing Real Madrid and FC Barcelona 26/27 football jerseys from Veloce Wear"
             className="w-[142%] max-w-[640px] h-auto max-h-[82%] object-contain object-bottom sm:w-auto sm:max-w-none sm:h-[96%] sm:max-h-[900px] select-none"
           />
         </div>

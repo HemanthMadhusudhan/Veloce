@@ -53,18 +53,27 @@ export const Route = createFileRoute("/$category/$slug")({
         : ["https://velocewear.shop/og-image.jpg"];
       const isAvailable = product.stock > 0 || (product.stockBySize && Object.values(product.stockBySize).some((v: any) => Number(v) > 0));
 
-      const productSchema = {
+      const productSchema: Record<string, any> = {
         "@context": "https://schema.org/",
         "@type": "Product",
         "name": product.name,
         "image": productImages,
-        "description": product.description || `${product.name} — Match-grade kit with breathable fabric and heat-pressed badges. Shipped worldwide with tracked delivery.`,
+        "description": (product.description || `${product.name} — Match-grade kit with breathable fabric and heat-pressed badges. Shipped worldwide with tracked delivery.`).slice(0, 300),
         "sku": product.id,
         "mpn": product.id,
         "brand": {
           "@type": "Brand",
           "name": product.team || "Veloce Wear"
         },
+        ...(Number(product.reviews) > 0 && Number(product.rating) > 0
+          ? {
+              aggregateRating: {
+                "@type": "AggregateRating",
+                ratingValue: Number(product.rating).toFixed(1),
+                reviewCount: Math.round(Number(product.reviews)),
+              },
+            }
+          : {}),
         "category": product.category || "Sportswear",
         "offers": {
           "@type": "Offer",
@@ -184,15 +193,26 @@ export const Route = createFileRoute("/$category/$slug")({
       });
     }
 
-    const title = product
+    const clampText = (raw: string, maxLen: number) => {
+      const clean = String(raw || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      if (clean.length <= maxLen) return clean;
+      const cut = clean.slice(0, maxLen - 1);
+      const lastSpace = cut.lastIndexOf(" ");
+      return (lastSpace > maxLen * 0.6 ? cut.slice(0, lastSpace) : cut).trim() + "…";
+    };
+
+    const rawTitle = product
       ? (isCricket
-          ? `Buy ${product.name} Online — Veloce Wear`
-          : `Buy ${product.name} Online India — Veloce Wear`)
+          ? `Buy ${product.name} Online | Veloce Wear`
+          : `Buy ${product.name} Online India | Veloce Wear`)
       : "Veloce Wear: Buy Football Jerseys Online from ₹799";
-    const description = product?.description
-      || (isCricket
-          ? `Buy ${product?.name ?? "cricket jersey"} online at Veloce Wear. Match-grade breathable fabric, COD & free express shipping across India.`
-          : `Buy ${product?.name ?? "football jersey"} online from Veloce Wear. Match-grade fabric, custom name & number print, COD & free shipping across India.`);
+    const title = product && rawTitle.length > 60
+      ? (`${product.name} | Veloce Wear`.length <= 60 ? `${product.name} | Veloce Wear` : clampText(product.name, 60))
+      : rawTitle;
+    const fallbackDesc = isCricket
+      ? `Buy ${product?.name ?? "cricket jersey"} online at Veloce Wear. Match-grade breathable fabric, COD & free express shipping across India.`
+      : `Buy ${product?.name ?? "football jersey"} online at Veloce Wear. Match-grade fabric, custom name & number print, COD & free shipping India.`;
+    const description = clampText(product?.description || fallbackDesc, 158);
     const image = toAbsImg(product?.images?.[0]);
     const url = product ? `https://velocewear.shop/${product.category}/${product.slug}` : "https://velocewear.shop";
 
@@ -262,7 +282,7 @@ function MobilePdp({
             {product.images.map((img: string, i: number) => (
               <CarouselItem key={i} className="pl-0">
                 <div className="relative w-full aspect-square flex items-center justify-center p-2">
-                  <img src={img} alt="" className="w-full h-full object-contain scale-[1.05]" />
+                  <img src={img} alt={`${product.name} — view ${i + 1}`} className="w-full h-full object-contain scale-[1.05]" />
                 </div>
               </CarouselItem>
             ))}
@@ -286,7 +306,7 @@ function MobilePdp({
         <div className="flex items-start justify-between">
           <div className="flex flex-col flex-1 pr-4">
             <span className="text-[10px] uppercase tracking-[0.25em] text-[#565957] font-bold mb-2">{CATEGORY_LABEL[product.category as keyof typeof CATEGORY_LABEL] || product.category}</span>
-            <h1 className="text-[22px] font-bold text-[#151919] leading-tight tracking-tight">{product.name}</h1>
+            <div className="text-[22px] font-bold text-[#151919] leading-tight tracking-tight">{product.name}</div>
           </div>
           {product.team && getLiveTeamLogo(product.team) && (
             <div className="shrink-0 mt-1">
@@ -680,7 +700,7 @@ function Pdp() {
                 {product.images.map((img: string, i: number) => (
                   <CarouselItem key={i} className="pl-0">
                     <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface rounded-xl sm:rounded-2xl">
-                      <img src={img} alt="" className="h-full w-full object-cover" />
+                      <img src={img} alt={`${product.name} — view ${i + 1}`} className="h-full w-full object-cover" />
                     </div>
                   </CarouselItem>
                 ))}
@@ -715,7 +735,7 @@ function Pdp() {
                   }}
                   className={`aspect-square overflow-hidden rounded-lg border ${active === i ? "border-foreground" : "border-border/50"}`}
                 >
-                  <img src={img} alt="" className="h-full w-full object-cover" />
+                  <img src={img} alt={`${product.name} thumbnail ${i + 1}`} className="h-full w-full object-cover" />
                 </button>
               ))}
               {product.has360 && (

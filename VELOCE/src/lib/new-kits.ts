@@ -11,7 +11,11 @@ export function useNewKits() {
     }
   });
   const [loaded, setLoaded] = useState(() => {
-    return !!localStorage.getItem("veloce_new_kits");
+    try {
+      return typeof window !== "undefined" && !!localStorage.getItem("veloce_new_kits");
+    } catch {
+      return false;
+    }
   });
 
   useEffect(() => {

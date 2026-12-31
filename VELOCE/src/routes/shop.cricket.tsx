@@ -54,8 +54,8 @@ function CricketShopPage() {
   return (
     <SiteChrome>
       <ShopInner
-        title="Cricket"
-        subtitle="match-grade team kits and fan gear for the love of the game."
+        title="Cricket & IPL Jerseys"
+        subtitle="Match-grade national and IPL team kits with COD & free express shipping across India."
         category="cricket"
       />
       <div className="mx-auto max-w-7xl px-5 sm:px-6" dangerouslySetInnerHTML={{ __html: categorySeo.cricket.content }} />

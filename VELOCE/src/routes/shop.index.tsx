@@ -21,7 +21,10 @@ export const Route = createFileRoute("/shop/")({
   }),
   component: () => (
     <SiteChrome>
-      <ShopInner title="Shop All" subtitle="The full Veloce Wear collection." />
+      <ShopInner
+        title="Shop All Football & Cricket Jerseys"
+        subtitle="Browse match-grade 26/27 club, World Cup, retro & cricket kits from ₹799."
+      />
       <div className="mx-auto max-w-7xl px-5 sm:px-6 pb-16 prose prose-sm sm:prose-base max-w-none text-muted-foreground">
         <h2>Explore Football, World Cup, Retro &amp; Cricket Jerseys</h2>
         <p>
